@@ -7,6 +7,8 @@ import SidebarShell from '@/components/SidebarShell'
 import Footer from '@/components/Footer'
 import MotionProvider from '@/components/MotionProvider'
 import Backdrop from '@/components/Backdrop'
+import PageTransitions from '@/components/PageTransitions'
+import MobileCtaBar from '@/components/MobileCtaBar'
 
 // Display: variable font, so one file covers every weight we use (500-800)
 const bricolage = Bricolage_Grotesque({
@@ -154,6 +156,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {children}
               </main>
               <Footer />
+              <MobileCtaBar />
+              <PageTransitions />
             </div>
           </SidebarShell>
         </MotionProvider>
