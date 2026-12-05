@@ -339,6 +339,178 @@ p { text-wrap: pretty; }
   .hex-clip { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
 }
 
+/* ==========================================================================
+   PORTFOLIO INDEX  --  "the screen is the only light in the room"
+   components/ProjectIndex.tsx. One variable (the active project) drives the
+   monitor, the room light and the rows. Motion verb: load and paint (a load
+   line crosses the address bar, then the site paints in top to bottom).
+   ========================================================================== */
+
+/* Title: lines paint in top to bottom, the same verb as the screen */
+.work-title {
+  font-size: clamp(4rem, 1rem + 10vw, 9.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+@media (min-width: 1024px) {
+  /* Shares the width with the screen: sized so "Selected" holds its column */
+  .work-title { font-size: clamp(5rem, 1rem + 6.4vw, 8rem); }
+}
+.work-title-line {
+  display: block;
+  padding-bottom: 0.06em; /* room for descenders inside the clip */
+  animation: paint-in 1.1s var(--ease-out) both;
+}
+.work-title-line + .work-title-line { animation-delay: 0.12s; }
+.work-intro { animation: fade-in 0.9s var(--ease-out) 0.45s both; }
+
+@keyframes paint-in {
+  from { clip-path: inset(0 0 100% 0); translate: 0 0.12em; }
+  to { clip-path: inset(0 0 0 0); translate: 0 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Address bar: the domain types itself in, a load line runs across */
+.url-type {
+  animation: url-type calc(var(--chars, 16) * 26ms) steps(var(--chars, 16)) 0.1s both;
+}
+@keyframes url-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.load-line {
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: var(--tone, rgb(var(--c-accent)));
+  transform-origin: left center;
+  animation: load-line 1s var(--ease-out) both;
+}
+@keyframes load-line {
+  0% { scale: 0 1; opacity: 1; }
+  65% { scale: 1 1; opacity: 1; }
+  100% { scale: 1 1; opacity: 0; }
+}
+
+/* Screens: a site paints in top to bottom over the one before it. A window
+   slides down while its contents slide up by the same amount, so the picture
+   holds still and only its bottom edge sweeps. Transforms only: no repaint. */
+.paint-layer { overflow: hidden; z-index: 0; translate: 0 -100%; }
+.paint-inner { position: absolute; inset: 0; translate: 0 100%; }
+.paint-layer[data-state='under'] { z-index: 1; translate: 0 0; }
+.paint-layer[data-state='on'] { z-index: 2; translate: 0 0; transition: translate 1s var(--ease-out) 0.16s; }
+.paint-layer[data-state='under'] .paint-inner,
+.paint-layer[data-state='on'] .paint-inner { translate: 0 0; }
+.paint-layer[data-state='on'] .paint-inner { transition: translate 1s var(--ease-out) 0.16s; }
+
+/* Idle: the screen browses slowly across the whole (wider) page */
+.screen-pan {
+  height: 100%;
+  aspect-ratio: var(--ar, 2);
+  animation: screen-pan 26s ease-in-out infinite alternate;
+  transition: scale 0.9s var(--ease-out);
+}
+/* Hidden screens hold still: only the one on show (and the one under it) pans */
+.paint-layer[data-state='off'] .screen-pan { animation-play-state: paused; }
+@keyframes screen-pan {
+  from { translate: 0 0; }
+  to { translate: min(0%, calc((1 - 1.6 / var(--ar, 2)) * -100%)) 0; }
+}
+
+.monitor-label {
+  opacity: 0;
+  translate: 0 0.75rem;
+  transition: opacity 0.3s var(--ease-out), translate 0.5s var(--ease-out);
+}
+@media (hover: hover) {
+  .group\/monitor:hover .screen-pan { animation-play-state: paused; scale: 1.035; }
+  .group\/monitor:hover .monitor-label { opacity: 1; translate: 0 0; }
+}
+
+/* The monitor bleeds off the right edge of the page */
+@media (min-width: 1024px) {
+  .monitor-col { margin-right: min(calc(var(--gutter) * -1), calc((72rem - 100vw) / 2 - var(--gutter))); }
+}
+
+/* Room light: the active site's color, thrown from where the screen sits */
+.room-light {
+  background:
+    radial-gradient(48rem 34rem at 50% 18%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 0% 100%, color-mix(in srgb, var(--tone) 8%, transparent), transparent 70%);
+}
+@media (min-width: 1024px) {
+  .room-light {
+    background:
+      radial-gradient(60rem 44rem at 76% 52%, color-mix(in srgb, var(--tone) 30%, transparent), transparent 70%),
+      radial-gradient(40rem 30rem at 8% 100%, color-mix(in srgb, var(--tone) 9%, transparent), transparent 70%);
+  }
+}
+.room-breathe { animation: room-breathe 9s ease-in-out infinite alternate; }
+@keyframes room-breathe {
+  from { opacity: 0.82; scale: 1; }
+  to { opacity: 1; scale: 1.05; }
+}
+
+/* Rows. Phones: every row at full strength. Desktop: the row on screen is lit */
+.row-title { color: rgb(var(--c-fg)); }
+.row-title-text { transition: translate 0.6s var(--ease-out), color 0.4s var(--ease-out); }
+.row-arrow {
+  color: rgb(var(--c-accent-light));
+  transition: translate 0.5s var(--ease-out), opacity 0.4s var(--ease-out);
+}
+.row-copy { color: rgb(var(--c-muted)); transition: color 0.4s var(--ease-out); }
+.row-rule {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: -1.75rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--tone);
+  scale: 1 0;
+  transform-origin: top center;
+  transition: scale 0.9s var(--ease-out);
+}
+@media (min-width: 1024px) {
+  [data-row][data-active='false'] .row-title-text { color: rgb(var(--c-subtle)); }
+  [data-row][data-active='false'] .row-copy { color: rgb(var(--c-subtle)); }
+  [data-row][data-active='false'] .row-arrow { opacity: 0; translate: -0.25em 0.25em; }
+  [data-row][data-active='true'] .row-rule { scale: 1 1; }
+}
+@media (hover: hover) {
+  [data-row]:hover .row-title-text,
+  [data-row]:focus-within .row-title-text { translate: 0.14em 0; color: rgb(var(--c-fg)); }
+  [data-row]:hover .row-arrow { opacity: 1; translate: 0.14em -0.06em; }
+}
+[data-row]:focus-within .row-arrow { opacity: 1; }
+
+/* Live-site link: underline at rest, it thickens and the arrow leaves on hover */
+.row-live-text {
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor 0 0) left bottom / 100% 1px no-repeat;
+  transition: background-size 0.4s var(--ease-out), color 0.3s var(--ease-out);
+}
+.row-live-arrow, .row-cta-arrow { transition: translate 0.4s var(--ease-out); }
+[data-row]:focus-within .row-cta .row-live-text { background-size: 100% 2px; }
+@media (hover: hover) {
+  [data-row]:hover .row-cta .row-live-text { background-size: 100% 2px; }
+  [data-row]:hover .row-cta-arrow { translate: 4px 0; }
+}
+.row-live:focus-visible .row-live-text { background-size: 100% 2px; color: rgb(var(--c-fg)); }
+@media (hover: hover) {
+  .row-live:hover .row-live-text { background-size: 100% 2px; color: rgb(var(--c-fg)); }
+  .row-live:hover .row-live-arrow { translate: 3px -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing types, loads or pans: full URLs and still screens at once */
+  .screen-pan, .url-type, .load-line { animation: none; }
+  .load-line { opacity: 0; }
+}
+
 /* Align fixed header chrome (navbar + desktop links) with the content column */
 @layer utilities {
   .pl-nav-gutter { padding-left: max(var(--gutter), calc((100vw - 72rem) / 2 + var(--gutter))); }

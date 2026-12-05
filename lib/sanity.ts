@@ -68,7 +68,13 @@ export const SHOWCASE_PROJECTS_QUERY = `*[${SHOWCASED}] | order(order asc, date 
   date,
   place,
   "liveUrl": link,
-  "image": image { ${IMAGE_FIELDS} }
+  "image": image { ${IMAGE_FIELDS} },
+  // The screenshot's own color: the portfolio index lights the page with it
+  "tone": coalesce(
+    image.asset->metadata.palette.vibrant.background,
+    image.asset->metadata.palette.lightVibrant.background,
+    image.asset->metadata.palette.dominant.background
+  )
 }`
 
 export const ALL_PROJECTS_SLUGS_QUERY = `*[${SHOWCASED}]{ "slug": slug.current, _updatedAt }`

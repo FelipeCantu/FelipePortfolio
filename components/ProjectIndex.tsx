@@ -1,8 +1,12 @@
-import { FiArrowUpRight, FiGithub } from 'react-icons/fi'
-import Reveal from '@/components/ui/Reveal'
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
+import { FiArrowUpRight, FiArrowRight, FiGithub } from 'react-icons/fi'
 import TransitionLink from '@/components/ui/TransitionLink'
-import ProjectFrame from '@/components/ProjectFrame'
-import type { ProjectImage } from '@/components/projectMeta'
+import { STATUS_CONFIG, hostname, frameTransitionName, type ProjectImage } from '@/components/projectMeta'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -19,9 +23,21 @@ export interface ShowcaseProject {
   place?: string
   liveUrl?: string
   image?: ProjectImage
+  /** The screenshot's vibrant color (Sanity palette): the light this project throws on the page. */
+  tone?: string
 }
 
 const GITHUB_URL = 'https://github.com/FelipeCantu'
+const FALLBACK_TONE = '#0ea5e9'
+
+/*
+ * Concept: the screen is the only light in the room. The page is dark, and
+ * whichever live site is on the monitor lights it in its own color. One
+ * variable drives everything: `active` (set by scroll position, pointer and
+ * focus) picks the monitor's page, the room light, the dimmed rows and the
+ * frame that morphs into the case study. Motion verb: load and paint. A load
+ * line runs across the address bar, then the site paints in top to bottom.
+ */
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -32,142 +48,427 @@ function yearRange(projects: ShowcaseProject[]) {
   return min === max ? `${min}` : `${min} to ${max}`
 }
 
-// ─── Card ─────────────────────────────────────────────────────────────────────
+const statusOf = (p: ShowcaseProject) => STATUS_CONFIG[p.status ?? ''] ?? STATUS_CONFIG.completed
+const ratioOf = (p: ShowcaseProject) =>
+  p.image?.width && p.image?.height ? p.image.width / p.image.height : 2
 
-/**
- * One case study. The title link is stretched over the whole card (one tab
- * stop, valid HTML); the live-site link in the frame bar sits above it.
- * Phones get image-then-text, never text over the screenshot, and see the
- * whole screenshot instead of a crop.
- */
-function ProjectCard({ project, lead = false }: { project: ShowcaseProject; lead?: boolean }) {
-  const year = project.date?.slice(0, 4)
-  const meta = [project.role, project.place, year].filter(Boolean)
-
+function StatusDot({ project }: { project: ShowcaseProject }) {
+  const cfg = statusOf(project)
   return (
-    <article
-      className={[
-        'group relative',
-        'has-[.card-link:focus-visible]:outline has-[.card-link:focus-visible]:outline-2',
-        'has-[.card-link:focus-visible]:outline-offset-[6px] has-[.card-link:focus-visible]:outline-accent-light',
-        'rounded-card',
-      ].join(' ')}
+    <span className="relative flex h-2 w-2 flex-shrink-0" aria-hidden="true">
+      {project.status === 'inProgress' && (
+        <span className={`absolute inset-0 animate-pulse-ring rounded-full ${cfg.dot}`} />
+      )}
+      <span className={`relative h-2 w-2 rounded-full ${cfg.dot}`} />
+    </span>
+  )
+}
+
+/** The address bar: status, the domain typing itself in, and the load line. */
+function AddressBar({
+  project,
+  loadKey,
+  pointerOnly = false,
+}: {
+  project: ShowcaseProject
+  loadKey?: number
+  /** Inside an aria-hidden copy: keep the link out of the tab order. */
+  pointerOnly?: boolean
+}) {
+  const domain = hostname(project.liveUrl)
+  return (
+    <div className="relative flex h-10 items-center gap-3 border-b border-line/10 bg-surface/90 px-4 font-mono text-[0.75rem] text-subtle">
+      <StatusDot project={project} />
+      {domain ? (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={pointerOnly ? -1 : undefined}
+          className="group/domain relative z-[3] -my-2 inline-flex min-w-0 items-center gap-1 py-2 text-muted transition-colors duration-200 hover:text-fg"
+          aria-label={`Visit ${domain} (opens in a new tab)`}
+        >
+          <span key={loadKey} className="url-type truncate" style={{ '--chars': domain.length } as React.CSSProperties}>
+            {domain}
+          </span>
+          <FiArrowUpRight
+            aria-hidden="true"
+            className="flex-shrink-0 transition-transform duration-300 ease-out-expo group-hover/domain:-translate-y-0.5 group-hover/domain:translate-x-0.5"
+          />
+        </a>
+      ) : (
+        <span className="truncate">{project.title}</span>
+      )}
+      <span className="ml-auto flex-shrink-0 uppercase tracking-[0.12em]">{statusOf(project).label}</span>
+      {/* Load line: runs across the bar each time a new site comes up */}
+      <span key={`l${loadKey}`} className="load-line" aria-hidden="true" />
+    </div>
+  )
+}
+
+// ─── Monitor (desktop): one sticky screen, every site layered in it ───────────
+
+function Monitor({ projects, active, previous }: { projects: ShowcaseProject[]; active: number; previous: number }) {
+  const project = projects[active]
+  return (
+    <div
+      className="monitor overflow-hidden rounded-l-card border border-r-0 border-line/15 bg-surface shadow-lift"
+      style={{ viewTransitionName: frameTransitionName(project.slug), '--tone': project.tone ?? FALLBACK_TONE } as React.CSSProperties}
     >
-      {/* Same frame as the case-study hero: clicking the card morphs one into the other */}
-      <ProjectFrame
-        slug={project.slug}
-        title={project.title}
-        status={project.status}
-        liveUrl={project.liveUrl}
-        image={project.image}
-        priority={lead}
-        // Screenshots are ~2:1. Lead shows nearly all of it on desktop; the rest crop a little
-        aspectClassName={lead ? 'aspect-[var(--ar)] md:aspect-[2/1]' : 'aspect-[var(--ar)] md:aspect-[16/10]'}
-        sizes={lead ? '(min-width: 72rem) 68rem, 100vw' : '(min-width: 768px) 34rem, 100vw'}
-        className="transition-[border-color,box-shadow] duration-[480ms] ease-out-expo group-hover:border-accent/45 group-hover:shadow-glow"
-        imageClassName="transition-transform duration-[900ms] ease-out-expo group-hover:scale-[1.035]"
-      />
-
-      {/* Text: below the image on every size; the lead splits into two columns on desktop */}
-      <div className={['mt-5 sm:mt-6', lead ? 'md:grid md:grid-cols-12 md:gap-8' : ''].join(' ')}>
-        <div className={lead ? 'md:col-span-7' : ''}>
-          {meta.length > 0 && (
-            <p className="m-0 flex flex-wrap gap-x-2 font-mono text-[0.75rem] uppercase tracking-[0.1em] text-subtle">
-              {/* Each separator trails its item, so a wrapped line never starts with "·" */}
-              {meta.map((m, i) => (
-                <span key={i} className="inline-flex gap-2">
-                  {m}
-                  {i < meta.length - 1 && <span aria-hidden="true">·</span>}
-                </span>
-              ))}
-            </p>
-          )}
-
-          <h2 className={['mt-2 text-fg', lead ? 'text-h1' : 'text-h2'].join(' ')}>
-            <TransitionLink
-              href={`/project/${project.slug}`}
-              className="card-link inline-flex items-start gap-2 no-underline focus-visible:outline-none after:absolute after:inset-0 after:z-[1] after:rounded-card after:content-['']"
+      {/* The whole column is aria-hidden: each row carries these same links for keyboards and readers */}
+      <AddressBar project={project} loadKey={active} pointerOnly />
+      <TransitionLink
+        href={`/project/${project.slug}`}
+        tabIndex={-1}
+        className="group/monitor block no-underline"
+      >
+        <div className="relative aspect-[16/10] overflow-hidden bg-bg">
+          {projects.map((p, i) => (
+            <div
+              key={p._id}
+              className="paint-layer absolute inset-0"
+              data-state={i === active ? 'on' : i === previous ? 'under' : 'off'}
             >
-              <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-[480ms] ease-out-expo group-hover:bg-[length:100%_2px]">
-                {project.title}
-              </span>
-              <FiArrowUpRight
-                aria-hidden="true"
-                className="mt-[0.15em] h-[0.8em] w-[0.8em] flex-shrink-0 text-accent-light transition-transform duration-[480ms] ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1"
-              />
-            </TransitionLink>
-          </h2>
+              <div className="paint-inner">
+                {/* Wider than the screen: the idle pan browses across the whole page */}
+                <div className="screen-pan absolute inset-y-0 left-0" style={{ '--ar': ratioOf(p) } as React.CSSProperties}>
+                  {p.image?.url && (
+                    <Image
+                      src={p.image.url}
+                      alt=""
+                      fill
+                      priority={i === 0}
+                      // Every screen is one hover away: fetch them all up front
+                      loading={i === 0 ? undefined : 'eager'}
+                      // Hidden below lg: ask for a sliver there so phones never pay for it
+                      sizes="(min-width: 1024px) 80vw, 1px"
+                      placeholder={p.image.lqip ? 'blur' : 'empty'}
+                      blurDataURL={p.image.lqip}
+                      className="object-cover object-left-top"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+          <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.04)]" />
+          {/* Pointer affordance: the case study label rises from the bottom edge */}
+          <span className="monitor-label pointer-events-none absolute bottom-5 left-5 z-[4] inline-flex items-center gap-2 rounded-pill bg-fg px-4 py-2 text-[0.85rem] font-semibold text-bg">
+            Read the case study
+            <FiArrowRight aria-hidden="true" />
+          </span>
         </div>
+      </TransitionLink>
+    </div>
+  )
+}
 
-        <div className={lead ? 'md:col-span-5 md:pt-6' : ''}>
-          {project.excerpt && (
-            <p className={['m-0 mt-3 max-w-[38rem] text-muted', lead ? 'md:mt-0 md:text-lead' : 'text-body'].join(' ')}>
-              {project.excerpt}
-            </p>
-          )}
+// ─── Inline frame (phones and tablets): each row carries its own screen ───────
 
-          {project.techStack && project.techStack.length > 0 && (
-            <ul className="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0" aria-label="Stack">
-              {project.techStack.map((tag) => (
-                <li
-                  key={tag}
-                  className="rounded-pill border border-line/20 px-2.5 py-1 font-mono text-[0.72rem] leading-none text-muted"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
+function InlineFrame({ project, lead, painted }: { project: ShowcaseProject; lead: boolean; painted: boolean }) {
+  return (
+    <div
+      className="overflow-hidden rounded-card border border-line/15 bg-surface shadow-card"
+      style={{ viewTransitionName: frameTransitionName(project.slug) } as React.CSSProperties}
+    >
+      <AddressBar project={project} loadKey={painted ? 1 : 0} />
+      <div
+        className="paint-layer relative aspect-[var(--ar)] overflow-hidden bg-bg"
+        data-state={painted ? 'on' : 'off'}
+        style={{ '--ar': ratioOf(project) } as React.CSSProperties}
+      >
+        <div className="paint-inner">
+          {project.image?.url && (
+            <Image
+              src={project.image.url}
+              alt={project.image.alt ?? ''}
+              fill
+              priority={lead}
+              sizes="(min-width: 1024px) 1px, 100vw"
+              placeholder={project.image.lqip ? 'blur' : 'empty'}
+              blurDataURL={project.image.lqip}
+              className="object-cover object-top"
+            />
           )}
         </div>
       </div>
-    </article>
+    </div>
+  )
+}
+
+// ─── Row ──────────────────────────────────────────────────────────────────────
+
+function ProjectRow({
+  project,
+  index,
+  active,
+  painted,
+  onActivate,
+}: {
+  project: ShowcaseProject
+  index: number
+  active: boolean
+  painted: boolean
+  onActivate: (i: number) => void
+}) {
+  const year = project.date?.slice(0, 4)
+  const meta = [project.role, year].filter(Boolean)
+  const domain = hostname(project.liveUrl)
+  const words = project.title.split(' ')
+  const tail = words.pop()
+  const head = words.join(' ')
+
+  return (
+    <li
+      data-row={index}
+      data-active={active}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onActivate(index)}
+      onFocusCapture={() => onActivate(index)}
+      className="group/row relative lg:flex lg:min-h-[54svh] lg:items-center"
+      style={{ '--tone': project.tone ?? FALLBACK_TONE } as React.CSSProperties}
+    >
+      <article
+        className={[
+          'relative w-full rounded-card',
+          'has-[.card-link:focus-visible]:outline has-[.card-link:focus-visible]:outline-2',
+          'has-[.card-link:focus-visible]:outline-offset-[10px] has-[.card-link:focus-visible]:outline-accent-light',
+        ].join(' ')}
+      >
+        {/* Active marker: a rule in the site's own color, drawn top to bottom */}
+        <span className="row-rule hidden lg:block" aria-hidden="true" />
+
+        <div className="mb-6 lg:hidden">
+          <InlineFrame project={project} lead={index === 0} painted={painted} />
+        </div>
+
+        {meta.length > 0 && (
+          <p className="m-0 flex flex-wrap gap-x-2 font-mono text-[0.75rem] uppercase tracking-[0.1em] text-subtle">
+            {meta.map((m, i) => (
+              <span key={i} className="inline-flex gap-2">
+                {m}
+                {i < meta.length - 1 && <span aria-hidden="true">·</span>}
+              </span>
+            ))}
+          </p>
+        )}
+
+        <h2 className="row-title m-0 mt-3 font-display text-[clamp(2.25rem,1.4rem+3.4vw,4.25rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">
+          <TransitionLink
+            href={`/project/${project.slug}`}
+            className="card-link no-underline focus-visible:outline-none after:absolute after:inset-0 after:z-[1] after:rounded-card after:content-['']"
+          >
+            <span className="row-title-text inline-block">
+              {head && `${head} `}
+              {/* The arrow travels with the last word, never alone on a line */}
+              <span className="whitespace-nowrap">
+                {tail}
+                <FiArrowUpRight aria-hidden="true" className="row-arrow ml-[0.1em] inline-block h-[0.55em] w-[0.55em] align-[0.38em]" />
+              </span>
+            </span>
+          </TransitionLink>
+        </h2>
+
+        {project.excerpt && (
+          <p className="row-copy m-0 mt-5 max-w-[34rem] text-body">{project.excerpt}</p>
+        )}
+
+        {project.techStack && project.techStack.length > 0 && (
+          <ul className="m-0 mt-5 flex list-none flex-wrap gap-1.5 p-0" aria-label="Stack">
+            {project.techStack.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-pill border border-line/20 px-2.5 py-1 font-mono text-[0.72rem] leading-none text-muted"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          {/* The whole row is the case-study link (the stretched title link); this names it */}
+          <span
+            aria-hidden="true"
+            className="row-cta inline-flex items-center gap-2 text-[0.95rem] font-semibold text-fg"
+          >
+            <span className="row-live-text">Read the case study</span>
+            <FiArrowRight className="row-cta-arrow" />
+          </span>
+        {/* The live site, as its own tap target (phones also have it in the address bar) */}
+        {domain && (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="row-live relative z-[2] -my-2.5 inline-flex min-h-[2.75rem] items-center gap-1.5 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-muted no-underline"
+          >
+            <span className="row-live-text">Visit the live site</span>
+            <FiArrowUpRight aria-hidden="true" className="row-live-arrow" />
+            <span className="sr-only">: {domain} (opens in a new tab)</span>
+          </a>
+        )}
+        </div>
+      </article>
+    </li>
   )
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function ProjectIndex({ projects }: { projects: ShowcaseProject[] }) {
-  const [lead, ...rest] = projects
+  const [active, setActive] = useState(0)
+  const [previous, setPrevious] = useState(0)
+  const [painted, setPainted] = useState<Set<number>>(() => new Set([0]))
+  const listRef = useRef<HTMLOListElement>(null)
   const years = yearRange(projects)
+
+  const activeRef = useRef(0)
+
+  const activate = useCallback((i: number) => {
+    if (activeRef.current === i) return
+    setPrevious(activeRef.current)
+    activeRef.current = i
+    setActive(i)
+  }, [])
+
+  // Scroll drives `active`: the row crossing the middle of the viewport is on screen.
+  // A second observer paints each phone frame the first time it comes into view.
+  useEffect(() => {
+    const rows = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-row]') ?? [])
+    if (rows.length === 0) return
+    const index = (el: Element) => Number((el as HTMLElement).dataset.row)
+
+    const center = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && activate(index(e.target))),
+      { rootMargin: '-50% 0px -50% 0px' },
+    )
+    const seen = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return
+          setPainted((s) => (s.has(index(e.target)) ? s : new Set(s).add(index(e.target))))
+          seen.unobserve(e.target)
+        }),
+      { rootMargin: '0px 0px -20% 0px' },
+    )
+    rows.forEach((r) => {
+      center.observe(r)
+      seen.observe(r)
+    })
+    return () => {
+      center.disconnect()
+      seen.disconnect()
+    }
+  }, [activate])
+
+  if (projects.length === 0) {
+    return (
+      <div className="page-top w-full pb-section" data-route="/portfolio">
+        <div className="container-page">
+          <h1 className="m-0 text-display text-fg">Selected work</h1>
+          <p className="mt-6 text-lead text-muted">New case studies are on the way.</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     // data-route: TransitionLink waits for it before finishing a morph back here
     <div className="page-top w-full pb-section" data-route="/portfolio">
-      <header className="container-page mb-12 grid gap-5 md:mb-20 md:grid-cols-12 md:items-end md:gap-8">
-        <h1 className="m-0 text-display text-fg md:col-span-7">Selected work</h1>
-        <div className="md:col-span-5">
-          <p className="lead m-0">
-            A nonprofit platform, a 3D storefront, a 3D world for music artists, a music player and a home for skaters.
-            Every one is live on the web, and each card opens the story of how it was built.
+      {/* The room light: one layer per site, cross-faded. Sits above the shared backdrop */}
+      <div className="pointer-events-none fixed inset-0 -z-[1] overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0">
+          {projects.map((p, i) => (
+            <div
+              key={p._id}
+              className="room-light absolute inset-0 transition-opacity duration-[1400ms] ease-out-expo"
+              style={{ '--tone': p.tone ?? FALLBACK_TONE, opacity: i === active ? 1 : 0 } as React.CSSProperties}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="container-page grid lg:grid-cols-12 lg:gap-x-8">
+      <div className="lg:col-span-6 lg:pr-6">
+      <header className="lg:flex lg:min-h-[calc(100svh-var(--navbar-h)-clamp(1.5rem,4vw,3rem))] lg:flex-col lg:justify-center lg:pb-[8svh]">
+        <h1 className="work-title m-0 -ml-[0.055em] font-display font-extrabold text-fg">
+          <span className="work-title-line">Selected</span>{' '}
+          <span className="work-title-line">work</span>
+        </h1>
+        <div className="work-intro mt-8 lg:mt-10">
+          <p className="m-0 max-w-[28rem] text-lead text-muted">
+            Websites and web apps I design and build myself, from the first sketch to launch. Every one below is
+            live on the web, finished or still in progress, and each opens into the story of how it was built.
           </p>
-          <p className="m-0 mt-4 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-subtle">
-            {projects.length} projects{years ? ` · ${years}` : ''}
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/get-started" className="btn btn-primary group">
+              Start your project
+              <FiArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+            <a
+              href={DEFAULT_BOOKING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="row-live inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-fg no-underline"
+            >
+              <span className="row-live-text">Book a free call</span>
+              <FiArrowUpRight aria-hidden="true" className="row-live-arrow" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+          <p className="m-0 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-subtle">
+            <span>{projects.length} live sites</span>
+            {years && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{years}</span>
+              </>
+            )}
           </p>
         </div>
       </header>
 
-      {projects.length === 0 ? (
-        <p className="container-page py-16 text-lead text-muted">New case studies are on the way.</p>
-      ) : (
-        <ol className="container-page grid list-none grid-cols-1 gap-y-16 md:grid-cols-2 md:gap-x-8 md:gap-y-24 lg:gap-x-12">
-          <li className="md:col-span-2">
-            <ProjectCard project={lead} lead />
-          </li>
-          {rest.map((project, i) => (
-            // Right column drops a step for an editorial rhythm instead of a flat grid
-            <Reveal key={project._id} as="li" delay={(i % 2) * 0.08} className={i % 2 === 1 ? 'md:mt-12' : ''}>
-              <ProjectCard project={project} />
-            </Reveal>
+      <section aria-label="Projects" className="mt-14 lg:mt-0">
+        <ol
+          ref={listRef}
+          className="m-0 grid list-none gap-y-16 p-0 sm:gap-y-20 lg:gap-y-0 lg:pb-[18svh]"
+        >
+          {projects.map((project, i) => (
+            <ProjectRow
+              key={project._id}
+              project={project}
+              index={i}
+              active={i === active}
+              painted={painted.has(i)}
+              onActivate={activate}
+            />
           ))}
         </ol>
-      )}
+      </section>
+      </div>
 
-      <div className="container-page mt-20 md:mt-28">
+        {/* Sticky screen beside the title and every row, bleeding off the right edge */}
+        <div className="monitor-col relative hidden lg:col-span-6 lg:block" aria-hidden="true">
+          <div className="sticky top-nav flex h-[calc(100svh-var(--navbar-h))] items-center">
+            <div className="w-full">
+              <Monitor projects={projects} active={active} previous={previous} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-page mt-16 lg:mt-8">
         <div className="flex flex-col gap-4 border-t border-line/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="m-0 text-muted">Older experiments, clones and design studies live on GitHub.</p>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm self-start sm:self-auto">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="-my-2 inline-flex min-h-[2.75rem] items-center gap-2 self-start font-mono text-[0.8rem] text-muted underline decoration-line/40 underline-offset-4 transition-colors hover:text-fg hover:decoration-fg sm:self-auto"
+          >
             <FiGithub aria-hidden="true" />
             github.com/FelipeCantu
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
       </div>
