@@ -1,13 +1,59 @@
-import { createLead, rateLimit } from '@/lib/portal/db'
-import { cleanIntake, intakeSummary, PROJECT_TYPE_LABELS } from '@/lib/portal/intake'
-import { notifyAdmin } from '@/lib/portal/notify'
+import { createHash, randomBytes, timingSafeEqual } from 'crypto'
+import { createLead, getLead, rateLimit, saveLead } from '@/lib/portal/db'
+import { cleanIntake, intakeSummary, PROJECT_TYPE_LABELS, type IntakeData } from '@/lib/portal/intake'
+import { notifyAdmin, sendEmail } from '@/lib/portal/notify'
+import type { Lead, LeadSource } from '@/lib/portal/types'
 
 /**
- * Public endpoint for the Get Started wizard. Saves the answers as a request
- * in the portal admin and emails Felipe.
+ * Public endpoint for the Get Started wizard (felipecantujr.com) and, with the
+ * shared LEADS_API_KEY, for Anakupto's Start form (server to server).
+ *
+ * stage "partial": saved right after the contact step, so a visitor who stops
+ *   halfway is still in /portal/admin/requests. Returns { leadId, editKey }.
+ * stage "final" (default): the finished form. With the leadId/editKey from the
+ *   partial save it completes that same request instead of creating a second one.
  */
+const sha = (v: string) => createHash('sha256').update(v).digest('hex')
+
+function sameSecret(given: string | null, want: string | undefined) {
+  if (!given || !want) return false
+  const a = Buffer.from(given)
+  const b = Buffer.from(want)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+/** The lead this browser may still edit: same key, still new and unfinished. */
+async function ownPartial(body: Record<string, unknown>): Promise<Lead | null> {
+  const id = typeof body.leadId === 'string' ? body.leadId.slice(0, 40) : ''
+  const key = typeof body.editKey === 'string' ? body.editKey.slice(0, 80) : ''
+  if (!id || !key) return null
+  const lead = await getLead(id)
+  if (!lead?.editKeyHash || !sameSecret(sha(key), lead.editKeyHash)) return null
+  return lead
+}
+
+function subjectFor(d: IntakeData, source: LeadSource) {
+  const who = `${d.name}${d.company ? ` (${d.company})` : ''}`
+  const what = d.projectType === 'audit' ? (source === 'anakupto' ? 'band site check' : 'audit') : 'project'
+  const type = PROJECT_TYPE_LABELS[d.projectType] ?? 'Type not chosen'
+  return `${source === 'anakupto' ? '[Anakupto] ' : ''}New ${what} request: ${who} — ${type}`
+}
+
+/** Anakupto visitors get their confirmation from here (the site has no verified sender yet). */
+async function confirmToVisitor(d: IntakeData) {
+  const first = d.name.split(' ')[0] || 'there'
+  const how = d.contactMethod === 'Text' ? `text you at ${d.phone}` : d.contactMethod === 'Phone call' ? `call you at ${d.phone}` : 'email you'
+  const check = d.projectType === 'audit'
+  await sendEmail(
+    d.email,
+    check ? 'Got it, your free band site check is on the way' : 'Got it, your Anakupto request is in',
+    check
+      ? `Hi ${first},\n\nThanks for asking for a band site check for ${d.company || 'your music'}. I'll go through ${d.currentWebsite} and record a short video with the 3 fixes that matter most, usually within two business days. You'll get an email with a link to watch it in your own client portal.\n\nWhat you told me you're trying to solve:\n${d.problem}\n\nFelipe\nAnakupto · websites for bands & musicians`
+      : `Hi ${first},\n\nThanks for reaching out about ${d.company || 'your music'}. I read every request myself and I'll ${how} within one business day to set up a free call.\n\nWhat you told me you're trying to solve:\n${d.problem || d.description}\n\nIf anything changes, just reply to this email.\n\nFelipe\nAnakupto · websites for bands & musicians`
+  )
+}
+
 export async function POST(request: Request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
   let body: Record<string, unknown>
   try {
     body = await request.json()
@@ -17,21 +63,43 @@ export async function POST(request: Request) {
   // Honeypot: real visitors never see or fill this field. Pretend success.
   if (typeof body.website_url === 'string' && body.website_url.trim()) return Response.json({ ok: true })
 
-  const { data, error } = cleanIntake(body)
+  // Anakupto's server sends the shared key and the visitor's IP; everyone else is the public wizard
+  const trusted = sameSecret(request.headers.get('x-leads-key'), process.env.LEADS_API_KEY?.trim())
+  const source: LeadSource = trusted && body.source === 'anakupto' ? 'anakupto' : 'site'
+  const forwardedIp = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
+  const ip = trusted ? (request.headers.get('x-client-ip')?.trim().slice(0, 64) || forwardedIp) : forwardedIp
+
+  const partial = body.stage === 'partial'
+  const { data, error } = cleanIntake(body, { partial })
   if (!data) return Response.json({ error }, { status: 400 })
 
   try {
-    if (!(await rateLimit(`lead:${ip}`, 5, 60 * 60))) {
+    const existing = await ownPartial(body)
+    // A double-click on "Send" after the request is already finished: nothing more to do
+    if (existing && !existing.partial) return Response.json({ ok: true, leadId: existing.id })
+
+    if (!existing && !(await rateLimit(`lead${partial ? 'p' : ''}:${ip}`, partial ? 10 : 5, 60 * 60))) {
       return Response.json({ error: 'Too many submissions. Please email me directly.' }, { status: 429 })
     }
-    const lead = await createLead(data, ip)
-    const origin = new URL(request.url).origin
-    await notifyAdmin(
-      `New ${data.projectType === 'audit' ? 'audit' : 'project'} request: ${data.name}${data.company ? ` (${data.company})` : ''} — ${PROJECT_TYPE_LABELS[data.projectType]}`,
-      intakeSummary(data),
-      `${origin}/portal/admin/requests/${lead.id}`
-    )
-    return Response.json({ ok: true })
+    const origin = process.env.PORTAL_BASE_URL?.replace(/\/$/, '') ?? new URL(request.url).origin
+
+    if (partial) {
+      if (existing) {
+        // Keep anything they answered before, update what they just typed
+        await saveLead({ ...existing, data: { ...existing.data, ...data }, updatedAt: new Date().toISOString() })
+        return Response.json({ ok: true, leadId: existing.id })
+      }
+      const editKey = randomBytes(24).toString('base64url')
+      const lead = await createLead(data, ip, { source, partial: true, editKeyHash: sha(editKey) })
+      return Response.json({ ok: true, leadId: lead.id, editKey })
+    }
+
+    const lead = existing
+      ? await saveLead({ ...existing, data, partial: false, source: existing.source ?? source, updatedAt: new Date().toISOString() })
+      : await createLead(data, ip, { source })
+    await notifyAdmin(subjectFor(data, lead.source ?? source), intakeSummary(data), `${origin}/portal/admin/requests/${lead.id}`)
+    if (lead.source === 'anakupto') await confirmToVisitor(data)
+    return Response.json({ ok: true, leadId: lead.id })
   } catch (err) {
     console.error('[portal] lead save failed', err)
     return Response.json({ error: 'Could not save your request' }, { status: 500 })

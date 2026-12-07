@@ -22,7 +22,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-6">
       <PageHeader eyebrow="Portal admin" title="Project requests">
-        Everything submitted through your Get Started form. Turn a request into a client and project in one click.
+        Everything from your Get Started form and Anakupto&apos;s Start form. &ldquo;Unfinished&rdquo; means they left their contact details but stopped partway, so it&apos;s worth a quick follow-up. Turn any request into a client and project in one click.
       </PageHeader>
       <nav className="flex gap-1" aria-label="Filter requests">
         {TABS.map((t) => {
@@ -52,9 +52,13 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     {l.data.name}
                     {l.data.company ? <span className="font-normal text-muted"> · {l.data.company}</span> : null}
                   </span>
-                  <span className="block truncate text-[0.8rem] text-subtle">{l.data.description}</span>
+                  <span className="block truncate text-[0.8rem] text-subtle">{l.data.problem || l.data.description}</span>
                 </span>
-                <Badge tone="accent">{PROJECT_TYPE_LABELS[l.data.projectType] ?? l.data.projectType}</Badge>
+                {l.partial && <Badge tone="warning">Unfinished</Badge>}
+                {l.source === 'anakupto' && <Badge>Anakupto</Badge>}
+                {PROJECT_TYPE_LABELS[l.data.projectType] && (
+                  <Badge tone="accent">{l.source === 'anakupto' && l.data.projectType === 'audit' ? 'Band Site Check' : PROJECT_TYPE_LABELS[l.data.projectType]}</Badge>
+                )}
                 {l.data.budget && <Badge>{l.data.budget}</Badge>}
                 <span className="w-20 text-right text-[0.8rem] text-subtle">{timeAgo(l.createdAt)}</span>
                 <FiArrowRight className="text-subtle group-hover:text-accent-light" aria-hidden="true" />
@@ -64,7 +68,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
         </ul>
       ) : (
         <Empty icon={<FiInbox />} title={show === 'new' ? 'No new requests' : `No ${show} requests`}>
-          {show === 'new' ? 'When someone fills out your Get Started form, it lands here and you get an email.' : null}
+          {show === 'new' ? 'When someone fills out your Get Started form or Anakupto’s Start form, it lands here and you get an email.' : null}
         </Empty>
       )}
     </div>

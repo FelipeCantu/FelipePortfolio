@@ -35,6 +35,7 @@ A private portal at **felipecantujr.com/portal** where clients follow their proj
    | `STRIPE_PORTAL_WEBHOOK_SECRET` | *(recommended)* Stripe → Developers → Webhooks → add `https://felipecantujr.com/api/portal/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded` |
    | `RESEND_API_KEY`, `PORTAL_FROM_EMAIL` | *(optional)* email notifications through resend.com, e.g. `Felipe Cantu <portal@felipecantujr.com>` |
    | `NEXT_PUBLIC_BOOKING_URL` | *(optional)* Calendly or Cal.com link for a "Book a call" button |
+   | `LEADS_API_KEY` | *(for Anakupto)* a random string (`openssl rand -base64 32`). Set the **same value** on the Anakupto project so its Start form can save requests here |
 4. Redeploy, go to `/portal/admin`, sign in with `ADMIN_SECRET` and add your first client.
 
 With Resend set up, these emails go out automatically: invites; to clients for new messages, files ready for review, invoices, completed milestones and status changes to review or complete; to you for client messages, approvals or change requests, uploads and payments.
@@ -78,3 +79,15 @@ components/portal/ shared UI
 - **Care plan auto-pay**: the client saves a card on Stripe's page; each month's care-plan invoice is then charged automatically with a receipt email. A failed charge falls back to a normal invoice email and shows on your dashboard. Add the Stripe webhook event `checkout.session.completed` (already used for payments) so a saved card is recorded even if the client closes the tab.
 
 Code: `lib/portal/deals.ts` (accepting proposals, approving changes), `weekly.ts`, `income.ts`, `people.ts` (who gets which email), `app/portal/admin/more-actions.ts`.
+
+## Added December 2026: requests that don't get lost
+
+- **The question comes first.** Get Started opens with "What are you trying to solve?" (tap-to-add starters plus a text box), then "How can I reach you?" (name, email, phone, and Email / Text / Phone call). The email is checked for a real format; choosing Text or Phone call requires a phone number with an area code.
+- **Saved after the contact step.** Those answers are saved right away as an **Unfinished** request in Requests. If they finish, the same request is completed (no duplicate). Progress is also kept in their browser for 14 days, so a refresh or a closed tab picks up where they left off.
+- **Unfinished follow-ups.** The daily cron job sends you one email listing requests that have sat unfinished for over an hour (each one once), with their contact details and what they're trying to solve. They also show on the dashboard.
+- **Anakupto requests land here too.** Anakupto's Start form sends its answers to `/api/portal/leads` from its server with the shared `LEADS_API_KEY`. They're tagged "Anakupto", show the band name, what they need and their preferred contact method, and convert to a client like any other request. Anakupto visitors get their confirmation email from the portal (`PORTAL_FROM_EMAIL`). Without the key, a request can't claim to be from Anakupto.
+- Request page: Email, **Text** and Call buttons.
+- **Free audit, reworked.** It's offered when someone taps "My website looks outdated", "My site isn't bringing in customers" or "Something on my site is broken or slow" (and by a link under the project types), not above the first question. The audit is three steps: what's wrong, how to reach you, which site. Convert it to a client (no price), then share the video on the project's Files; they watch it in their portal and you can send a proposal for the fixes from the same project.
+- **Anakupto band site check.** The same idea for bands: offered after matching answers on Anakupto's Start form, or directly at `anakupto.vercel.app/start?check=1` (handy in outreach messages). It arrives here as a **Band Site Check** (portal type `audit`) with the link to their site, Linktree, EPK or Spotify.
+
+Code: `app/api/portal/leads/route.ts` (partial/final saves, the Anakupto key), `lib/portal/intake.ts` (`cleanIntake(…, { partial })`, `CONTACT_METHODS`, `MUSIC_NEEDS`), `lib/portal/unfinishedLeads.ts`, `components/ClientIntakeWizard.tsx`.

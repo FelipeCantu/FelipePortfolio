@@ -699,8 +699,8 @@ export async function saveSettings(patch: PortalSettings) {
 
 /* ───────────────────────── leads (Get Started requests) ───────────────────────── */
 
-export async function createLead(data: IntakeData, ip?: string) {
-  const lead: Lead = { id: newId(), status: 'new', data, createdAt: now(), ip }
+export async function createLead(data: IntakeData, ip?: string, extra: Pick<Lead, 'source' | 'partial' | 'editKeyHash'> = {}) {
+  const lead: Lead = { id: newId(), status: 'new', data, createdAt: now(), ip, ...extra }
   await kv().set(K.lead(lead.id), lead)
   await kv().sadd(K.leads, lead.id)
   return lead

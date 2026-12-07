@@ -243,6 +243,9 @@ export interface PortalSettings {
 
 export type LeadStatus = 'new' | 'converted' | 'archived'
 
+/** Which site the request came from. Older requests have none (felipecantujr.com). */
+export type LeadSource = 'site' | 'anakupto'
+
 /** A Get Started wizard submission waiting for Felipe. */
 export interface Lead {
   id: string
@@ -253,6 +256,14 @@ export interface Lead {
   clientId?: string
   projectId?: string
   convertedAt?: string
+  source?: LeadSource
+  /** Saved right after the contact step; true until they finish the form. */
+  partial?: boolean
+  /** sha256 of the key the visitor's browser holds, so only they can finish their own request. */
+  editKeyHash?: string
+  updatedAt?: string
+  /** When the "started but didn't finish" email went out (sent once). */
+  nudgedAt?: string
 }
 
 /* ───────────── proposals ───────────── */

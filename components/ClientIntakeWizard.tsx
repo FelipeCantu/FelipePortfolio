@@ -13,6 +13,7 @@ import { FiAlertCircle, FiCalendar } from 'react-icons/fi'
 import {
   ASSET_OPTIONS, BUDGET_OPTIONS, DAY_OPTIONS, EMPTY_INTAKE, NO_PAGES_TYPES, PAGE_OPTIONS, PROJECT_TYPES, PROJECT_TYPE_GROUPS, TIME_OPTIONS, featuresFor,
   TIMELINE_OPTIONS, cleanIntake, intakeSummary, type IntakeData, ASSET_INFO, FEATURE_INFO, PAGE_INFO,
+  CONTACT_METHODS, PROBLEM_STARTERS, isValidEmail, isValidPhone, needsPhone,
 } from '@/lib/portal/intake'
 import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
 
@@ -24,10 +25,24 @@ const TYPE_ICONS: Record<string, React.ComponentType> = {
 }
 
 // Options and answer shape are shared with the client portal (lib/portal/intake.ts)
-const STEP_LABELS = ['About You', 'Project Type', 'Scope', 'What You Need', 'What You Have', 'Schedule']
-// The free audit is a shorter flow: who you are, the type, and the site to review
-const AUDIT_STEP_LABELS = ['About You', 'Project Type', 'Your Site']
-const stepLabelsFor = (type: string) => (type === 'audit' ? AUDIT_STEP_LABELS : STEP_LABELS)
+// The question comes first, then how to reach them (saved right away), then the details
+type StepId = 'goal' | 'contact' | 'type' | 'scope' | 'needs' | 'assets' | 'schedule' | 'site'
+const PROJECT_STEPS: { id: StepId; label: string }[] = [
+  { id: 'goal', label: 'Your Goal' }, { id: 'contact', label: 'Contact' }, { id: 'type', label: 'Project Type' },
+  { id: 'scope', label: 'Scope' }, { id: 'needs', label: 'What You Need' }, { id: 'assets', label: 'What You Have' }, { id: 'schedule', label: 'Schedule' },
+]
+// The free audit is three steps: what's wrong, how to reach you, which site
+const AUDIT_STEPS: { id: StepId; label: string }[] = [
+  { id: 'goal', label: 'Your Goal' }, { id: 'contact', label: 'Contact' }, { id: 'site', label: 'Your Site' },
+]
+const stepsFor = (type: string) => (type === 'audit' ? AUDIT_STEPS : PROJECT_STEPS)
+/** Starters that suggest their current site is the problem: offer the free audit when one is picked */
+const AUDIT_STARTERS = ['My website looks outdated', "My site isn't bringing in customers", 'Something on my site is broken or slow']
+/** Step after which the answers so far are saved as an unfinished request */
+const CONTACT_STEP = 2
+/** Progress is kept in this browser so a refresh or a closed tab doesn't lose it */
+const STORAGE_KEY = 'fcj-get-started-v1'
+const STORAGE_DAYS = 14
 
 // ─── Framer Motion variants ───────────────────────────────────────────────────
 
@@ -58,11 +73,20 @@ function buildEmailMessage(data: WizardData): string {
   return `${title}\n─────────────────────────────────────────\n${intakeSummary(data)}`
 }
 
-function isStepValid(step: number, data: WizardData): boolean {
-  if (step === 1) return data.name.trim() !== '' && data.email.trim() !== ''
-  if (step === 2) return data.projectType !== ''
-  if (step === 3 && data.projectType === 'audit') return data.currentWebsite.trim() !== ''
-  if (step === 3) return data.description.trim() !== '' && data.budget !== '' && data.timeline !== ''
+function contactProblems(data: WizardData) {
+  return {
+    name: data.name.trim() === '',
+    email: !isValidEmail(data.email),
+    phone: (data.phone.trim() !== '' && !isValidPhone(data.phone)) || (needsPhone(data.contactMethod) && data.phone.trim() === ''),
+  }
+}
+
+function isStepValid(id: StepId | undefined, data: WizardData): boolean {
+  if (id === 'goal') return (data.problem ?? '').trim().length >= 3
+  if (id === 'contact') return !Object.values(contactProblems(data)).some(Boolean)
+  if (id === 'type') return data.projectType !== ''
+  if (id === 'site') return data.currentWebsite.trim() !== ''
+  if (id === 'scope') return data.budget !== '' && data.timeline !== ''
   return true
 }
 
@@ -82,17 +106,17 @@ function ProgressBar({ step, labels }: { step: number; labels: string[] }) {
           <li key={num} className="contents">
             {idx > 0 && (
               <span
-                className={`mt-[15px] h-0.5 min-w-4 max-w-20 flex-1 rounded-full transition-colors duration-[400ms] ${completed ? 'bg-accent' : 'bg-line/25'}`}
+                className={`mt-[13px] h-0.5 min-w-2 max-w-20 min-[480px]:mt-[15px] min-[480px]:min-w-4 flex-1 rounded-full transition-colors duration-[400ms] ${completed ? 'bg-accent' : 'bg-line/25'}`}
                 aria-hidden="true"
               />
             )}
             <span
-              className="flex flex-shrink-0 flex-col items-center gap-2 p-1"
+              className="flex flex-shrink-0 flex-col items-center gap-2 p-0.5 min-[480px]:p-1"
               aria-current={active ? 'step' : undefined}
             >
               <span
                 className={[
-                  'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-300',
+                  'flex h-7 w-7 min-[480px]:h-8 min-[480px]:w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-300',
                   completed
                     ? 'bg-accent text-accent-ink'
                     : active
@@ -141,28 +165,98 @@ function FieldError({ id, children }: { id: string; children: React.ReactNode })
   )
 }
 
-// ─── Step 1 ───────────────────────────────────────────────────────────────────
+// ─── Step 1: the question ─────────────────────────────────────────────────────
 
-function Step1({ data, set, showErrors }: StepProps) {
-  const nameErr  = showErrors && data.name.trim() === ''
-  const emailErr = showErrors && data.email.trim() === ''
+function StepGoal({ data, set, showErrors, onAudit }: StepProps & { onAudit: () => void }) {
+  const problem = data.problem ?? ''
+  const offerAudit = data.projectType !== 'audit' && AUDIT_STARTERS.some((t) => problem.includes(t))
+  const err = showErrors && problem.trim().length < 3
+  // Tapping a starter adds it to the box; they can keep typing after it
+  const add = (text: string) => {
+    if (problem.includes(text)) return
+    set('problem', problem.trim() ? `${problem.trim()}. ${text}` : text)
+  }
   return (
     <div className="flex flex-col gap-6">
-      <StepHeading title="About You" sub="Just your name and email to start. Everything else is optional." />
-      <FieldGroup label="Full Name" id="wizard-name" required>
+      <StepHeading title="What are you trying to solve?" sub="In your own words. A sentence or two is plenty, and there are no wrong answers." />
+      <div>
+        <p className="field-label">Sound familiar? Tap any that fit</p>
+        <div className="flex flex-wrap gap-2">
+          {PROBLEM_STARTERS.map((t) => {
+            const active = problem.includes(t)
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={active}
+                onClick={() => add(t)}
+                className={[
+                  'min-h-[2.5rem] cursor-pointer select-none rounded-pill border-[1.5px] px-4 py-1.5 text-left text-[0.85rem] font-medium transition-[border-color,background-color,color] duration-200',
+                  active ? 'border-accent-light/70 bg-accent/20 text-accent-light' : 'border-line/25 bg-white/[0.03] text-muted hover:border-accent-light/40 hover:text-fg',
+                ].join(' ')}
+              >
+                {t}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <FieldGroup label="Tell me about it" id="wizard-problem" required>
+        <FieldTextarea
+          id="wizard-problem"
+          rows={4}
+          placeholder="e.g. People find my bakery on Instagram but can't order online, so I lose orders every weekend."
+          value={problem}
+          onChange={e => set('problem', e.target.value)}
+          required
+          invalid={err}
+        />
+        {err && <FieldError id="wizard-problem-error">Tell me a little about what you need help with.</FieldError>}
+      </FieldGroup>
+      {offerAudit && (
+        <div className="rounded-control border border-accent-light/30 bg-accent/[0.08] px-4 py-3 text-small text-muted" role="status">
+          <p className="m-0">
+            <strong className="font-semibold text-fg">Want a free video review of your current site first?</strong>{' '}
+            I&apos;ll record a short video showing what&apos;s costing you customers and the 3 fixes that matter most. No cost, and only three quick steps.
+          </p>
+          <button type="button" onClick={onAudit} className="mt-2 font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
+            Yes, get my free audit
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── Step 2: how to reach you ─────────────────────────────────────────────────
+
+function StepContact({ data, set, showErrors }: StepProps) {
+  const p = contactProblems(data)
+  const nameErr = showErrors && p.name
+  const emailErr = showErrors && p.email
+  const phoneErr = showErrors && p.phone
+  const wantsPhone = needsPhone(data.contactMethod)
+  return (
+    <div className="flex flex-col gap-6">
+      <StepHeading title="How can I reach you?" sub="So I can get back to you, even if you don't finish the rest. I never share your details." />
+      <FieldGroup label="Your name" id="wizard-name" required>
         <FieldInput id="wizard-name" type="text" placeholder="e.g. Jane Smith" value={data.name} onChange={e => set('name', e.target.value)} autoComplete="name" required invalid={nameErr} />
         {nameErr && <FieldError id="wizard-name-error">Please enter your name.</FieldError>}
       </FieldGroup>
-      <FieldGroup label="Email Address" id="wizard-email" required>
-        <FieldInput id="wizard-email" type="email" placeholder="e.g. jane@company.com" value={data.email} onChange={e => set('email', e.target.value)} autoComplete="email" required invalid={emailErr} />
-        {emailErr && <FieldError id="wizard-email-error">Please enter your email address.</FieldError>}
+      <FieldGroup label="Email you check most" id="wizard-email" required>
+        <FieldInput id="wizard-email" type="email" inputMode="email" placeholder="e.g. jane@company.com" value={data.email} onChange={e => set('email', e.target.value)} autoComplete="email" required invalid={emailErr} />
+        {emailErr && <FieldError id="wizard-email-error">{data.email.trim() ? 'That email looks incomplete. Please double-check it.' : 'Please enter your email address.'}</FieldError>}
       </FieldGroup>
-      <FieldGroup label="Company / Organization" id="wizard-company" optional>
-        <FieldInput id="wizard-company" type="text" placeholder="e.g. Acme Inc." value={data.company} onChange={e => set('company', e.target.value)} autoComplete="organization" />
+      <FieldGroup label="Best way to reach you">
+        <PillRow options={CONTACT_METHODS} selected={data.contactMethod || 'Email'} onSelect={v => set('contactMethod', v)} radioGroup aria-label="Best way to reach you" />
+      </FieldGroup>
+      <FieldGroup label="Phone" id="wizard-phone" required={wantsPhone} optional={!wantsPhone}>
+        <FieldInput id="wizard-phone" type="tel" inputMode="tel" placeholder="(214) 555-0123" value={data.phone} onChange={e => set('phone', e.target.value)} autoComplete="tel" required={wantsPhone} invalid={phoneErr} />
+        {phoneErr && <FieldError id="wizard-phone-error">{data.phone.trim() ? 'Please include the area code, e.g. (214) 555-0123.' : `Add a number so I can ${data.contactMethod === 'Text' ? 'text' : 'call'} you.`}</FieldError>}
       </FieldGroup>
       <div className="grid gap-6 sm:grid-cols-2">
-        <FieldGroup label="Phone" id="wizard-phone" optional>
-          <FieldInput id="wizard-phone" type="tel" placeholder="(214) 555-0123" value={data.phone} onChange={e => set('phone', e.target.value)} autoComplete="tel" />
+        <FieldGroup label="Company / Organization" id="wizard-company" optional>
+          <FieldInput id="wizard-company" type="text" placeholder="e.g. Acme Inc." value={data.company} onChange={e => set('company', e.target.value)} autoComplete="organization" />
         </FieldGroup>
         <FieldGroup label="Current website" id="wizard-site" optional>
           <FieldInput id="wizard-site" type="url" inputMode="url" placeholder="https://" value={data.currentWebsite} onChange={e => set('currentWebsite', e.target.value)} autoComplete="url" />
@@ -174,7 +268,7 @@ function Step1({ data, set, showErrors }: StepProps) {
 
 // ─── Step 2 ───────────────────────────────────────────────────────────────────
 
-function Step2({ data, set, showErrors }: StepProps) {
+function Step2({ data, set, showErrors, onAudit }: StepProps & { onAudit: () => void }) {
   const missing = showErrors && data.projectType === ''
   return (
     <div className="flex flex-col gap-6">
@@ -185,7 +279,8 @@ function Step2({ data, set, showErrors }: StepProps) {
             <div key={g.id}>
               <p className="mb-2 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-subtle">{g.label}</p>
               <div className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3">
-          {PROJECT_TYPES.filter((t) => t.group === g.id).map(({ id, label, sub }) => {
+          {/* The audit has its own shorter flow, offered by the link under the grid */}
+          {PROJECT_TYPES.filter((t) => t.group === g.id && t.id !== 'audit').map(({ id, label, sub }) => {
             const Icon = TYPE_ICONS[id] ?? FaTools
             const selected = data.projectType === id
             return (
@@ -222,6 +317,12 @@ function Step2({ data, set, showErrors }: StepProps) {
         </div>
         {missing && <FieldError id="wizard-type-error">Please choose a project type.</FieldError>}
       </div>
+      <p className="m-0 text-small text-subtle">
+        Not ready for a project?{' '}
+        <button type="button" onClick={onAudit} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
+          Get a free video audit of your current site
+        </button>
+      </p>
     </div>
   )
 }
@@ -229,15 +330,13 @@ function Step2({ data, set, showErrors }: StepProps) {
 // ─── Step 3 ───────────────────────────────────────────────────────────────────
 
 function Step3({ data, set, showErrors }: StepProps) {
-  const descErr     = showErrors && data.description.trim() === ''
   const budgetErr   = showErrors && data.budget === ''
   const timelineErr = showErrors && data.timeline === ''
   return (
     <div className="flex flex-col gap-6">
       <StepHeading title="Project Scope" sub="Help me understand what you need built." />
-      <FieldGroup label="Project Description" id="wizard-desc" required>
-        <FieldTextarea id="wizard-desc" rows={4} placeholder="Describe what you want to build, who it's for, and what problem it solves…" value={data.description} onChange={e => set('description', e.target.value)} required invalid={descErr} />
-        {descErr && <FieldError id="wizard-desc-error">Please describe your project.</FieldError>}
+      <FieldGroup label="Anything to add about the project?" id="wizard-desc" optional>
+        <FieldTextarea id="wizard-desc" rows={3} placeholder="Who it's for, what it should do, anything you've already tried…" value={data.description} onChange={e => set('description', e.target.value)} />
       </FieldGroup>
       <FieldGroup label="What would make this project a success?" id="wizard-goals" optional>
         <FieldTextarea id="wizard-goals" rows={2} placeholder="e.g. More bookings, look more professional, sell online, save time on admin…" value={data.goals} onChange={e => set('goals', e.target.value)} />
@@ -269,18 +368,12 @@ function StepAudit({ data, set, showErrors, onSwitch }: StepProps & { onSwitch: 
   return (
     <div className="flex flex-col gap-6">
       <StepHeading
-        title="Your Free Website Audit"
-        sub="I'll look through your site and record a short video showing what's working, what's costing you customers, and how to fix it. No cost, no obligation."
+        title="Which site should I look at?"
+        sub="I'll go through it and record a short video: what's working, what's costing you customers, and the 3 fixes that matter most. You'll watch it in your own client portal. No cost, no obligation."
       />
-      <FieldGroup label="Website to audit" id="wizard-audit-site" required>
+      <FieldGroup label="Website address" id="wizard-audit-site" required>
         <FieldInput id="wizard-audit-site" type="url" inputMode="url" placeholder="https://yourbusiness.com" value={data.currentWebsite} onChange={e => set('currentWebsite', e.target.value)} autoComplete="url" required invalid={siteErr} />
         {siteErr && <FieldError id="wizard-audit-site-error">Please enter the website you want me to review.</FieldError>}
-      </FieldGroup>
-      <FieldGroup label="What does your business do?" id="wizard-audit-business" optional>
-        <FieldInput id="wizard-audit-business" type="text" placeholder="e.g. Family-owned taqueria in Arlington" value={data.description} onChange={e => set('description', e.target.value)} />
-      </FieldGroup>
-      <FieldGroup label="Anything specific you want me to look at?" id="wizard-audit-focus" optional>
-        <FieldTextarea id="wizard-audit-focus" rows={3} placeholder="e.g. Not getting calls from the site, it's slow on phones, it doesn't show up on Google…" value={data.goals} onChange={e => set('goals', e.target.value)} />
       </FieldGroup>
       <p className="m-0 text-small text-subtle">
         Ready for a new site or app instead?{' '}
@@ -559,8 +652,8 @@ function SuccessScreen({ firstName, audit }: { firstName: string; audit: boolean
       <p className="m-0 max-w-[26rem] text-muted">
         {audit ? (
           <>
-            Your audit request has been received. I'll review your site and email you a short video walkthrough, usually within{' '}
-            <strong className="font-semibold text-fg">2 business days</strong>.
+            Your audit request is in. I'll review your site and record a short video walkthrough, usually within{' '}
+            <strong className="font-semibold text-fg">2 business days</strong>. You&apos;ll get an email with a link to watch it in your own client portal.
           </>
         ) : (
           <>
@@ -584,18 +677,86 @@ export default function ClientIntakeWizard() {
   const [error,        setError]        = useState('')
   const [showErrors,   setShowErrors]   = useState(false)
   const stepRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const [data,         setData]         = useState<WizardData>(EMPTY_INTAKE)
   // Hidden field only bots fill in
   const [trap,         setTrap]         = useState('')
+  // The unfinished request saved after the contact step; finishing the form completes it
+  const lead = useRef<{ leadId?: string; editKey?: string }>({})
+  // The early save after the contact step; the final send waits for it so both end up as one request
+  const pendingSave = useRef<Promise<void> | null>(null)
+  const [restored,     setRestored]     = useState(false)
+  const loaded = useRef(false)
 
-  // /get-started?type=mobile (from the Services section) pre-selects the project type
+  // Pick up where they left off (same browser), then apply /get-started?type=… from the Services section
   useEffect(() => {
+    let next: Partial<{ data: WizardData; step: number; leadId: string; editKey: string; savedAt: number }> = {}
+    try {
+      next = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    } catch { /* storage blocked or corrupt: start fresh */ }
+    const fresh = next.savedAt && Date.now() - next.savedAt < STORAGE_DAYS * 86400000
     const type = new URLSearchParams(window.location.search).get('type')
-    if (type && PROJECT_TYPES.some(t => t.id === type)) setData(prev => (prev.projectType ? prev : { ...prev, projectType: type }))
+    const validType = type && PROJECT_TYPES.some(t => t.id === type) ? type : ''
+    if (fresh && next.data) {
+      const saved = { ...EMPTY_INTAKE, ...next.data }
+      setData(validType && !saved.projectType ? { ...saved, projectType: validType } : saved)
+      if (next.step && next.step > 1) setStep(Math.min(next.step, stepsFor(saved.projectType).length))
+      lead.current = { leadId: next.leadId, editKey: next.editKey }
+      setRestored(Boolean((next.data.problem ?? '').trim() || next.data.name))
+    } else if (validType) {
+      setData(prev => (prev.projectType ? prev : { ...prev, projectType: validType }))
+    }
+    loaded.current = true
   }, [])
 
-  // Move focus to the new step's heading so keyboard / screen-reader users land in context
+  // Keep the latest answers in this browser (only after the saved copy has been read)
   useEffect(() => {
+    if (!loaded.current || submitted) return
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ data, step, ...lead.current, savedAt: Date.now() }))
+    } catch { /* private mode / storage full: the form still works */ }
+  }, [data, step, submitted])
+
+  const startOver = () => {
+    try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+    lead.current = {}
+    setData(EMPTY_INTAKE)
+    setStep(1)
+    setRestored(false)
+    setShowErrors(false)
+  }
+
+  /**
+   * Saves what they've told me so far as an unfinished request. Never blocks
+   * the visitor: if it fails, the final submit still sends everything.
+   */
+  const savePartial = async (snapshot: WizardData) => {
+    try {
+      const res = await fetch('/api/portal/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...snapshot, stage: 'partial', ...lead.current, website_url: trap }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (res.ok && json.leadId) {
+        lead.current = { leadId: json.leadId, editKey: json.editKey ?? lead.current.editKey }
+        // Store the keys right away (keeping any newer answers), so finishing after a reload completes this same request
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: snapshot, step: CONTACT_STEP + 1, ...saved, ...lead.current, savedAt: Date.now() }))
+      }
+    } catch { /* offline or blocked: nothing lost, the final send covers it */ }
+  }
+
+  // Move focus to the new step's heading so keyboard / screen-reader users land in context
+  // On phones the Next button is far down the page, so bring the new step's top back into view
+  const firstStep = useRef(true)
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false
+      return
+    }
+    const top = rootRef.current?.getBoundingClientRect().top ?? 0
+    if (top < 0) window.scrollBy({ top: top - 96, behavior: 'smooth' })
     if (step === 1) return
     stepRef.current?.querySelector<HTMLElement>('[data-step-heading]')?.focus({ preventScroll: true })
   }, [step])
@@ -611,8 +772,11 @@ export default function ClientIntakeWizard() {
   }
 
   /** Reveals inline errors and focuses the first problem; true when the step can't continue. */
+  const steps = stepsFor(data.projectType)
+  const current = steps[step - 1]?.id
+
   const blockIfInvalid = () => {
-    if (isStepValid(step, data)) return false
+    if (isStepValid(current, data)) return false
     setShowErrors(true)
     requestAnimationFrame(() => {
       stepRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus()
@@ -622,18 +786,33 @@ export default function ClientIntakeWizard() {
 
   const goNext = () => {
     if (blockIfInvalid()) return
+    if (current === 'contact') {
+      pendingSave.current = savePartial(data)
+      trackEvent('get_started_contact', { project_type: data.projectType || 'none' })
+    }
     setShowErrors(false)
     setDir(1)
     setStep(s => s + 1)
   }
 
-  // Leave the audit and pick a project type instead
+  // Leave the audit and pick a project type instead (step 3 is the type step in the project flow)
   const switchToProject = () => {
     set('projectType', '')
     setShowErrors(false)
-    if (step > 2) {
+    if (step > 3) {
       setDir(-1)
-      setStep(2)
+      setStep(3)
+    }
+  }
+
+  // The free audit: keeps everything typed so far. From the type step, jump to "Which site?"
+  const switchToAudit = () => {
+    set('projectType', 'audit')
+    setShowErrors(false)
+    trackEvent('get_started_audit_offer', { from_step: step })
+    if (step > 2) {
+      setDir(1)
+      setStep(3)
     }
   }
 
@@ -648,6 +827,7 @@ export default function ClientIntakeWizard() {
     if (blockIfInvalid()) return
     setIsSubmitting(true)
     setError('')
+    await pendingSave.current
     // Same cleanup the server does, so the visitor's copy never shows answers left over from another project type
     const clean = cleanIntake(data).data ?? data
     try {
@@ -658,7 +838,7 @@ export default function ClientIntakeWizard() {
         fetch('/api/portal/leads', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...clean, website_url: trap }),
+          body: JSON.stringify({ ...clean, stage: 'final', ...lead.current, website_url: trap }),
         }).then(async (r) => {
           if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Could not save')
         }),
@@ -670,6 +850,7 @@ export default function ClientIntakeWizard() {
         ),
       ])
       if (portal.status === 'rejected' && mail.status === 'rejected') throw portal.reason
+      try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
       setSubmitted(true)
       trackEvent('get_started_submit', { project_type: data.projectType })
     } catch (err) {
@@ -682,27 +863,27 @@ export default function ClientIntakeWizard() {
 
   const firstName = data.name.trim().split(' ')[0] || 'there'
   const isAudit = data.projectType === 'audit'
-  const labels = stepLabelsFor(data.projectType)
+  const labels = steps.map((x) => x.label)
   const totalSteps = labels.length
 
   if (submitted) return <SuccessScreen firstName={firstName} audit={isAudit} />
 
   return (
-    <div className="flex w-full flex-col">
+    <div ref={rootRef} className="flex w-full flex-col">
       <p className="mb-6 text-center text-small text-muted">
         {isAudit
           ? 'About 1 minute. Free, no obligation, and your video audit arrives within 2 business days.'
-          : 'About 5 minutes. Free, no obligation, and I reply within 24 hours.'}
+          : 'About 5 minutes. Free, no obligation, and I reply within 24 hours. Only the first two questions are required to hear back from me.'}
       </p>
-      {step === 1 && !isAudit && (
-        <p className="-mt-2 mb-6 rounded-control border border-accent-light/30 bg-accent/[0.08] px-4 py-3 text-center text-small text-muted">
-          Not sure what you need yet?{' '}
-          <button type="button" onClick={() => set('projectType', 'audit')} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
-            Get a free video audit of your current site
+      {restored && (
+        <p className="-mt-2 mb-6 flex flex-wrap items-center justify-center gap-x-2 rounded-control border border-line/20 bg-white/[0.03] px-4 py-3 text-center text-small text-muted" role="status">
+          Welcome back, I kept your answers.
+          <button type="button" onClick={startOver} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
+            Start over
           </button>
         </p>
       )}
-      {step === 1 && isAudit && (
+      {isAudit && current !== 'site' && (
         <p className="-mt-2 mb-6 rounded-control border border-accent-light/30 bg-accent/[0.08] px-4 py-3 text-center text-small text-muted">
           You&apos;re requesting a <strong className="font-semibold text-fg">free website audit</strong>: three quick steps.{' '}
           <button type="button" onClick={switchToProject} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
@@ -732,14 +913,14 @@ export default function ClientIntakeWizard() {
             exit="exit"
             style={{ width: '100%' }}
           >
-            {step === 1 && <Step1 data={data} set={set} showErrors={showErrors} />}
-            {step === 2 && <Step2 data={data} set={set} showErrors={showErrors} />}
-            {step === 3 && (isAudit
-              ? <StepAudit data={data} set={set} showErrors={showErrors} onSwitch={switchToProject} />
-              : <Step3 data={data} set={set} showErrors={showErrors} />)}
-            {step === 4 && <Step4 data={data} set={set} toggleArrayItem={toggleArrayItem} />}
-            {step === 5 && <StepAssets data={data} set={set} toggleArrayItem={toggleArrayItem} />}
-            {step === 6 && <Step5 data={data} set={set} toggleArrayItem={toggleArrayItem} />}
+            {current === 'goal' && <StepGoal data={data} set={set} showErrors={showErrors} onAudit={switchToAudit} />}
+            {current === 'contact' && <StepContact data={data} set={set} showErrors={showErrors} />}
+            {current === 'type' && <Step2 data={data} set={set} showErrors={showErrors} onAudit={switchToAudit} />}
+            {current === 'site' && <StepAudit data={data} set={set} showErrors={showErrors} onSwitch={switchToProject} />}
+            {current === 'scope' && <Step3 data={data} set={set} showErrors={showErrors} />}
+            {current === 'needs' && <Step4 data={data} set={set} toggleArrayItem={toggleArrayItem} />}
+            {current === 'assets' && <StepAssets data={data} set={set} toggleArrayItem={toggleArrayItem} />}
+            {current === 'schedule' && <Step5 data={data} set={set} toggleArrayItem={toggleArrayItem} />}
           </motion.div>
         </AnimatePresence>
       </div>

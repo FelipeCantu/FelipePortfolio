@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FiArchive, FiArrowLeft, FiArrowRight, FiMail, FiPhone, FiRotateCcw, FiTrash2 } from 'react-icons/fi'
+import { FiArchive, FiArrowLeft, FiArrowRight, FiMail, FiMessageSquare, FiPhone, FiRotateCcw, FiTrash2 } from 'react-icons/fi'
 import { getClientByEmail, getLead } from '@/lib/portal/db'
 import { PROJECT_TYPE_LABELS, clientTasksFor, taskHint } from '@/lib/portal/intake'
 import { fmtDate } from '@/lib/portal/format'
@@ -18,8 +18,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   if (!lead) notFound()
   const d = lead.data
   const existing = await getClientByEmail(d.email)
-  const type = PROJECT_TYPE_LABELS[d.projectType] ?? d.projectType
-  const suggestedName = d.company ? `${d.company} ${d.projectType === 'web-app' ? 'web app' : d.projectType === 'mobile' ? 'app' : d.projectType === 'ecommerce' ? 'online store' : d.projectType === 'design' ? 'design' : d.projectType === 'audit' ? 'website audit' : 'website'}` : `${d.name.split(' ')[0]}'s ${type.toLowerCase()}`
+  const type = lead.source === 'anakupto' && d.projectType === 'audit' ? 'Band Site Check' : PROJECT_TYPE_LABELS[d.projectType] ?? 'Project'
+  const suggestedName = d.company ? `${d.company} ${d.projectType === 'web-app' ? 'web app' : d.projectType === 'mobile' ? 'app' : d.projectType === 'ecommerce' ? 'online store' : d.projectType === 'design' ? 'design' : d.projectType === 'audit' ? (lead.source === 'anakupto' ? 'band site check' : 'website audit') : 'website'}` : `${d.name.split(' ')[0]}'s ${type.toLowerCase()}`
   const tasks = clientTasksFor(d)
 
   return (
@@ -33,12 +33,16 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         action={
           <div className="flex flex-wrap gap-2">
             <a href={`mailto:${d.email}`} className="btn btn-secondary btn-sm"><FiMail aria-hidden="true" /> Email</a>
+            {d.phone && <a href={`sms:${d.phone}`} className="btn btn-secondary btn-sm"><FiMessageSquare aria-hidden="true" /> Text</a>}
             {d.phone && <a href={`tel:${d.phone}`} className="btn btn-secondary btn-sm"><FiPhone aria-hidden="true" /> Call</a>}
           </div>
         }
       >
         <span className="flex flex-wrap gap-2">
-          <Badge tone="accent">{type}</Badge>
+          {lead.partial && <Badge tone="warning">Unfinished</Badge>}
+          {lead.source === 'anakupto' && <Badge>From Anakupto</Badge>}
+          {d.contactMethod && <Badge>Prefers {d.contactMethod.toLowerCase()}</Badge>}
+          {PROJECT_TYPE_LABELS[d.projectType] && <Badge tone="accent">{type}</Badge>}
           {d.budget && <Badge>{d.budget}</Badge>}
           {d.timeline && <Badge>{d.timeline}</Badge>}
           <Badge tone={lead.status === 'new' ? 'warning' : lead.status === 'converted' ? 'success' : 'muted'}>{lead.status === 'new' ? 'New' : lead.status === 'converted' ? 'Converted' : 'Archived'}</Badge>
@@ -47,11 +51,21 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel title="What they told you">
+          {lead.partial && (
+            <p className="mb-4 rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-small text-muted">
+              They stopped after the contact step{lead.updatedAt ? ` (last saved ${fmtDate(lead.updatedAt)})` : ''}. You have what they&apos;re trying to solve and how to reach them, so a short personal follow-up is worth sending.
+            </p>
+          )}
           <BriefView data={d} />
         </Panel>
 
         <div className="grid content-start gap-6">
           <Panel title={lead.status === 'converted' ? 'Converted' : 'Start the project'}>
+            {lead.status !== 'converted' && d.projectType === 'audit' && (
+              <p className="mb-3 rounded-control border border-accent-light/30 bg-accent/[0.08] px-3 py-2 text-small text-muted">
+                Free {lead.source === 'anakupto' ? 'band site check' : 'audit'}: create the client and project here (no price needed), then share the video on the project&apos;s Files (upload it, or paste a Loom or YouTube link). They get an email to watch it in their portal, and you can send a proposal for the fixes from the same project.
+              </p>
+            )}
             {lead.status !== 'converted' && (
               <p className="mb-4 text-small text-muted">
                 {existing

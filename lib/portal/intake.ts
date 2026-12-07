@@ -25,6 +25,12 @@ export interface IntakeData {
   preferredDays: string[]
   preferredTime: string
   additionalNotes: string
+  /** "What are you trying to solve?" in their own words (asked first). Missing on older requests. */
+  problem?: string
+  /** How they'd like to be contacted: one of CONTACT_METHODS. */
+  contactMethod?: string
+  /** Anakupto (bands & musicians) only: what they picked under "What do you need?" */
+  musicNeeds?: string[]
 }
 
 export const EMPTY_INTAKE: IntakeData = {
@@ -33,6 +39,7 @@ export const EMPTY_INTAKE: IntakeData = {
   description: '', goals: '', budget: '', timeline: '', deadline: '', deadlineReason: '',
   pages: [], features: [], assets: [], inspiration: '', techNotes: '',
   preferredDays: [], preferredTime: '', additionalNotes: '',
+  problem: '', contactMethod: '', musicNeeds: [],
 }
 
 /** Every service Felipe offers, as Get Started project types (plain English for clients). */
@@ -103,6 +110,40 @@ export const ASSET_OPTIONS = [
   'Designs (Figma, sketches…)', 'Existing app or code', 'Apple / Google Play developer accounts', 'Cloud account (AWS, Google Cloud, Azure)',
   'Customer or product data',
 ]
+/** Quick starters for "What are you trying to solve?" on felipecantujr.com */
+export const PROBLEM_STARTERS = [
+  "I don't have a website yet",
+  'My website looks outdated',
+  "My site isn't bringing in customers",
+  'I want to take bookings or payments online',
+  'I have an app or software idea',
+  'Something on my site is broken or slow',
+]
+
+export const CONTACT_METHODS = ['Email', 'Text', 'Phone call']
+
+/** Anakupto's "What do you need?" options (bands & musicians). */
+export const MUSIC_NEEDS = [
+  'New band / artist website', 'Redesign my current site', 'Release or album page', '3D world for a record',
+  'Merch store', 'Press kit (EPK)', 'Monthly care plan', 'Not sure yet', 'Free band site check',
+]
+
+/** Picks the closest portal project type for Anakupto answers (drives milestones and the checklist). */
+export function projectTypeForMusic(needs: string[]) {
+  if (needs.includes('Free band site check')) return 'audit'
+  if (needs.includes('New band / artist website')) return 'website'
+  if (needs.includes('Redesign my current site')) return 'rebuild'
+  if (needs.includes('Merch store')) return 'ecommerce'
+  if (needs.length && needs.every((n) => n === 'Monthly care plan')) return 'care'
+  return needs.some((n) => n !== 'Not sure yet') ? 'website' : 'other'
+}
+
+const digits = (v: string) => v.replace(/\D/g, '')
+export const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+/** US numbers have 10 digits (11 with a leading 1); allow international up to 15. */
+export const isValidPhone = (v: string) => digits(v).length >= 10 && digits(v).length <= 15
+export const needsPhone = (method?: string) => method === 'Text' || method === 'Phone call'
+
 export const DAY_OPTIONS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 export const TIME_OPTIONS = ['Morning (9am–12pm)', 'Afternoon (12pm–5pm)', 'Evening (5pm–8pm)']
 
@@ -110,13 +151,19 @@ const LIMITS: Record<string, number> = {
   name: 120, email: 200, company: 160, phone: 40, currentWebsite: 300, projectType: 40,
   description: 4000, goals: 2000, budget: 40, timeline: 40, deadline: 10, deadlineReason: 300,
   inspiration: 2000, techNotes: 2000, preferredTime: 60, additionalNotes: 2000,
+  problem: 4000, contactMethod: 20,
 }
 const LISTS: Record<string, readonly string[]> = {
   pages: PAGE_OPTIONS, features: FEATURE_OPTIONS, assets: ASSET_OPTIONS, preferredDays: DAY_OPTIONS,
+  musicNeeds: MUSIC_NEEDS,
 }
 
-/** Trims, length-limits and whitelists untrusted input from the public form. */
-export function cleanIntake(raw: unknown): { data?: IntakeData; error?: string } {
+/**
+ * Trims, length-limits and whitelists untrusted input from the public form.
+ * `partial` is the early save made right after the contact step: it only needs
+ * who they are, how to reach them and what they're trying to solve.
+ */
+export function cleanIntake(raw: unknown, opts: { partial?: boolean } = {}): { data?: IntakeData; error?: string } {
   if (!raw || typeof raw !== 'object') return { error: 'Invalid form.' }
   const r = raw as Record<string, unknown>
   const data = { ...EMPTY_INTAKE }
@@ -128,13 +175,21 @@ export function cleanIntake(raw: unknown): { data?: IntakeData; error?: string }
     const v = r[k]
     ;(data as unknown as Record<string, unknown>)[k] = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && allowed.includes(x)) : []
   }
+  if (!CONTACT_METHODS.includes(data.contactMethod ?? '')) data.contactMethod = ''
   if (!data.name) return { error: 'Please enter your name.' }
-  if (!/^\S+@\S+\.\S+$/.test(data.email)) return { error: 'Please enter a valid email address.' }
+  if (!isValidEmail(data.email)) return { error: 'Please enter a valid email address.' }
+  if (data.phone && !isValidPhone(data.phone)) return { error: 'Please check your phone number (include the area code).' }
+  if (needsPhone(data.contactMethod) && !data.phone) return { error: 'Please add a phone number so I can text or call you.' }
+  if (opts.partial) {
+    if (!data.problem) return { error: 'Please tell me what you are trying to solve.' }
+    if (data.projectType && !PROJECT_TYPE_LABELS[data.projectType]) data.projectType = ''
+    return { data }
+  }
   if (!PROJECT_TYPE_LABELS[data.projectType]) return { error: 'Please choose a project type.' }
   if (data.projectType === 'audit') {
     // The audit form only asks for the site; a description is optional
     if (!data.currentWebsite) return { error: 'Please enter the website you want audited.' }
-    if (!data.description) data.description = 'Free website audit request'
+    if (!data.description) data.description = data.problem || 'Free website audit request'
     // Drop project answers left over from before switching to the audit
     Object.assign(data, {
       budget: '', timeline: '', deadline: '', deadlineReason: '', pages: [], features: [], assets: [],
@@ -142,6 +197,8 @@ export function cleanIntake(raw: unknown): { data?: IntakeData; error?: string }
     })
     return { data }
   }
+  // The first question already says what they need; the longer description is optional
+  if (!data.description) data.description = data.problem ?? ''
   if (!data.description) return { error: 'Please describe your project.' }
   // Drop answers hidden for this project type (e.g. picked before switching type)
   const allowedFeatures = featuresFor(data.projectType)
@@ -154,31 +211,31 @@ export function cleanIntake(raw: unknown): { data?: IntakeData; error?: string }
 /** Plain-text summary (used in emails). */
 export function intakeSummary(d: IntakeData) {
   const list = (xs: string[]) => (xs.length ? xs.join(', ') : '—')
+  const reach = `Best way to reach: ${d.contactMethod || 'Email'}`
+  const solve = d.problem ? `TRYING TO SOLVE\n${d.problem}\n\n` : ''
   if (d.projectType === 'audit') {
-    return `ABOUT
+    return `${solve}ABOUT
 Name: ${d.name}
 Email: ${d.email}
 Company: ${d.company || '—'}
 Phone: ${d.phone || '—'}
+${reach}
 
-FREE WEBSITE AUDIT
-Website: ${d.currentWebsite}
-
-Business:
-${d.description}
-
-Look at:
-${d.goals || '—'}`
+FREE ${d.musicNeeds?.includes('Free band site check') ? 'BAND SITE CHECK' : 'WEBSITE AUDIT'}
+Site / pages: ${d.currentWebsite}
+${d.description && d.description !== d.problem ? `\nBusiness:\n${d.description}\n` : ''}${d.goals ? `\nLook at:\n${d.goals}` : ''}
+Next: convert to a client, record the video, and share it in their portal (Files).`
   }
-  return `ABOUT
+  return `${solve}ABOUT
 Name: ${d.name}
 Email: ${d.email}
 Company: ${d.company || '—'}
 Phone: ${d.phone || '—'}
+${reach}
 Current website: ${d.currentWebsite || '—'}
 
 PROJECT
-Type: ${PROJECT_TYPE_LABELS[d.projectType] ?? d.projectType}
+Type: ${PROJECT_TYPE_LABELS[d.projectType] ?? (d.projectType || 'Not chosen yet')}${d.musicNeeds?.length ? `\nNeeds: ${d.musicNeeds.join(', ')}` : ''}
 Budget: ${d.budget || '—'}
 Timeline: ${d.timeline || '—'}${d.deadline ? `\nHard deadline: ${d.deadline}${d.deadlineReason ? ` (${d.deadlineReason})` : ''}` : ''}
 
@@ -224,7 +281,7 @@ export function milestonesFor(type: string): string[] {
     case 'devops':
       return ['Infrastructure review', 'Cloud & hosting setup', 'Automatic deploys (CI/CD)', 'Monitoring & backups', 'Handoff & documentation']
     case 'audit':
-      return ['Review current site', 'Record video audit', 'Send audit & recommended next steps']
+      return ['Review your site', 'Record your video audit', 'Video shared here, with the 3 fixes that matter most', 'Optional: free call to talk it through']
     case 'care':
       return ['Onboarding & site check-up', 'Monitoring, backups & security set up', 'First monthly report']
     default:

@@ -37,7 +37,13 @@ export default async function AdminHome() {
   type Item = { key: string; text: string; sub: string; href: string; tone: 'warning' | 'danger' | 'accent' }
   const attention: Item[] = []
   for (const l of (await listLeads()).filter((l) => l.status === 'new')) {
-    attention.push({ key: `l${l.id}`, text: `New project request from ${l.data.name}`, sub: [l.data.company, l.data.budget].filter(Boolean).join(' · ') || l.data.email, href: `/portal/admin/requests/${l.id}`, tone: 'accent' })
+    attention.push({
+      key: `l${l.id}`,
+      text: `${l.partial ? 'Unfinished request' : 'New project request'} from ${l.data.name}${l.source === 'anakupto' ? ' (Anakupto)' : ''}`,
+      sub: [l.data.company, l.data.budget].filter(Boolean).join(' · ') || l.data.email,
+      href: `/portal/admin/requests/${l.id}`,
+      tone: l.partial ? 'warning' : 'accent',
+    })
   }
   for (const { c, projects } of perClient) {
     for (const { p, unread, files, quotes, shown, support } of projects) {

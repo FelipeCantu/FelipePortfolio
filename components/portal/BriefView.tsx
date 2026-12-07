@@ -36,15 +36,19 @@ export default function BriefView({ data, showContact = true }: { data: IntakeDa
     )
   return (
     <dl className="m-0 grid gap-3">
+      <Row label="Trying to solve">{data.problem}</Row>
       {showContact && (
         <>
           <Row label="Contact">{[data.name, data.email, data.phone].filter(Boolean).join(' · ')}</Row>
+          <Row label="Best way to reach">{data.contactMethod}</Row>
           <Row label="Company">{data.company}</Row>
           <Row label="Current website">{data.currentWebsite ? links(data.currentWebsite) : ''}</Row>
         </>
       )}
       <Row label="Project type">{PROJECT_TYPE_LABELS[data.projectType] ?? data.projectType}</Row>
-      <Row label={audit ? 'Business' : 'Description'}>{data.description}</Row>
+      <Row label="Needs">{data.musicNeeds?.length ? <Chips items={data.musicNeeds} /> : ''}</Row>
+      {/* Skip the description when it just repeats the first answer */}
+      <Row label={audit ? 'Business' : 'Description'}>{data.description === data.problem ? '' : data.description}</Row>
       <Row label={audit ? 'Look at' : 'Success looks like'}>{data.goals}</Row>
       <Row label="Budget">{data.budget}</Row>
       <Row label="Timeline">{data.timeline}</Row>
