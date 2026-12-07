@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import Script from 'next/script'
 import './globals.css'
 import Navbar from '@/components/Navbar'
@@ -10,23 +10,25 @@ import Backdrop from '@/components/Backdrop'
 import PageTransitions from '@/components/PageTransitions'
 import MobileCtaBar from '@/components/MobileCtaBar'
 
-// Display: variable font, so one file covers every weight we use (500-800)
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
+// Fonts ship with the site (app/fonts) instead of downloading from Google Fonts at build
+// time. Each is a variable font, so one file covers every weight we use.
+const bricolage = localFont({
+  src: './fonts/bricolage-grotesque-latin-wght-normal.woff2',
+  weight: '200 800',
   variable: '--font-bricolage',
   display: 'swap',
 })
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const dmSans = localFont({
+  src: './fonts/dm-sans-latin-wght-normal.woff2',
+  weight: '100 1000',
   variable: '--font-dm-sans',
   display: 'swap',
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin-wght-normal.woff2',
+  weight: '100 800',
   variable: '--font-jetbrains-mono',
   display: 'swap',
 })
