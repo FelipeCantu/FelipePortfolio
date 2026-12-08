@@ -13,6 +13,7 @@ import { emailPeople } from '@/lib/portal/people'
 import { disableAutopay } from '@/lib/portal/payments'
 import { sendWeeklyUpdate } from '@/lib/portal/weekly'
 import { money } from '@/lib/portal/format'
+import { clearWebsiteStats, explainError, fetchWebsiteStats, parsePropertyId } from '@/lib/portal/analytics'
 import type { EmailPrefs, Proposal, ProposalOption, TicketStatus } from '@/lib/portal/types'
 import type { FormState } from '@/app/portal/actions'
 import type { CredentialState } from '@/app/portal/admin/actions'
@@ -400,4 +401,53 @@ export async function viewDemoAsClientAction(asContact: boolean) {
   if (contact) await startClientSession(client.id, contact.sessionVersion, contact.id)
   else await startClientSession(client.id, client.sessionVersion)
   redirect('/portal')
+}
+
+/* ───────────── website stats (Google Analytics) ───────────── */
+
+/** Connects a GA4 property to a project and checks right away that the portal can read it. */
+export async function saveAnalyticsAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin()
+  const project = await getProject(projectId)
+  if (!project) return { error: 'Project not found.' }
+  const propertyId = parsePropertyId(str(form, 'propertyId'))
+  if (!propertyId) return { error: 'That doesn’t look like a property ID. It’s a number like 123456789 (Google Analytics → Admin → Property details).' }
+  const check = await checkProperty(propertyId)
+  const at = new Date().toISOString()
+  await saveProject({
+    ...project,
+    analytics: { propertyId, connectedAt: project.analytics?.propertyId === propertyId ? project.analytics.connectedAt : at, lastCheck: { ...check, at } },
+  })
+  await clearWebsiteStats(projectId)
+  refreshProject(projectId)
+  return check.ok ? { ok: check.message } : { error: check.message }
+}
+
+/** Re-checks the connected property (after Felipe fixes access in Google Analytics). */
+export async function checkAnalyticsAction(projectId: string) {
+  await requireAdmin()
+  const project = await getProject(projectId)
+  if (!project?.analytics) return
+  const check = await checkProperty(project.analytics.propertyId)
+  await saveProject({ ...project, analytics: { ...project.analytics, lastCheck: { ...check, at: new Date().toISOString() } } })
+  await clearWebsiteStats(projectId)
+  refreshProject(projectId)
+}
+
+export async function removeAnalyticsAction(projectId: string) {
+  await requireAdmin()
+  const project = await getProject(projectId)
+  if (!project) return
+  await saveProject({ ...project, analytics: undefined })
+  await clearWebsiteStats(projectId)
+  refreshProject(projectId)
+}
+
+async function checkProperty(propertyId: string) {
+  try {
+    const s = await fetchWebsiteStats(propertyId)
+    return { ok: true, message: `Connected: ${s.visitors.toLocaleString('en-US')} visitor${s.visitors === 1 ? '' : 's'} in the last 30 days.` }
+  } catch (err) {
+    return { ok: false, message: explainError(err) }
+  }
 }

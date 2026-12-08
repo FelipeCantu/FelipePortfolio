@@ -83,6 +83,8 @@ export interface Project {
   /** when Felipe emailed the "you own all your accounts" handoff summary */
   handoffSentAt?: string
   carePlan?: CarePlan
+  /** Google Analytics 4 property shown to the client as website stats (care plans only) */
+  analytics?: { propertyId: string; connectedAt: string; lastCheck?: { ok: boolean; message: string; at: string } }
   /** the Get Started answers this project was created from */
   brief?: IntakeData & { submittedAt: string }
   /** YYYY-MM-DD of the last automatic weekly progress email */

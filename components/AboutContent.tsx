@@ -365,7 +365,7 @@ export default function AboutContent() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-1 md:justify-start md:gap-[0.55rem] pt-[2px] md:pt-1">
                   {[
-                    { label: 'Dallas, TX',        gold: false },
+                    { label: 'Oklahoma City, OK',        gold: false },
                     { label: 'Available for work', gold: true  },
                   ].map(({ label, gold }) => (
                     <span

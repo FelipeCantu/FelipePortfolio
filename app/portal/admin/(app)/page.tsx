@@ -5,6 +5,8 @@ import {
 } from '@/lib/portal/db'
 import { PROJECT_STATUS, fmtDate, isOverdue, money, timeAgo } from '@/lib/portal/format'
 import { Badge, Empty, PageHeader, Panel, ProgressBar, Stat } from '@/components/portal/ui'
+import AdminSiteStatsOverview from '@/components/portal/admin/AdminSiteStatsOverview'
+import { Suspense } from 'react'
 import CredentialForm from '@/components/portal/admin/CredentialForm'
 import { emailEnabled } from '@/lib/portal/notify'
 import { createClientAction } from '@/app/portal/admin/actions'
@@ -112,6 +114,13 @@ export default async function AdminHome() {
               <p className="text-small text-muted">All clear. No unread messages, change requests or overdue items.</p>
             )}
           </Panel>
+
+          {/* Care-plan sites: visitors, leads, sales; loads after the rest of the dashboard */}
+          <Suspense fallback={null}>
+            <AdminSiteStatsOverview
+              items={perClient.flatMap(({ c, projects }) => projects.filter(({ p }) => p.carePlan).map(({ p }) => ({ project: p, client: c })))}
+            />
+          </Suspense>
 
           <Panel title="Active projects">
             {active.length ? (

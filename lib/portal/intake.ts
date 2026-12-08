@@ -56,7 +56,7 @@ export const PROJECT_TYPES = [
   { id: 'rebuild', group: 'improve', label: 'Rebuild / Modernize', sub: 'Move an outdated site or app to modern tech' },
   { id: 'fix', group: 'improve', label: 'Fix & Speed Up', sub: 'Bugs, slow pages, security or messy code' },
   { id: 'devops', group: 'improve', label: 'Hosting & Deployment', sub: 'Cloud setup, automatic updates, backups' },
-  { id: 'care', group: 'ongoing', label: 'Monthly Care Plan', sub: 'Updates, monitoring and small changes each month' },
+  { id: 'care', group: 'ongoing', label: 'Monthly Care Plan', sub: 'Updates, monitoring, small changes and your website stats each month' },
   { id: 'other', group: 'ongoing', label: 'Something Else', sub: "Let's talk about it" },
 ] as const
 

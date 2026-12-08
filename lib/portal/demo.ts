@@ -225,7 +225,11 @@ export async function createDemoClient() {
       startsFrom: month(100), lastBilled: month(0), startedAt: ago(105),
     },
   })
-  const landing = await saveProject({ ...landing0, createdAt: ago(155), price: 150000, handoffSentAt: ago(108), weeklyUpdates: false })
+  const landing = await saveProject({
+    ...landing0, createdAt: ago(155), price: 150000, handoffSentAt: ago(108), weeklyUpdates: false,
+    // Sample numbers, so the "Your website" card shows in the demo
+    analytics: { propertyId: 'demo', connectedAt: ago(100), lastCheck: { ok: true, message: 'Connected: sample numbers for the demo.', at: ago(100) } },
+  })
   feed.push(
     { projectId: landing.id, actor: 'admin', text: 'Project completed', days: 110 },
     { projectId: landing.id, actor: 'client', text: 'Left a 5-star review', days: 100 },

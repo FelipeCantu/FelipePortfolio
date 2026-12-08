@@ -91,3 +91,25 @@ Code: `lib/portal/deals.ts` (accepting proposals, approving changes), `weekly.ts
 - **Anakupto band site check.** The same idea for bands: offered after matching answers on Anakupto's Start form, or directly at `anakupto.vercel.app/start?check=1` (handy in outreach messages). It arrives here as a **Band Site Check** (portal type `audit`) with the link to their site, Linktree, EPK or Spotify.
 
 Code: `app/api/portal/leads/route.ts` (partial/final saves, the Anakupto key), `lib/portal/intake.ts` (`cleanIntake(…, { partial })`, `CONTACT_METHODS`, `MUSIC_NEEDS`), `lib/portal/unfinishedLeads.ts`, `components/ClientIntakeWizard.tsx`.
+
+## Website stats for care-plan clients (Google Analytics)
+
+Care-plan clients see **"Your website, last 30 days"** on their project page: visitors (and the change from the 30 days before), pages viewed, the 5 most visited pages, how people found them, phone vs. computer, and the links visitors clicked (Spotify, tickets, Instagram…). It's read from their Google Analytics 4 property; Firebase Analytics projects are GA4 properties too. Numbers are cached for 6 hours. The card only shows while the care plan is active, and never shows an error to the client (you see problems on the admin project page).
+
+**Full stats page** (`/portal/projects/[id]/stats`, from the card's **See all stats** button): 7 days / 30 days / 90 days / 12 months, live visitors right now, visitors per day (per month for 12 months) with a hover/keyboard tooltip and a table view, new vs returning, pages viewed, average visit, leads & actions (GA4 key events: forms, phone taps, bookings…), online sales (revenue, orders, average order, best sellers; shown only when the site sends purchase data), top 10 pages, how people found the site plus the specific sites that sent visitors, cities and countries, devices, links clicked. Sections the site doesn't track are left out or say what to set up. Same page for you at `/portal/admin/projects/[id]/stats` (with plain-language errors), linked from **Open full stats** in the Website stats panel.
+
+**Your dashboard** shows **Care-plan websites · last 30 days**: one row per care-plan project with visitors, the change (a drop of 30% or more is flagged), leads and sales, or **Connect stats** if it isn't connected yet.
+
+### One-time setup (about 10 minutes)
+1. Go to **console.cloud.google.com**, create a project (e.g. "felipe-portal").
+2. **APIs & Services → Library**: enable **Google Analytics Data API**.
+3. **IAM & Admin → Service accounts → Create service account** (e.g. "portal-stats"). It needs no roles. Open it → **Keys → Add key → Create new key → JSON**. A `.json` file downloads. Keep it private.
+4. Vercel → felipe-portfolio → Settings → Environment Variables: add **`GA_SERVICE_ACCOUNT`** and paste the whole contents of that JSON file (base64 of it also works). Production, then redeploy.
+
+### For each client
+1. In their Google Analytics: **Admin → Property access management → + → Add users**, enter the service account email (shown, with a Copy button, on the admin project page under **Website stats**), role **Viewer**.
+2. Copy the **Property ID** (Admin → Property details; for Firebase: Project settings → Integrations → Google Analytics). Paste it on the admin project page and click **Connect & check**. It tells you right away if Google says no and what to fix.
+
+The demo client's care-plan project uses the property ID `demo`, which shows sample numbers. Type `demo` on any care-plan project to preview the card.
+
+Code: `lib/portal/analytics.ts` (Google sign-in with the service account, one batch request, plain-language labels, cache), `components/portal/WebsiteStatsCard.tsx`, `components/portal/admin/AdminAnalyticsPanel.tsx`, actions in `app/portal/admin/more-actions.ts`.

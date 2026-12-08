@@ -6,7 +6,7 @@ import FinalCta from '@/components/FinalCta'
 export const metadata: Metadata = {
   title: 'Web development portfolio',
   description:
-    'Live websites and web apps by Felipe Cantu Jr, a freelance full-stack developer in Dallas, TX: 3D sites, a store, a nonprofit platform. Each has a case study.',
+    'Live websites and web apps by Felipe Cantu Jr, a freelance full-stack developer in Oklahoma City, OK: 3D sites, a store, a nonprofit platform. Each has a case study.',
   alternates: { canonical: 'https://felipecantujr.com/portfolio' },
   openGraph: {
     title: 'Selected Work | Felipe Cantu Jr',

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { FiArrowRight, FiCalendar, FiCheckSquare, FiExternalLink, FiFileText, FiFolder, FiSquare, FiCheckCircle, FiMonitor, FiHeart, FiCheck, FiClipboard, FiCreditCard, FiEye, FiPlusCircle, FiAlertCircle } from 'react-icons/fi'
 import { requireClientProject } from '@/lib/portal/session'
@@ -13,6 +14,7 @@ import FeedbackForm from '@/components/portal/FeedbackForm'
 import { bookingHref } from '@/lib/portal/booking'
 import BriefView from '@/components/portal/BriefView'
 import AccessSection from '@/components/portal/AccessSection'
+import WebsiteStatsCard from '@/components/portal/WebsiteStatsCard'
 import { DEFAULT_ACCESS_EMAIL } from '@/lib/portal/access'
 import { taskHint } from '@/lib/portal/intake'
 import { APPROVAL_STATUS, CHANGE_STATUS, PROJECT_STATUS, PROPOSAL_STATUS, fmtDate, money } from '@/lib/portal/format'
@@ -143,6 +145,11 @@ export default async function ClientProjectPage({ params, searchParams }: { para
       <div className="card p-5 sm:p-6">
         <ProgressBar value={progress} label="Overall progress" />
       </div>
+
+      {/* Care-plan clients with Google Analytics connected; streams in so the page never waits on Google */}
+      <Suspense fallback={null}>
+        <WebsiteStatsCard project={project} />
+      </Suspense>
 
       {askReview && (
         <Panel id="review" title={review ? 'Your review' : 'How did it go?'}>

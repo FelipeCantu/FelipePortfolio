@@ -122,7 +122,7 @@ export default function HomeHero() {
         {/* Copy */}
         <div className="text-center lg:text-left">
           <motion.p variants={rise} className="eyebrow">
-            Full-stack developer &middot; Dallas, TX
+            Full-stack developer &middot; Oklahoma City, OK
           </motion.p>
 
           <motion.h1 variants={rise} className="mt-4 text-display text-fg">

@@ -40,11 +40,11 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Felipe Cantu Jr — Full Stack Web Developer in Dallas, TX',
+    default: 'Felipe Cantu Jr — Full Stack Web Developer in Oklahoma City, OK',
     template: '%s | Felipe Cantu Jr',
   },
   description:
-    'Full-stack developer in Dallas, TX. I build fast, modern web apps and websites that help businesses grow — React, Next.js, Node.js, and clean design. Available for freelance.',
+    'Full-stack developer in Oklahoma City, OK. I build fast, modern web apps and websites that help businesses grow — React, Next.js, Node.js, and clean design. Available for freelance.',
   metadataBase: new URL('https://felipecantujr.com'),
   openGraph: {
     type: 'website',
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
     locale: 'en_US',
     title: 'Felipe Cantu Jr — Full Stack Web Developer',
     description:
-      'Full-stack developer in Dallas, TX helping businesses launch fast, modern websites.',
-    images: [{ url: '/images/avatarpic.png', alt: 'Felipe Cantu Jr, full stack web developer in Dallas, TX' }],
+      'Full-stack developer in Oklahoma City, OK helping businesses launch fast, modern websites.',
+    images: [{ url: '/images/avatarpic.png', alt: 'Felipe Cantu Jr, full stack web developer in Oklahoma City, OK' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Felipe Cantu Jr — Full Stack Web Developer',
-    description: 'Full-stack developer in Dallas, TX. Building fast, modern web apps for businesses.',
+    description: 'Full-stack developer in Oklahoma City, OK. Building fast, modern web apps for businesses.',
     images: ['/images/avatarpic.png'],
   },
   authors: [{ name: 'Felipe Cantu Jr', url: 'https://felipecantujr.com' }],
@@ -89,12 +89,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   image: 'https://felipecantujr.com/images/avatarpic.png',
                   jobTitle: 'Full Stack Web Developer',
                   description:
-                    'Full Stack Developer based in Dallas, TX. Building modern web apps with React, Next.js, Node.js, and clean design.',
+                    'Full Stack Developer based in Oklahoma City, OK. Building modern web apps with React, Next.js, Node.js, and clean design.',
                   email: 'cantujr.felipe@gmail.com',
                   address: {
                     '@type': 'PostalAddress',
-                    addressLocality: 'Dallas',
-                    addressRegion: 'TX',
+                    addressLocality: 'Oklahoma City',
+                    addressRegion: 'OK',
                     addressCountry: 'US',
                   },
                   sameAs: [
@@ -118,11 +118,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   description:
                     'Freelance web design and full stack development: fast, modern websites and web apps built with React, Next.js and Node.js.',
                   founder: { '@type': 'Person', name: 'Felipe Cantu Jr', url: 'https://felipecantujr.com' },
-                  areaServed: { '@type': 'Country', name: 'US' },
+                  areaServed: [
+                    { '@type': 'City', name: 'Oklahoma City' },
+                    { '@type': 'Country', name: 'US' },
+                  ],
                   address: {
                     '@type': 'PostalAddress',
-                    addressLocality: 'Dallas',
-                    addressRegion: 'TX',
+                    addressLocality: 'Oklahoma City',
+                    addressRegion: 'OK',
                     addressCountry: 'US',
                   },
                   sameAs: [

@@ -98,7 +98,7 @@ export function emailHtml({
       </td></tr>
       <tr><td style="padding:20px 4px 0;font-family:Segoe UI,Helvetica,Arial,sans-serif">
         <p class="fc-muted" style="margin:0;color:${LIGHT.muted};font-size:12px;line-height:1.5">
-          Felipe Cantu Jr &middot; Full-stack web developer &middot; Dallas, TX<br>
+          Felipe Cantu Jr &middot; Full-stack web developer &middot; Oklahoma City, OK<br>
           <a href="https://felipecantujr.com/portal" class="fc-link" style="color:#0369a1">felipecantujr.com/portal</a>
         </p>
       </td></tr>

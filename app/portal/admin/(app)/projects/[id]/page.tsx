@@ -23,6 +23,7 @@ import StateForm from '@/components/portal/admin/StateForm'
 import BriefView from '@/components/portal/BriefView'
 import AdminAccessPanel from '@/components/portal/admin/AdminAccessPanel'
 import AdminCarePlanPanel from '@/components/portal/admin/AdminCarePlanPanel'
+import AdminAnalyticsPanel from '@/components/portal/admin/AdminAnalyticsPanel'
 import {
   addClientTaskAction, addMilestoneAction, adminMessageAction, adminRecordUploadAction, adminShareLinkAction,
   deleteClientTaskAction, deleteFileAction, deleteMilestoneAction, deleteProjectAction, moveMilestoneAction,
@@ -231,6 +232,8 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ i
           <AdminChangesPanel project={project} changes={changes} />
 
           <AdminCarePlanPanel project={project} />
+
+          {project.carePlan && <AdminAnalyticsPanel project={project} />}
 
           <AdminAccessPanel project={project} />
 

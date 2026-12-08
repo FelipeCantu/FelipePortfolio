@@ -12,7 +12,7 @@ export default function InvoiceDocument({ invoice, client, project }: { invoice:
       <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line/15 pb-6">
         <div>
           <p className="font-display text-xl font-bold text-fg">Felipe Cantu Jr</p>
-          <p className="text-small text-muted">Full Stack Web Developer · Dallas, TX</p>
+          <p className="text-small text-muted">Full Stack Web Developer · Oklahoma City, OK</p>
           <p className="text-small text-muted">cantujr.felipe@gmail.com · felipecantujr.com</p>
         </div>
         <div className="text-right">

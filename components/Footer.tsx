@@ -33,7 +33,7 @@ export default function Footer() {
         <div>
           <p className="font-display text-xl font-bold tracking-tight text-fg">Felipe Cantu Jr</p>
           <p className="mt-3 max-w-sm text-small text-muted">
-            Full-stack developer in Dallas, TX building fast, polished web apps for businesses that want to grow.
+            Full-stack developer in Oklahoma City, OK building fast, polished web apps for businesses that want to grow.
           </p>
           <p className="mt-4 inline-flex items-center gap-2 text-small text-muted">
             <span className="relative flex h-2 w-2" aria-hidden="true">

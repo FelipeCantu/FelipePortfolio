@@ -6,17 +6,17 @@ import Testimonials from '@/components/Testimonials'
 import FinalCta from '@/components/FinalCta'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Felipe Cantu Jr — Full Stack Web Developer in Dallas, TX' },
+  title: { absolute: 'Felipe Cantu Jr — Full Stack Web Developer in Oklahoma City, OK' },
   description:
-    'Full-stack developer in Dallas, TX. I build fast, modern web apps and websites that help businesses grow — React, Next.js, Node.js, and clean design. Available for freelance.',
+    'Full-stack developer in Oklahoma City, OK. I build fast, modern web apps and websites that help businesses grow — React, Next.js, Node.js, and clean design. Available for freelance.',
   alternates: { canonical: 'https://felipecantujr.com/' },
   openGraph: {
     type: 'website',
     siteName: 'Felipe Cantu Jr',
     title: 'Felipe Cantu Jr — Full Stack Web Developer',
-    description: 'Full-stack developer in Dallas, TX helping businesses launch fast, modern websites.',
+    description: 'Full-stack developer in Oklahoma City, OK helping businesses launch fast, modern websites.',
     url: 'https://felipecantujr.com/',
-    images: [{ url: '/images/felipe.jpg', alt: 'Felipe Cantu Jr, full stack web developer in Dallas, TX' }],
+    images: [{ url: '/images/felipe.jpg', alt: 'Felipe Cantu Jr, full stack web developer in Oklahoma City, OK' }],
   },
 }
 

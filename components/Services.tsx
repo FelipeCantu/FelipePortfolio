@@ -46,7 +46,7 @@ const GROUPS: { title: string; sub: string; services: Service[] }[] = [
     services: [
       { icon: FaCloud, title: 'Cloud hosting & DevOps', text: 'Set up on AWS, Google Cloud or Vercel, with updates going live automatically once they pass checks.', example: 'Hosting moves, automatic deploys, backups', type: 'devops' },
       { icon: FaVial, title: 'Testing & quality checks', text: 'Automated tests that catch bugs before your customers do.', example: 'Checkout, sign-up and payment flows', type: 'fix' },
-      { icon: FaHeartbeat, title: 'Monthly care plans', text: 'Updates, backups, monitoring and small changes every month, for one simple monthly price.', example: 'Ongoing support after launch', type: 'care' },
+      { icon: FaHeartbeat, title: 'Monthly care plans', text: 'Updates, backups, monitoring and small changes every month, plus your website stats (visitors, leads and sales) in your own client portal. One simple monthly price.', example: 'Ongoing support after launch', type: 'care' },
     ],
   },
   {

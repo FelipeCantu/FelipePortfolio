@@ -17,7 +17,7 @@ export const CARE_DEFAULT_INCLUDES = [
   'Daily backups',
   'Uptime monitoring — Felipe is alerted if your site goes down',
   'Up to 2 hours of small changes each month',
-  'A short monthly report',
+  'Your website stats in your client portal: visitors, leads and sales, updated daily',
 ]
 
 const TZ = 'America/Chicago'

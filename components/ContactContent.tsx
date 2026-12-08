@@ -10,7 +10,7 @@ import ContactForm from './ContactForm'
 // ─── Data ────────────────────────────────────────────────────────────────────
 
 const contactInfo = [
-  { icon: FaMapPin, label: 'Address', value: 'Dallas, TX', href: null },
+  { icon: FaMapPin, label: 'Address', value: 'Oklahoma City, OK', href: null },
   { icon: FaPhoneAlt, label: 'Phone', value: '817-999-7951', href: 'tel:817-999-7951' },
   { icon: MdEmail, label: 'Email', value: 'cantujr.felipe@gmail.com', href: 'mailto:cantujr.felipe@gmail.com' },
 ]
