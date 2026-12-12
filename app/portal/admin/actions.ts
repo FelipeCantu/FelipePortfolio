@@ -10,9 +10,10 @@ import {
   deleteContract, deleteInvoice, deleteProject, deleteReview, getClient, getContract, getFile, getInvoice, getProject,
   getReview, getSettings, invoiceTotal, listFiles, listInvoices, logActivity, newClientTask, newMilestone, rateLimit,
   removeFile, resetClientCode, saveContract, saveFile, saveInvoice, saveProject, saveReview, saveSettings, updateClient,
-  getClientByEmail, getLead, saveLead, deleteLead, newAccessItem,
+  getClientByEmail, getLead, saveLead, deleteLead, newAccessItem, createLead, newId,
 } from '@/lib/portal/db'
-import { milestonesFor } from '@/lib/portal/intake'
+import { EMPTY_INTAKE, PROJECT_TYPE_LABELS, milestonesFor } from '@/lib/portal/intake'
+import { FOUND_VIA, LEAD_STAGES, TOUCH_CHANNELS, addDays, today } from '@/lib/portal/outreach'
 import { ACCESS_BY_KEY, parseRecords, suggestAccess } from '@/lib/portal/access'
 import { sendInvoiceReminder } from '@/lib/portal/reminders'
 import { CARE_DEFAULT_INCLUDES, billCarePlan, firstBillingMonth } from '@/lib/portal/carePlans'
@@ -21,7 +22,7 @@ import { emailEnabled, sendEmail } from '@/lib/portal/notify'
 import { emailPeople } from '@/lib/portal/people'
 import { isBlobUrl } from '@/lib/portal/blob'
 import { money } from '@/lib/portal/format'
-import type { AccessStatus, EmailKind, InvoiceItem, InvoiceStatus, MilestoneStatus, Project, ProjectStatus } from '@/lib/portal/types'
+import type { LeadStage, AccessStatus, EmailKind, InvoiceItem, InvoiceStatus, MilestoneStatus, Project, ProjectStatus } from '@/lib/portal/types'
 import type { FormState } from '@/app/portal/actions'
 
 export type CredentialState =
@@ -622,7 +623,7 @@ export async function convertLeadAction(leadId: string, _: CredentialState, form
     access: suggestAccess(d).map((k) => newAccessItem(k, ACCESS_BY_KEY[k].name)),
   })
   await saveLead({ ...lead, status: 'converted', clientId: client.id, projectId: project.id, convertedAt: new Date().toISOString() })
-  await logActivity({ clientId: client.id, projectId: project.id, actor: 'admin', text: `Project “${projectName}” was set up from your request` })
+  await logActivity({ clientId: client.id, projectId: project.id, actor: 'admin', text: lead.source === 'outreach' ? `Project “${projectName}” was set up` : `Project “${projectName}” was set up from your request` })
 
   let link: string | undefined
   if (code) {
@@ -648,6 +649,123 @@ export async function setLeadStatusAction(leadId: string, status: 'new' | 'archi
   if (!lead || lead.status === 'converted') return
   await saveLead({ ...lead, status })
   refresh('/portal/admin/requests', `/portal/admin/requests/${leadId}`, '/portal/admin')
+}
+
+/* ───────────── outreach & follow-ups ───────────── */
+
+const isStage = (v: string): v is LeadStage => v in LEAD_STAGES
+const validDate = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
+
+/** A lead Felipe found himself (not from a form). Lands in Requests → Outreach. */
+export async function addLeadAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin()
+  const name = str(form, 'name').slice(0, 120)
+  if (!name) return { error: 'Add their name (or the business name).' }
+  const email = str(form, 'email').toLowerCase().slice(0, 200)
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) return { error: 'That email doesn’t look right. Leave it blank if you don’t have it yet.' }
+  const projectType = str(form, 'projectType')
+  const need = str(form, 'problem').slice(0, 4000)
+  const note = str(form, 'note').slice(0, 2000)
+  const stageRaw = str(form, 'stage')
+  const stage: LeadStage = isStage(stageRaw) ? stageRaw : 'to_contact'
+  const foundVia = str(form, 'foundVia')
+  const lead = await createLead(
+    {
+      ...EMPTY_INTAKE,
+      name,
+      email,
+      company: str(form, 'company').slice(0, 160),
+      phone: str(form, 'phone').slice(0, 40),
+      currentWebsite: str(form, 'website').slice(0, 300),
+      projectType: PROJECT_TYPE_LABELS[projectType] ? projectType : '',
+      problem: need,
+      description: need,
+    },
+    undefined,
+    { source: 'outreach' }
+  )
+  await saveLead({
+    ...lead,
+    stage,
+    nextFollowUp: validDate(str(form, 'nextFollowUp')),
+    foundVia: FOUND_VIA.includes(foundVia) ? foundVia : undefined,
+    profileUrl: opt(form, 'profileUrl')?.slice(0, 300),
+    touches: note ? [{ id: newId(), at: new Date().toISOString(), channel: TOUCH_CHANNELS.includes(str(form, 'channel')) ? str(form, 'channel') : undefined, text: note }] : [],
+  })
+  refresh('/portal/admin', '/portal/admin/requests')
+  redirect(`/portal/admin/requests/${lead.id}`)
+}
+
+/** Stage and next follow-up date */
+export async function saveFollowUpAction(leadId: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead) return { error: 'Lead not found.' }
+  const stageRaw = str(form, 'stage')
+  await saveLead({ ...lead, stage: isStage(stageRaw) ? stageRaw : lead.stage, nextFollowUp: validDate(str(form, 'nextFollowUp')) })
+  refresh('/portal/admin', '/portal/admin/requests', `/portal/admin/requests/${leadId}`)
+  return { ok: 'saved' }
+}
+
+/** "I reached out": log it and schedule the next follow-up in one go */
+export async function logTouchAction(leadId: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead) return { error: 'Lead not found.' }
+  const text = str(form, 'text').slice(0, 2000)
+  const channel = str(form, 'channel')
+  if (!text && !channel) return { error: 'Add a short note about what you sent or talked about.' }
+  const days = Number(str(form, 'followUpIn'))
+  const stageRaw = str(form, 'stage')
+  await saveLead({
+    ...lead,
+    touches: [...(lead.touches ?? []), { id: newId(), at: new Date().toISOString(), channel: TOUCH_CHANNELS.includes(channel) ? channel : undefined, text: text || `${channel}` }].slice(-100),
+    // Reaching out moves "To contact" forward; otherwise the stage only changes when picked
+    stage: isStage(stageRaw) ? stageRaw : !lead.stage || lead.stage === 'to_contact' ? 'contacted' : lead.stage,
+    nextFollowUp: Number.isFinite(days) ? (days > 0 ? addDays(today(), days) : undefined) : lead.nextFollowUp,
+  })
+  refresh('/portal/admin', '/portal/admin/requests', `/portal/admin/requests/${leadId}`)
+  return { ok: 'saved' }
+}
+
+export async function deleteTouchAction(leadId: string, touchId: string) {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead) return
+  await saveLead({ ...lead, touches: (lead.touches ?? []).filter((t) => t.id !== touchId) })
+  refresh(`/portal/admin/requests/${leadId}`)
+}
+
+/** Fill in details as you learn them (an email after a DM, a phone number…) */
+export async function updateLeadDetailsAction(leadId: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead) return { error: 'Lead not found.' }
+  const name = str(form, 'name').slice(0, 120)
+  if (!name) return { error: 'Name is required.' }
+  const email = str(form, 'email').toLowerCase().slice(0, 200)
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) return { error: 'That email doesn’t look right.' }
+  const projectType = str(form, 'projectType')
+  const need = str(form, 'problem').slice(0, 4000)
+  const foundVia = str(form, 'foundVia')
+  await saveLead({
+    ...lead,
+    data: {
+      ...lead.data,
+      name,
+      email,
+      company: str(form, 'company').slice(0, 160),
+      phone: str(form, 'phone').slice(0, 40),
+      currentWebsite: str(form, 'website').slice(0, 300),
+      projectType: PROJECT_TYPE_LABELS[projectType] ? projectType : '',
+      problem: need,
+      description: need || lead.data.description,
+    },
+    foundVia: FOUND_VIA.includes(foundVia) ? foundVia : undefined,
+    profileUrl: opt(form, 'profileUrl')?.slice(0, 300),
+  })
+  refresh('/portal/admin/requests', `/portal/admin/requests/${leadId}`)
+  return { ok: 'saved' }
 }
 
 export async function deleteLeadAction(leadId: string) {

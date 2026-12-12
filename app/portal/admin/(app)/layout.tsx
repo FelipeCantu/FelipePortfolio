@@ -1,6 +1,7 @@
 import { FiLogOut } from 'react-icons/fi'
 import PortalTabs from '@/components/portal/PortalTabs'
 import { requireAdmin } from '@/lib/portal/session'
+import { isDue, today } from '@/lib/portal/outreach'
 import { listLeads } from '@/lib/portal/db'
 import { adminLogoutAction } from '@/app/portal/admin/actions'
 
@@ -8,7 +9,9 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminPortalLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin()
-  const newRequests = (await listLeads()).filter((l) => l.status === 'new').length
+  // Badge: new form requests not yet being followed up, plus follow-ups due today
+  const now = today()
+  const newRequests = (await listLeads()).filter((l) => (l.status === 'new' && l.source !== 'outreach' && !l.nextFollowUp) || isDue(l, now)).length
   return (
     <div className="container-page page-top pb-section">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line/15 pb-4">
@@ -17,7 +20,7 @@ export default async function AdminPortalLayout({ children }: { children: React.
           <span className="chip chip-gold flex-shrink-0">Admin</span>
           <PortalTabs label="Portal admin" tabs={[
               { href: '/portal/admin', label: 'Dashboard', exact: true },
-              { href: '/portal/admin/requests', label: 'Requests', count: newRequests },
+              { href: '/portal/admin/requests', label: 'Leads', count: newRequests },
               { href: '/portal/admin/income', label: 'Income' },
               { href: '/portal/admin/reviews', label: 'Reviews' },
               { href: '/portal/admin/settings', label: 'Settings' },

@@ -8,7 +8,11 @@ import { emailEnabled } from '@/lib/portal/notify'
 import { Badge, PageHeader, Panel } from '@/components/portal/ui'
 import BriefView from '@/components/portal/BriefView'
 import CredentialForm from '@/components/portal/admin/CredentialForm'
-import { convertLeadAction, deleteLeadAction, setLeadStatusAction } from '@/app/portal/admin/actions'
+import LeadFollowUp from '@/components/portal/admin/LeadFollowUp'
+import StateForm from '@/components/portal/admin/StateForm'
+import { PROJECT_TYPES } from '@/lib/portal/intake'
+import { FOUND_VIA, LEAD_STAGES } from '@/lib/portal/outreach'
+import { convertLeadAction, deleteLeadAction, setLeadStatusAction, updateLeadDetailsAction } from '@/app/portal/admin/actions'
 
 export const metadata = { title: 'Request' }
 
@@ -17,22 +21,23 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const lead = await getLead(id)
   if (!lead) notFound()
   const d = lead.data
-  const existing = await getClientByEmail(d.email)
+  const existing = d.email ? await getClientByEmail(d.email) : null
+  const outreach = lead.source === 'outreach'
   const type = lead.source === 'anakupto' && d.projectType === 'audit' ? 'Band Site Check' : PROJECT_TYPE_LABELS[d.projectType] ?? 'Project'
   const suggestedName = d.company ? `${d.company} ${d.projectType === 'web-app' ? 'web app' : d.projectType === 'mobile' ? 'app' : d.projectType === 'ecommerce' ? 'online store' : d.projectType === 'design' ? 'design' : d.projectType === 'audit' ? (lead.source === 'anakupto' ? 'band site check' : 'website audit') : 'website'}` : `${d.name.split(' ')[0]}'s ${type.toLowerCase()}`
   const tasks = clientTasksFor(d)
 
   return (
     <div className="grid gap-6">
-      <Link href="/portal/admin/requests" className="btn btn-ghost btn-sm w-fit !pl-2">
-        <FiArrowLeft aria-hidden="true" /> All requests
+      <Link href={`/portal/admin/requests${outreach ? '?show=outreach' : ''}`} className="btn btn-ghost btn-sm w-fit !pl-2">
+        <FiArrowLeft aria-hidden="true" /> All leads
       </Link>
       <PageHeader
-        eyebrow={`Request · ${fmtDate(lead.createdAt)}`}
+        eyebrow={`${outreach ? 'Added by you' : 'Request'} · ${fmtDate(lead.createdAt)}`}
         title={`${d.name}${d.company ? ` · ${d.company}` : ''}`}
         action={
           <div className="flex flex-wrap gap-2">
-            <a href={`mailto:${d.email}`} className="btn btn-secondary btn-sm"><FiMail aria-hidden="true" /> Email</a>
+            {d.email && <a href={`mailto:${d.email}`} className="btn btn-secondary btn-sm"><FiMail aria-hidden="true" /> Email</a>}
             {d.phone && <a href={`sms:${d.phone}`} className="btn btn-secondary btn-sm"><FiMessageSquare aria-hidden="true" /> Text</a>}
             {d.phone && <a href={`tel:${d.phone}`} className="btn btn-secondary btn-sm"><FiPhone aria-hidden="true" /> Call</a>}
           </div>
@@ -41,6 +46,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         <span className="flex flex-wrap gap-2">
           {lead.partial && <Badge tone="warning">Unfinished</Badge>}
           {lead.source === 'anakupto' && <Badge>From Anakupto</Badge>}
+          {outreach && <Badge>My outreach</Badge>}
+          {lead.stage && lead.status === 'new' && <Badge tone={LEAD_STAGES[lead.stage].tone}>{LEAD_STAGES[lead.stage].label}</Badge>}
           {d.contactMethod && <Badge>Prefers {d.contactMethod.toLowerCase()}</Badge>}
           {PROJECT_TYPE_LABELS[d.projectType] && <Badge tone="accent">{type}</Badge>}
           {d.budget && <Badge>{d.budget}</Badge>}
@@ -50,6 +57,53 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        {outreach ? (
+          <Panel title="About them" className="self-start">
+            <dl className="grid gap-3 text-small sm:grid-cols-2">
+              {[
+                ['Email', d.email || 'Not added yet'],
+                ['Phone', d.phone],
+                ['Website', d.currentWebsite && <a href={d.currentWebsite} target="_blank" rel="noopener noreferrer" className="text-accent-light [overflow-wrap:anywhere]">{d.currentWebsite}</a>],
+                ['Profile', lead.profileUrl && <a href={lead.profileUrl} target="_blank" rel="noopener noreferrer" className="text-accent-light [overflow-wrap:anywhere]">{lead.profileUrl}</a>],
+                ['Found via', lead.foundVia],
+                ['Might need', PROJECT_TYPE_LABELS[d.projectType]],
+              ].filter(([, v]) => v).map(([k, v]) => (
+                <div key={String(k)}><dt className="text-subtle">{k}</dt><dd className="text-fg">{v}</dd></div>
+              ))}
+            </dl>
+            {d.problem && <p className="mt-4 whitespace-pre-line text-small text-fg"><span className="block text-subtle">Why they could use your help</span>{d.problem}</p>}
+            {lead.status !== 'converted' && (
+              <details className="mt-5 border-t border-line/10 pt-3">
+                <summary className="cursor-pointer text-small text-accent-light">Edit details</summary>
+                <StateForm action={updateLeadDetailsAction.bind(null, id)} className="mt-3 grid gap-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="text-small text-muted">Name<input name="name" required defaultValue={d.name} className="field mt-1" /></label>
+                    <label className="text-small text-muted">Company<input name="company" defaultValue={d.company} className="field mt-1" /></label>
+                    <label className="text-small text-muted">Email<input name="email" type="email" defaultValue={d.email} className="field mt-1" /></label>
+                    <label className="text-small text-muted">Phone<input name="phone" type="tel" defaultValue={d.phone} className="field mt-1" /></label>
+                    <label className="text-small text-muted">Website<input name="website" type="url" defaultValue={d.currentWebsite} className="field mt-1" /></label>
+                    <label className="text-small text-muted">Profile link<input name="profileUrl" type="url" defaultValue={lead.profileUrl} className="field mt-1" /></label>
+                    <label className="text-small text-muted">
+                      Found via
+                      <select name="foundVia" defaultValue={lead.foundVia ?? ''} className="field mt-1">
+                        <option value="">—</option>
+                        {FOUND_VIA.map((f) => <option key={f}>{f}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-small text-muted">
+                      Might need
+                      <select name="projectType" defaultValue={d.projectType} className="field mt-1">
+                        <option value="">Not sure yet</option>
+                        {PROJECT_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  <label className="text-small text-muted">Why they could use your help<textarea name="problem" rows={2} defaultValue={d.problem} className="field mt-1 !min-h-[4rem]" /></label>
+                </StateForm>
+              </details>
+            )}
+          </Panel>
+        ) : (
         <Panel title="What they told you">
           {lead.partial && (
             <p className="mb-4 rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-small text-muted">
@@ -58,9 +112,12 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           )}
           <BriefView data={d} />
         </Panel>
+        )}
 
         <div className="grid content-start gap-6">
-          <Panel title={lead.status === 'converted' ? 'Converted' : 'Start the project'}>
+          <LeadFollowUp lead={lead} />
+
+          <Panel title={lead.status === 'converted' ? 'Became a client' : outreach ? 'They said yes? Make them a client' : 'Start the project'}>
             {lead.status !== 'converted' && d.projectType === 'audit' && (
               <p className="mb-3 rounded-control border border-accent-light/30 bg-accent/[0.08] px-3 py-2 text-small text-muted">
                 Free {lead.source === 'anakupto' ? 'band site check' : 'audit'}: create the client and project here (no price needed), then share the video on the project&apos;s Files (upload it, or paste a Loom or YouTube link). They get an email to watch it in their portal, and you can send a proposal for the fixes from the same project.
@@ -70,7 +127,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <p className="mb-4 text-small text-muted">
                 {existing
                   ? `${existing.name} already has a portal account, so the project will be added to it.`
-                  : 'Creates their portal account and a project with milestones, the brief and a checklist of what you need from them.'}
+                  : `Creates their portal account and a project with milestones${outreach ? '' : ', the brief'} and a checklist of what you need from them. Tick the box below to email their portal invite.${outreach && !d.email ? ' You’ll need their email for this.' : ''}`}
               </p>
             )}
               <CredentialForm
@@ -120,7 +177,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             <div className="flex flex-wrap gap-2">
               {lead.status === 'new' && (
                 <form action={setLeadStatusAction.bind(null, id, 'archived')}>
-                  <button className="btn btn-secondary btn-sm"><FiArchive aria-hidden="true" /> Archive</button>
+                  <button className="btn btn-secondary btn-sm"><FiArchive aria-hidden="true" /> Archive (not interested)</button>
                 </form>
               )}
               {lead.status === 'archived' && (

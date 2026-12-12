@@ -245,8 +245,19 @@ export interface PortalSettings {
 
 export type LeadStatus = 'new' | 'converted' | 'archived'
 
-/** Which site the request came from. Older requests have none (felipecantujr.com). */
-export type LeadSource = 'site' | 'anakupto'
+/** Where the lead came from. Older requests have none (felipecantujr.com). 'outreach' = Felipe added them himself. */
+export type LeadSource = 'site' | 'anakupto' | 'outreach'
+
+/** Where a lead is in Felipe's follow-up. Won = converted to a client; lost = archived. */
+export type LeadStage = 'to_contact' | 'contacted' | 'replied' | 'call' | 'proposal'
+
+/** One logged contact with a lead: an email, text, call, DM or meeting. */
+export interface LeadTouch {
+  id: string
+  at: string
+  channel?: string
+  text: string
+}
 
 /** A Get Started wizard submission waiting for Felipe. */
 export interface Lead {
@@ -266,6 +277,14 @@ export interface Lead {
   updatedAt?: string
   /** When the "started but didn't finish" email went out (sent once). */
   nudgedAt?: string
+  /** Follow-up tracking (any lead; always set for outreach leads) */
+  stage?: LeadStage
+  /** YYYY-MM-DD: when to reach out next */
+  nextFollowUp?: string
+  touches?: LeadTouch[]
+  /** outreach: where Felipe found them (Instagram, referral…) and a profile link */
+  foundVia?: string
+  profileUrl?: string
 }
 
 /* ───────────── proposals ───────────── */

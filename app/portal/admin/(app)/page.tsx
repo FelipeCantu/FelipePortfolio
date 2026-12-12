@@ -4,6 +4,7 @@ import {
   invoiceTotal, isDemoInvoice, listClients, listFiles, listGlobalActivity, listInvoices, listLeads, listProjects, projectProgress, unreadCount, previews, proposals, tickets,
 } from '@/lib/portal/db'
 import { PROJECT_STATUS, fmtDate, isOverdue, money, timeAgo } from '@/lib/portal/format'
+import { LEAD_STAGES, followUpLabel, isDue, today } from '@/lib/portal/outreach'
 import { Badge, Empty, PageHeader, Panel, ProgressBar, Stat } from '@/components/portal/ui'
 import AdminSiteStatsOverview from '@/components/portal/admin/AdminSiteStatsOverview'
 import { Suspense } from 'react'
@@ -38,14 +39,27 @@ export default async function AdminHome() {
 
   type Item = { key: string; text: string; sub: string; href: string; tone: 'warning' | 'danger' | 'accent' }
   const attention: Item[] = []
+  const now = today()
   for (const l of (await listLeads()).filter((l) => l.status === 'new')) {
-    attention.push({
-      key: `l${l.id}`,
-      text: `${l.partial ? 'Unfinished request' : 'New project request'} from ${l.data.name}${l.source === 'anakupto' ? ' (Anakupto)' : ''}`,
-      sub: [l.data.company, l.data.budget].filter(Boolean).join(' · ') || l.data.email,
-      href: `/portal/admin/requests/${l.id}`,
-      tone: l.partial ? 'warning' : 'accent',
-    })
+    const due = followUpLabel(l, now)
+    if (isDue(l, now) && due) {
+      // Follow-up day: one reminder, whether they came in by form or by your outreach
+      attention.push({
+        key: `l${l.id}`,
+        text: `Follow up with ${l.data.name}${l.data.company && l.data.company !== l.data.name ? ` (${l.data.company})` : ''}`,
+        sub: [due.text, l.stage && LEAD_STAGES[l.stage].label, l.touches?.length ? `last: ${l.touches[l.touches.length - 1].text}` : l.data.problem].filter(Boolean).join(' · ').slice(0, 140),
+        href: `/portal/admin/requests/${l.id}#follow-up`,
+        tone: due.tone === 'danger' ? 'danger' : 'warning',
+      })
+    } else if (l.source !== 'outreach' && !l.nextFollowUp) {
+      attention.push({
+        key: `l${l.id}`,
+        text: `${l.partial ? 'Unfinished request' : 'New project request'} from ${l.data.name}${l.source === 'anakupto' ? ' (Anakupto)' : ''}`,
+        sub: [l.data.company, l.data.budget].filter(Boolean).join(' · ') || l.data.email,
+        href: `/portal/admin/requests/${l.id}`,
+        tone: l.partial ? 'warning' : 'accent',
+      })
+    }
   }
   for (const { c, projects } of perClient) {
     for (const { p, unread, files, quotes, shown, support } of projects) {

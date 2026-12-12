@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'crypto'
 import { runReminders } from '@/lib/portal/reminders'
 import { runCarePlans } from '@/lib/portal/carePlans'
 import { runWeeklyUpdates } from '@/lib/portal/weekly'
-import { runUnfinishedLeads } from '@/lib/portal/unfinishedLeads'
+import { runFollowUpDigest, runUnfinishedLeads } from '@/lib/portal/unfinishedLeads'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -31,5 +31,6 @@ export async function GET(request: Request) {
   const sent = await runReminders(origin)
   const weekly = await runWeeklyUpdates(origin)
   const unfinished = await runUnfinishedLeads(origin)
-  return Response.json({ billed, sent, weekly, unfinished })
+  const followUps = await runFollowUpDigest(origin)
+  return Response.json({ billed, sent, weekly, unfinished, followUps })
 }

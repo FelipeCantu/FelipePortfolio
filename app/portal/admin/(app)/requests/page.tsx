@@ -1,32 +1,47 @@
 import Link from 'next/link'
-import { FiArrowRight, FiInbox } from 'react-icons/fi'
+import { FiArrowRight, FiInbox, FiUserPlus } from 'react-icons/fi'
 import clsx from 'clsx'
 import { listLeads } from '@/lib/portal/db'
 import { PROJECT_TYPE_LABELS } from '@/lib/portal/intake'
 import { timeAgo } from '@/lib/portal/format'
 import { Badge, Empty, PageHeader } from '@/components/portal/ui'
+import { LEAD_STAGES, followUpLabel, isDue, today } from '@/lib/portal/outreach'
+import type { Lead } from '@/lib/portal/types'
 
 export const metadata = { title: 'Requests' }
 
 const TABS = [
-  { key: 'new', label: 'New' },
-  { key: 'converted', label: 'Converted' },
-  { key: 'archived', label: 'Archived' },
+  { key: 'followup', label: 'Follow up today', match: (l: Lead, now: string) => isDue(l, now) },
+  { key: 'new', label: 'New requests', match: (l: Lead) => l.status === 'new' && l.source !== 'outreach' },
+  { key: 'outreach', label: 'My outreach', match: (l: Lead) => l.status === 'new' && l.source === 'outreach' },
+  { key: 'converted', label: 'Became clients', match: (l: Lead) => l.status === 'converted' },
+  { key: 'archived', label: 'Archived', match: (l: Lead) => l.status === 'archived' },
 ] as const
 
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
-  const { show = 'new' } = await searchParams
   const leads = await listLeads()
-  const visible = leads.filter((l) => l.status === show)
+  const now = today()
+  const due = leads.filter((l) => isDue(l, now)).length
+  const { show = due ? 'followup' : 'new' } = await searchParams
+  const tab = TABS.find((t) => t.key === show) ?? TABS[1]
+  const visible = leads.filter((l) => tab.match(l, now))
+  // Follow-ups and outreach: soonest follow-up first (no date last)
+  if (tab.key === 'followup' || tab.key === 'outreach') {
+    visible.sort((a, b) => (a.nextFollowUp ?? '9999').localeCompare(b.nextFollowUp ?? '9999'))
+  }
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Portal admin" title="Project requests">
-        Everything from your Get Started form and Anakupto&apos;s Start form. &ldquo;Unfinished&rdquo; means they left their contact details but stopped partway, so it&apos;s worth a quick follow-up. Turn any request into a client and project in one click.
+      <PageHeader
+        eyebrow="Portal admin"
+        title="Leads"
+        action={<Link href="/portal/admin/requests/add" className="btn btn-primary btn-sm"><FiUserPlus aria-hidden="true" /> Add someone I reached out to</Link>}
+      >
+        Everyone who might become a client: requests from your Get Started and Anakupto forms, plus people you reach out to yourself. Set a follow-up date and they show up under &ldquo;Follow up today&rdquo; (and on your dashboard) when it&apos;s time. When they say yes, turn them into a client, which also sends their portal invite.
       </PageHeader>
-      <nav className="flex gap-1" aria-label="Filter requests">
+      <nav className="flex flex-wrap gap-1" aria-label="Filter leads">
         {TABS.map((t) => {
-          const count = leads.filter((l) => l.status === t.key).length
+          const count = leads.filter((l) => t.match(l, now)).length
           return (
             <Link
               key={t.key}
@@ -52,8 +67,13 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     {l.data.name}
                     {l.data.company ? <span className="font-normal text-muted"> · {l.data.company}</span> : null}
                   </span>
-                  <span className="block truncate text-[0.8rem] text-subtle">{l.data.problem || l.data.description}</span>
+                  <span className="block truncate text-[0.8rem] text-subtle">
+                    {l.touches?.length ? `Last: ${l.touches[l.touches.length - 1].text}` : l.data.problem || l.data.description || l.foundVia && `Found via ${l.foundVia}` || l.data.email}
+                  </span>
                 </span>
+                {(() => { const f = followUpLabel(l, now); return f && l.status === 'new' ? <Badge tone={f.tone}>{f.text}</Badge> : null })()}
+                {l.stage && l.status === 'new' && <Badge tone={LEAD_STAGES[l.stage].tone}>{LEAD_STAGES[l.stage].label}</Badge>}
+                {l.source === 'outreach' && tab.key !== 'outreach' && <Badge>My outreach</Badge>}
                 {l.partial && <Badge tone="warning">Unfinished</Badge>}
                 {l.source === 'anakupto' && <Badge>Anakupto</Badge>}
                 {PROJECT_TYPE_LABELS[l.data.projectType] && (
@@ -67,8 +87,10 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       ) : (
-        <Empty icon={<FiInbox />} title={show === 'new' ? 'No new requests' : `No ${show} requests`}>
-          {show === 'new' ? 'When someone fills out your Get Started form or Anakupto’s Start form, it lands here and you get an email.' : null}
+        <Empty icon={<FiInbox />} title={tab.key === 'followup' ? 'No follow-ups due today' : tab.key === 'outreach' ? 'No outreach leads yet' : `Nothing in “${tab.label}”`}>
+          {tab.key === 'new' ? 'When someone fills out your Get Started form or Anakupto’s Start form, it lands here and you get an email.' : null}
+          {tab.key === 'outreach' ? 'Add a business or person you’ve contacted (or plan to) with “Add someone I reached out to”, and set when to follow up.' : null}
+          {tab.key === 'followup' ? 'You’re caught up. Leads with a follow-up date of today or earlier appear here.' : null}
         </Empty>
       )}
     </div>
