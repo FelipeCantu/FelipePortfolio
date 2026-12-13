@@ -28,6 +28,13 @@ const nextConfig = {
   // URLs from the old CRA site, so existing links and search results keep working
   async redirects() {
     return [
+      // One address for search engines: send www to the main domain
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.felipecantujr.com' }],
+        destination: 'https://felipecantujr.com/:path*',
+        permanent: true,
+      },
       { source: '/home', destination: '/', permanent: true },
       { source: '/Home', destination: '/', permanent: true },
       { source: '/blogs', destination: '/blog', permanent: true },

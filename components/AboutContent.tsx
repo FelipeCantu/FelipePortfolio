@@ -413,11 +413,11 @@ export default function AboutContent() {
                     />
                   ))}
 
-                  <CollagePiece w="45.83%" h="60.87%" top="10%"  left="5%"   rotate="-6deg"  z="3" delay="0s"    radius="18px 4px 18px 4px"  src="/images/small2.jpg" accentColor="var(--color-accent)"               pos="center top" />
-                  <CollagePiece w="40.63%" h="33.70%" top="4%"   left="48%"  rotate="7deg"   z="2" delay="0.15s" radius="4px 16px 4px 16px"  src="/images/small1.jpg" accentColor="var(--color-gold)"                 pos="center 30%" />
-                  <CollagePiece w="29.17%" h="30.43%" top="58%"  left="2%"   rotate="12deg"  z="4" delay="0.3s"  radius="4px 20px 4px 20px"  src="/images/small3.jpg" accentColor="var(--color-accent-light, #38bdf8)" pos="center" />
-                  <CollagePiece w="50%"    h="32.17%" top="65%"  left="30%"  rotate="-4deg"  z="3" delay="0.45s" radius="16px 4px 16px 4px"  src="/images/felipe.jpg" accentColor="var(--color-gold)"                 pos="center 60%" />
-                  <CollagePiece w="32.29%" h="44.57%" top="38%"  left="62%"  rotate="9deg"   z="2" delay="0.6s"  radius="20px 4px 20px 4px"  src="/images/small4.jpg" accentColor="var(--color-accent)"               pos="center 20%" />
+                  <CollagePiece w="45.83%" h="60.87%" top="10%"  left="5%"   rotate="-6deg"  z="3" delay="0s"    radius="18px 4px 18px 4px"  src="/images/small2.jpg" alt="Felipe Cantu Jr playing an acoustic guitar" accentColor="var(--color-accent)"               pos="center top" />
+                  <CollagePiece w="40.63%" h="33.70%" top="4%"   left="48%"  rotate="7deg"   z="2" delay="0.15s" radius="4px 16px 4px 16px"  src="/images/small1.jpg" alt="Felipe Cantu Jr outdoors on a sunny day" accentColor="var(--color-gold)"                 pos="center 30%" />
+                  <CollagePiece w="29.17%" h="30.43%" top="58%"  left="2%"   rotate="12deg"  z="4" delay="0.3s"  radius="4px 20px 4px 20px"  src="/images/small3.jpg" alt="Felipe Cantu Jr smiling" accentColor="var(--color-accent-light, #38bdf8)" pos="center" />
+                  <CollagePiece w="50%"    h="32.17%" top="65%"  left="30%"  rotate="-4deg"  z="3" delay="0.45s" radius="16px 4px 16px 4px"  src="/images/felipe.jpg" alt="Felipe Cantu Jr in a plaid shirt" accentColor="var(--color-gold)"                 pos="center 60%" />
+                  <CollagePiece w="32.29%" h="44.57%" top="38%"  left="62%"  rotate="9deg"   z="2" delay="0.6s"  radius="20px 4px 20px 4px"  src="/images/small4.jpg" alt="Felipe Cantu Jr in a navy hoodie" accentColor="var(--color-accent)"               pos="center 20%" />
                 </div>
               </motion.div>
             </div>
@@ -749,7 +749,7 @@ export default function AboutContent() {
                 aria-hidden="true"
               >
                 <div className="w-full h-full overflow-hidden">
-                  <img src="/images/big2.jpg" alt="" className="w-full h-full object-cover object-top block" style={{ filter: 'saturate(0.88) contrast(1.05)' }} />
+                  <img src="/images/big2.jpg" alt="Mushrooms growing in a grassy field" className="w-full h-full object-cover object-top block" style={{ filter: 'saturate(0.88) contrast(1.05)' }} />
                 </div>
               </motion.div>
             </div>
