@@ -122,7 +122,7 @@ export default function HomeHero() {
         {/* Copy */}
         <div className="text-center lg:text-left">
           <motion.p variants={rise} className="eyebrow">
-            Full-stack developer &middot; Oklahoma City, OK
+            Web designer &amp; developer &middot; Oklahoma City, OK
           </motion.p>
 
           <motion.h1 variants={rise} className="mt-4 text-display text-fg">
@@ -132,8 +132,8 @@ export default function HomeHero() {
           </motion.h1>
 
           <motion.p variants={rise} className="lead mx-auto mt-6 max-w-xl lg:mx-0">
-            Tired of a website that looks fine but never brings in customers? I design and build fast, polished sites
-            and apps for businesses and entrepreneurs, and you can follow every step in your own client portal.
+            I&apos;m a web designer and developer in Oklahoma City. I design and build fast, polished sites and apps
+            for bands, artists and small businesses, and you can follow every step in your own client portal.
           </motion.p>
 
           <motion.div variants={rise} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">

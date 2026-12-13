@@ -40,26 +40,26 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Felipe Cantu Jr — Full Stack Web Developer in Oklahoma City, OK',
+    default: 'Web Designer in Oklahoma City, OK | Felipe Cantu Jr',
     template: '%s | Felipe Cantu Jr',
   },
   description:
-    'Full-stack developer in Oklahoma City, OK. I build fast, modern web apps and websites that help businesses grow — React, Next.js, Node.js, and clean design. Available for freelance.',
+    'Web designer and developer in Oklahoma City. I build fast, custom websites for bands, artists and small businesses, from design to launch. Free project chat.',
   metadataBase: new URL('https://felipecantujr.com'),
   openGraph: {
     type: 'website',
     url: 'https://felipecantujr.com',
     siteName: 'Felipe Cantu Jr',
     locale: 'en_US',
-    title: 'Felipe Cantu Jr — Full Stack Web Developer',
+    title: 'Felipe Cantu Jr — Web Designer in Oklahoma City, OK',
     description:
-      'Full-stack developer in Oklahoma City, OK helping businesses launch fast, modern websites.',
-    images: [{ url: '/images/avatarpic.png', alt: 'Felipe Cantu Jr, full stack web developer in Oklahoma City, OK' }],
+      'Web designer and developer in Oklahoma City, OK building fast, custom websites for bands, artists and small businesses.',
+    images: [{ url: '/images/avatarpic.png', alt: 'Felipe Cantu Jr, web designer and developer in Oklahoma City, OK' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Felipe Cantu Jr — Full Stack Web Developer',
-    description: 'Full-stack developer in Oklahoma City, OK. Building fast, modern web apps for businesses.',
+    title: 'Felipe Cantu Jr — Web Designer in Oklahoma City, OK',
+    description: 'Web designer and developer in Oklahoma City. I build fast, custom websites for bands, artists and small businesses, from design to launch. Free project chat.',
     images: ['/images/avatarpic.png'],
   },
   authors: [{ name: 'Felipe Cantu Jr', url: 'https://felipecantujr.com' }],
@@ -87,9 +87,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   name: 'Felipe Cantu Jr',
                   url: 'https://felipecantujr.com',
                   image: 'https://felipecantujr.com/images/avatarpic.png',
-                  jobTitle: 'Full Stack Web Developer',
+                  jobTitle: 'Web Designer and Developer',
                   description:
-                    'Full Stack Developer based in Oklahoma City, OK. Building modern web apps with React, Next.js, Node.js, and clean design.',
+                    'Web designer and developer based in Oklahoma City, OK. Building fast, custom websites and web apps for bands, artists and small businesses with React, Next.js and Node.js.',
                   email: 'cantujr.felipe@gmail.com',
                   address: {
                     '@type': 'PostalAddress',
@@ -112,7 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {
                   '@type': 'ProfessionalService',
                   '@id': 'https://felipecantujr.com/#service',
-                  name: 'Felipe Cantu Jr — Web Development',
+                  name: 'Felipe Cantu Jr — Web Design and Development',
                   url: 'https://felipecantujr.com',
                   image: 'https://felipecantujr.com/images/avatarpic.png',
                   description:
