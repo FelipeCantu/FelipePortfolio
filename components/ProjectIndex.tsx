@@ -167,7 +167,7 @@ function Monitor({ projects, active, previous }: { projects: ShowcaseProject[]; 
                   {p.image?.url && (
                     <Image
                       src={p.image.url}
-                      alt=""
+                      alt={p.image.alt ?? `${p.title} website screenshot`}
                       fill
                       priority={i === 0}
                       // Every screen is one hover away: fetch them all up front
@@ -213,7 +213,7 @@ function InlineFrame({ project, lead, painted }: { project: ShowcaseProject; lea
           {project.image?.url && (
             <Image
               src={project.image.url}
-              alt={project.image.alt ?? ''}
+              alt={project.image.alt ?? `${project.title} website screenshot`}
               fill
               priority={lead}
               sizes="(min-width: 1024px) 1px, 100vw"

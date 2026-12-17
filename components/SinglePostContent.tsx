@@ -69,7 +69,7 @@ export default function SinglePostContent({ post, slug }: Props) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={urlFor(post.authorImage as never).width(96).height(96).fit('crop').url()}
-                    alt=""
+                    alt={post.name}
                     width={44}
                     height={44}
                     className="h-11 w-11 flex-shrink-0 rounded-full border border-line/30 object-cover"

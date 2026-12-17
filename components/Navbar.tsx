@@ -43,7 +43,7 @@ export default function Navbar() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/mainwlogo-96.png"
-              alt=""
+              alt="Felipe Cantu Jr logo"
               width={40}
               height={40}
               className="h-full w-full object-cover"
@@ -52,7 +52,7 @@ export default function Navbar() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/mainblogo-96.png"
-              alt=""
+              alt="Felipe Cantu Jr logo"
               width={40}
               height={40}
               className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"

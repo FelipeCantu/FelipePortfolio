@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { m as motion, type Variants } from 'framer-motion'
 import { FaGithub, FaLinkedin, FaInstagram, FaFacebook } from 'react-icons/fa'
 import { FiArrowRight } from 'react-icons/fi'
 import { trackEvent } from '@/lib/analytics'
@@ -20,23 +19,10 @@ const socialLinks = [
 const headlinePhrases = ['grow your business', 'bring in new clients']
 
 // ─── Motion ───────────────────────────────────────────────────────────────────
+// The entrance is CSS (see .hero-rise in globals.css) so it starts at first paint
+// instead of after JavaScript loads. Each item waits a little longer than the last.
 
-const EASE = [0.22, 1, 0.36, 1] as const
-
-const stack: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.15 } },
-}
-
-const rise: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-}
-
-const avatarIn: Variants = {
-  hidden: { opacity: 0, scale: 0.85 },
-  show: { opacity: 1, scale: 1, transition: { duration: 0.9, ease: EASE } },
-}
+const delay = (step: number) => ({ animationDelay: `${0.15 + step * 0.09}s` }) as React.CSSProperties
 
 // ─── Decorative orbit ─────────────────────────────────────────────────────────
 // Three slow, low-contrast rings with a few travelling dots. Purely decorative
@@ -93,14 +79,9 @@ export default function HomeHero() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(var(--c-bg)/0.7)_100%)]" />
       </div>
 
-      <motion.div
-        className="container-page grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:gap-20"
-        variants={stack}
-        initial="hidden"
-        animate="show"
-      >
+      <div className="container-page grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:gap-20">
         {/* Hexagonal avatar */}
-        <motion.div variants={avatarIn} className="mx-auto lg:mx-0">
+        <div className="hero-grow mx-auto lg:mx-0" style={delay(0)}>
           <div className="relative">
             <div
               className="absolute -inset-4 rounded-full bg-accent/20 blur-3xl motion-safe:animate-pulse"
@@ -117,26 +98,26 @@ export default function HomeHero() {
               />
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Copy */}
         <div className="text-center lg:text-left">
-          <motion.p variants={rise} className="eyebrow">
+          <p className="hero-rise eyebrow" style={delay(1)}>
             Web designer &amp; developer &middot; Oklahoma City, OK
-          </motion.p>
+          </p>
 
-          <motion.h1 variants={rise} className="mt-4 text-display text-fg">
+          <h1 className="hero-slide mt-4 text-display text-fg" style={delay(2)}>
             <span className="sr-only">I build websites that grow your business and bring in new clients</span>
             <span aria-hidden="true">I build websites that </span>
             <Typewriter phrases={headlinePhrases} />
-          </motion.h1>
+          </h1>
 
-          <motion.p variants={rise} className="lead mx-auto mt-6 max-w-xl lg:mx-0">
+          <p className="hero-slide lead mx-auto mt-6 max-w-xl lg:mx-0" style={delay(3)}>
             I&apos;m a web designer and developer in Oklahoma City. I design and build fast, polished sites and apps
             for bands, artists and small businesses, and you can follow every step in your own client portal.
-          </motion.p>
+          </p>
 
-          <motion.div variants={rise} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+          <div className="hero-rise mt-9 flex flex-wrap justify-center gap-3 lg:justify-start" style={delay(4)}>
             <Link
               href="/get-started"
               onClick={() => trackEvent('cta_click', { label: 'start_project' })}
@@ -155,14 +136,14 @@ export default function HomeHero() {
             >
               See My Work
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.p variants={rise} className="mt-4 text-small text-subtle">
+          <p className="hero-rise mt-4 text-small text-subtle" style={delay(5)}>
             Free project chat &middot; Reply within 24 hours &middot; No obligation
-          </motion.p>
+          </p>
           {/* TODO(Felipe): add a real proof point here (e.g. number of sites launched, a client logo or a short quote). */}
 
-          <motion.ul variants={rise} className="mt-10 flex justify-center gap-3 lg:justify-start">
+          <ul className="hero-rise mt-10 flex justify-center gap-3 lg:justify-start" style={delay(6)}>
             {socialLinks.map(({ href, icon: Icon, label }) => (
               <li key={label}>
                 <a
@@ -177,9 +158,9 @@ export default function HomeHero() {
                 </a>
               </li>
             ))}
-          </motion.ul>
+          </ul>
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }
