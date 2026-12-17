@@ -56,10 +56,10 @@ export const metadata: Metadata = {
       'Web designer and developer in Oklahoma City, OK building fast, custom websites for bands, artists and small businesses.',
     images: [{ url: '/images/avatarpic.png', alt: 'Felipe Cantu Jr, web designer and developer in Oklahoma City, OK' }],
   },
+  // No twitter title or description here: X then reads each page's own og:title and
+  // og:description, so pages don't all repeat the home page's title.
   twitter: {
     card: 'summary_large_image',
-    title: 'Felipe Cantu Jr — Web Designer in Oklahoma City, OK',
-    description: 'Web designer and developer in Oklahoma City. I build fast, custom websites for bands, artists and small businesses, from design to launch. Free project chat.',
     images: ['/images/avatarpic.png'],
   },
   authors: [{ name: 'Felipe Cantu Jr', url: 'https://felipecantujr.com' }],

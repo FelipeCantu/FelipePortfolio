@@ -390,6 +390,28 @@ html.vt-page::view-transition-new(*) {
   to { opacity: 1; }
 }
 
+/* Home hero entrance. Plain CSS so it plays at first paint, without waiting for
+   JavaScript. The headline, intro paragraph and photo only slide (never start
+   invisible), so the browser can count the page as loaded right away. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-slide {
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}
+@keyframes hero-grow {
+  from { transform: scale(0.94); }
+  to { transform: none; }
+}
+.hero-rise { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-slide { animation: hero-slide 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-grow { animation: hero-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise, .hero-slide, .hero-grow { animation: none; }
+}
+
 /* Address bar: the domain types itself in, a load line runs across */
 .url-type {
   animation: url-type calc(var(--chars, 16) * 26ms) steps(var(--chars, 16)) 0.1s both;
