@@ -88,7 +88,7 @@ export default function ProjectFrame({
         {image?.url ? (
           <Image
             src={image.url}
-            alt={image.alt ?? ''}
+            alt={image.alt ?? `${title} website screenshot`}
             fill
             priority={priority}
             sizes={sizes}

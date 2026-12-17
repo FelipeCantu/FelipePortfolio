@@ -33,7 +33,7 @@ function Avatar({ src, name }: { src: unknown; name: string }) {
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={urlFor(src).width(96).height(96).fit('crop').auto('format').url()}
-        alt=""
+        alt={name}
         width={44}
         height={44}
         className="h-11 w-11 flex-shrink-0 rounded-full border border-accent/30 object-cover"
