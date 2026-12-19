@@ -10,6 +10,11 @@ export const STATUS_CONFIG: Record<string, { badge: string; dot: string; label: 
     dot: 'bg-warning',
     label: 'In progress',
   },
+  designStudy: {
+    badge: 'border-accent/35 bg-accent/10 text-accent-light',
+    dot: 'bg-accent',
+    label: 'Design study',
+  },
   completed: {
     badge: 'border-success/35 bg-success/10 text-success',
     dot: 'bg-success',

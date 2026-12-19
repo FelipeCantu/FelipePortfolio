@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { sanity, SHOWCASE_PROJECTS_QUERY } from '@/lib/sanity'
 import ProjectIndex, { type ShowcaseProject } from '@/components/ProjectIndex'
-import DesignStudies from '@/components/DesignStudies'
+import { DESIGN_STUDIES } from '@/components/designStudies'
 import FinalCta from '@/components/FinalCta'
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://felipecantujr.com/portfolio' },
   openGraph: {
     title: 'Selected Work | Felipe Cantu Jr',
-    description: 'Five live projects built with React, Next.js and Sanity, each with a case study.',
+    description: 'Live websites and web apps, from 3D band sites to an online store, plus Figma designs built as live sites.',
     url: 'https://felipecantujr.com/portfolio',
     images: [{ url: '/images/felipe.jpg' }],
   },
@@ -20,11 +20,11 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default async function PortfolioPage() {
-  const projects: ShowcaseProject[] = await sanity.fetch(SHOWCASE_PROJECTS_QUERY)
+  const showcase: ShowcaseProject[] = await sanity.fetch(SHOWCASE_PROJECTS_QUERY)
+  const projects = [...showcase, ...DESIGN_STUDIES]
   return (
     <>
       <ProjectIndex projects={projects} />
-      <DesignStudies />
       <FinalCta />
     </>
   )

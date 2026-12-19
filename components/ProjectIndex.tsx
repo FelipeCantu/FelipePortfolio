@@ -25,7 +25,11 @@ export interface ShowcaseProject {
   image?: ProjectImage
   /** The screenshot's vibrant color (Sanity palette): the light this project throws on the page. */
   tone?: string
+  /** False for a design study with no case study page: its links go to the live site. */
+  caseStudy?: boolean
 }
+
+const hasCase = (p: ShowcaseProject) => p.caseStudy !== false
 
 const GITHUB_URL = 'https://github.com/FelipeCantu'
 const FALLBACK_TONE = '#0ea5e9'
@@ -106,6 +110,38 @@ function AddressBar({
   )
 }
 
+/** Case studies open in the site with a morph; design studies open their live site in a new tab. */
+function RowLink({ project, className, children }: { project: ShowcaseProject; className: string; children: React.ReactNode }) {
+  if (hasCase(project)) {
+    return (
+      <TransitionLink href={`/project/${project.slug}`} className={className}>
+        {children}
+      </TransitionLink>
+    )
+  }
+  return (
+    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+    </a>
+  )
+}
+
+function MonitorLink({ project, children }: { project: ShowcaseProject; children: React.ReactNode }) {
+  const className = 'group/monitor block no-underline'
+  if (hasCase(project)) {
+    return (
+      <TransitionLink href={`/project/${project.slug}`} tabIndex={-1} className={className}>
+        {children}
+      </TransitionLink>
+    )
+  }
+  return (
+    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} className={className}>
+      {children}
+    </a>
+  )
+}
+
 // ─── Monitor (desktop): one sticky screen, every site layered in it ───────────
 
 function Monitor({ projects, active, previous }: { projects: ShowcaseProject[]; active: number; previous: number }) {
@@ -117,11 +153,7 @@ function Monitor({ projects, active, previous }: { projects: ShowcaseProject[]; 
     >
       {/* The whole column is aria-hidden: each row carries these same links for keyboards and readers */}
       <AddressBar project={project} loadKey={active} pointerOnly />
-      <TransitionLink
-        href={`/project/${project.slug}`}
-        tabIndex={-1}
-        className="group/monitor block no-underline"
-      >
+      <MonitorLink project={project}>
         <div className="relative aspect-[16/10] overflow-hidden bg-bg">
           {projects.map((p, i) => (
             <div
@@ -154,11 +186,11 @@ function Monitor({ projects, active, previous }: { projects: ShowcaseProject[]; 
           <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.04)]" />
           {/* Pointer affordance: the case study label rises from the bottom edge */}
           <span className="monitor-label pointer-events-none absolute bottom-5 left-5 z-[4] inline-flex items-center gap-2 rounded-pill bg-fg px-4 py-2 text-[0.85rem] font-semibold text-bg">
-            Read the case study
-            <FiArrowRight aria-hidden="true" />
+            {hasCase(project) ? 'Read the case study' : 'Visit the live site'}
+            {hasCase(project) ? <FiArrowRight aria-hidden="true" /> : <FiArrowUpRight aria-hidden="true" />}
           </span>
         </div>
-      </TransitionLink>
+      </MonitorLink>
     </div>
   )
 }
@@ -253,8 +285,8 @@ function ProjectRow({
         )}
 
         <h2 className="row-title m-0 mt-3 font-display text-[clamp(2.25rem,1.4rem+3.4vw,4.25rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">
-          <TransitionLink
-            href={`/project/${project.slug}`}
+          <RowLink
+            project={project}
             className="card-link no-underline focus-visible:outline-none after:absolute after:inset-0 after:z-[1] after:rounded-card after:content-['']"
           >
             <span className="row-title-text inline-block">
@@ -265,7 +297,8 @@ function ProjectRow({
                 <FiArrowUpRight aria-hidden="true" className="row-arrow ml-[0.1em] inline-block h-[0.55em] w-[0.55em] align-[0.38em]" />
               </span>
             </span>
-          </TransitionLink>
+            {!hasCase(project) && <span className="sr-only"> (live site, opens in a new tab)</span>}
+          </RowLink>
         </h2>
 
         {project.excerpt && (
@@ -291,11 +324,11 @@ function ProjectRow({
             aria-hidden="true"
             className="row-cta inline-flex items-center gap-2 text-[0.95rem] font-semibold text-fg"
           >
-            <span className="row-live-text">Read the case study</span>
-            <FiArrowRight className="row-cta-arrow" />
+            <span className="row-live-text">{hasCase(project) ? 'Read the case study' : 'Visit the live site'}</span>
+            {hasCase(project) ? <FiArrowRight className="row-cta-arrow" /> : <FiArrowUpRight className="row-cta-arrow" />}
           </span>
         {/* The live site, as its own tap target (phones also have it in the address bar) */}
-        {domain && (
+        {domain && hasCase(project) && (
           <a
             href={project.liveUrl}
             target="_blank"
@@ -398,7 +431,7 @@ export default function ProjectIndex({ projects }: { projects: ShowcaseProject[]
         <div className="work-intro mt-8 lg:mt-10">
           <p className="m-0 max-w-[28rem] text-lead text-muted">
             Websites and web apps I design and build myself, from the first sketch to launch. Every one below is
-            live on the web, finished or still in progress, and each opens into the story of how it was built.
+            live on the web, finished or still in progress. The full builds open into the story of how they were made.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/get-started" className="btn btn-primary group">
