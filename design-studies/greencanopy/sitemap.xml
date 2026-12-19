@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://greencanopy-design.vercel.app/</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/sites</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=sierra-madre</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=atlantic-forest</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=mount-kenya</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=cascade-foothills</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=appalachian-ridge</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=osa-peninsula</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=mississippi-bottomlands</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/site?id=middle-atlas</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/plant</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/team</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/vision</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/blog</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/post?id=mount-kenya-year-three</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/post?id=rainwater-nursery</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/post?id=osa-planting-day-film</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/post?id=cascade-after-the-fire</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/about</loc></url>
+  <url><loc>https://greencanopy-design.vercel.app/contact</loc></url>
 </urlset>

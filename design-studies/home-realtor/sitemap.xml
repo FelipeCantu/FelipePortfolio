@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://home-realtor-design.vercel.app/</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/listings</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/neighborhoods</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/saved</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/about</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/blogs</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/contact</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=larkspur</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=quarry</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=wren</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=prairie</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=mercer</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=sandpiper</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=heron</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/home?id=orchard</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/post?id=closing-costs</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/post?id=staging</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/post?id=fireplace</loc></url>
+  <url><loc>https://home-realtor-design.vercel.app/post?id=ranch-or-two-storeys</loc></url>
 </urlset>

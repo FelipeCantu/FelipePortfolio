@@ -83,3 +83,13 @@ Phone (390): hero panel on top with a slanted bottom over the photo; creators be
 ## Images
 Free Unsplash photos, credited in the colophon and in `img/credits.json`. WebP, 2000px max, all under 300 KB.
 The monstera is an Unsplash studio shot on white, keyed to transparency.
+
+## Multi-page build (demo)
+Every menu and footer link now goes to a real page. Pages share `css/site.css`, `js/site.js` (nav, phone menu, toast, newsletter, Lenis, reveals) and one data file, `js/data.js` (sites, people, posts, FAQ, care plan, price).
+- `index.html` home, signature unchanged (`app.js`: hero, quick finder, leaf, dusk line)
+- `sites.html` all sites: search by place, tree or US zip (nearest first), region/status chips, sort, URL-synced
+- `site.html?id=` place, facts, progress meter, native species, ten-year timeline with "now", plant CTA, not-found state
+- `plant.html` site, trees, once/monthly, dedication, details, demo receipt (localStorage, $0.00 charged)
+- `team.html`, `vision.html` (mission, promise, care years, spend columns), `blog.html` + `post.html?id=`, `about.html` (#policies), `contact.html` (form + #faq)
+Inner pages open with the same split panel and slanted edge as the hero; the title letters rise from their base. Fills grow from the soil: meters left to right, spend columns from the base, the timeline line down to "now". Grounds alternate as on the home page.
+Extra photos are crops of the existing Unsplash images (`img/site-*.webp`), credited in the colophon and `img/credits.json`.

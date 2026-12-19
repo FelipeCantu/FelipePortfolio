@@ -10,7 +10,7 @@ this build polishes it and adds motion. Nothing is for sale.
 - Audience: people who look at Felipe's portfolio; inside the fiction, women shopping for an
   occasion dress.
 - Job: show that the Figma design can become a finished, living storefront.
-- Constraints: one static `index.html`, no build step, deployed as its own Vercel project.
+- Constraints: static HTML pages, no build step, deployed as its own Vercel project (cleanUrls, so `/shop` serves `shop.html`).
 
 ## Concepts considered
 
@@ -109,3 +109,23 @@ FOOTER crimson: big script ModeSavvy; Services Company Contact Policies; socials
 
 Unsplash License photos, chosen as one warm golden-hour set (see `img/credits.json`, credited in
 the footer). They stand in for real product photography.
+
+## Pages (demo store)
+
+| Page | File | What works |
+|---|---|---|
+| Home | `index.html` | Hero, hems, rail filter that deep-links to the shop (`/shop?occasion=evening`) |
+| Shop | `shop.html` | Filter by occasion, colour, size in stock; sort; state lives in the URL (`?occasion=&colour=&size=&sort=`) |
+| Dress | `dress.html?id=harvest` | Gallery (photo unveils from a hem clip), size picker, add to bag, pairs well with, not-found state |
+| Bag | `bag.html` | Change size and quantity, remove with undo, free-shipping meter, demo checkout (`#checkout`) and demo confirmation. No payment fields |
+| About | `about.html` | Story, how a dress reaches you, sustainability, careers, full photo credits |
+| Journal | `journal.html` | Four styling notes with shop-the-look links |
+| Contact | `contact.html` | Demo form, studio hours, FAQ entries that open from links (`/contact#returns`) |
+
+Shared files: `css/site.css` (tokens, nav, pills, hems, cards, footer), `css/home.css`, `css/pages.css`,
+`js/data.js` (every dress, plus the card template), `js/site.js` (bag in localStorage under
+`modesavvy-bag-v1`, nav count, toast, menu, Lenis, the hem driver, reveals), and one script per page.
+Every inner page opens with a crimson page head whose lower edge is a live hem driven by the same
+scroll velocity + time clock as the home hems; it drops into place on load like fabric settling.
+The shop grid and home rail are written into the HTML so they show without JavaScript; if `js/data.js`
+changes, update those cards too.

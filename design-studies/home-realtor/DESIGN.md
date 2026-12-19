@@ -103,3 +103,14 @@ FOOTER               | brand, nav, colophon with photo credits
   colophon. The hero cut-out was made from one of them (ML background removal, then a hand mask
   for the planting bed). Replace with the owner's photography when available.
 - Listings, people, numbers and quotes are invented for the study; the footer says so.
+
+## Pages (multi-page build)
+
+Static pages generated from one data file (`js/data.js`: homes, neighborhoods, agents, posts, map).
+Shared CSS in `css/site.css` (+ `css/home.css` for the hero), shared JS in `js/site.js`, one small
+script per page. Clean URLs (vercel.json cleanUrls): `/`, `/listings` (filters in the URL:
+`?type=house&hood=lakeside&beds=3&max=550000&sort=low`), `/home?id=larkspur` (detail),
+`/saved`, `/neighborhoods`, `/blogs` (`?topic=buying`), `/post?id=staging`, `/about`, `/contact`
+(`?topic=tour&home=quarry&agent=ben` prefill). Inner pages open with a compressed Figma split
+(white text half, lavender half). Between pages a lavender curtain sweeps across (motion only).
+Saved homes and tour requests live in localStorage. Every form is a demo and sends nothing.

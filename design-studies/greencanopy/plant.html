@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant a tree | GreenCanopy (design study)</title>
+<meta name="description" content="Choose a planting site and how many trees, give once or monthly and add a dedication. A demo checkout: nothing is charged.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#066306">
+<link rel="canonical" href="https://greencanopy-design.vercel.app/plant">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plant a tree | GreenCanopy (design study)">
+<meta property="og:description" content="Choose a planting site and how many trees, give once or monthly and add a dedication. A demo checkout: nothing is charged.">
+<meta property="og:url" content="https://greencanopy-design.vercel.app/plant">
+<meta property="og:image" content="https://greencanopy-design.vercel.app/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23066306'/%3E%3Ccircle cx='32' cy='26' r='13' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 54V28M32 36l-6-8M32 32l7-9' stroke='%23fff' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-var.woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>
+  document.documentElement.classList.add('js');
+  // Safety net: if the motion scripts never arrive, show everything.
+  setTimeout(function(){ if(!window.__gcReady) document.documentElement.classList.add('ready'); }, 3000);
+</script>
+</head>
+<body data-page="plant">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="./" aria-label="GreenCanopy home">
+    <svg viewBox="0 0 58 58" fill="none" aria-hidden="true"><circle cx="29" cy="22" r="17" stroke="currentColor" stroke-width="3.5"/><path d="M29 56V24M29 34l-7-10M29 30l8-11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <span>GreenCanopy</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="sites">Planting sites</a>
+    <a href="team">Team</a>
+    <a href="vision">Our vision</a>
+    <a href="blog">Field updates</a>
+    <a href="about">About</a>
+    <a class="btn" href="plant" aria-current="page">Donate</a>
+    <a class="menu-btn" id="menuBtn" href="#site-footer" aria-label="Open menu"><i aria-hidden="true"></i><span>Menu</span></a>
+  </nav>
+</header>
+<nav class="menu" id="menu" aria-label="Menu">
+  <ul>
+      <li><a href="sites">Planting sites</a></li>
+      <li><a href="team">Team</a></li>
+      <li><a href="vision">Our vision</a></li>
+      <li><a href="blog">Field updates</a></li>
+      <li><a href="about">About</a></li>
+      <li><a href="contact">Contact</a></li>
+  </ul>
+  <a class="btn btn--lg" href="plant">Plant a tree</a>
+</nav>
+
+<span id="top"></span>
+<main id="main" tabindex="-1">
+<section class="phead" aria-labelledby="page-h">
+  <div class="phead-photo"><img src="img/planting-1200.webp" srcset="img/planting-700.webp 700w, img/planting-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 62vw" width="1200" height="1500" alt="Two volunteers kneel in fresh soil, planting a native sapling" fetchpriority="high" decoding="async" style="object-position:50% 45%"></div>
+  <div class="phead-panel" aria-hidden="true"></div>
+  <div class="phead-inner">
+    <h1 id="page-h" data-intro><span class="line">Plant</span> <span class="line">a</span> <span class="line">tree</span></h1>
+    <p class="lead" data-intro>Choose a site and how many trees. $5 plants one native tree and pays for ten years of care.</p>
+    <div class="acts" data-intro><a class="btn btn--lg" href="#give">Start planting <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10h13M11 4l6 6-6 6" stroke="currentColor" stroke-width="2.2"/></svg></a></div>
+  </div>
+  
+</section>
+<section class="band band--mist on-light" id="give" aria-labelledby="give-h">
+  <h2 class="sr-only" id="give-h">Your gift</h2>
+  <form class="give" id="giveForm" novalidate>
+    <div>
+      <fieldset>
+        <legend><b aria-hidden="true">1</b>Where should it grow?</legend>
+        <p class="hint">Every site plants only native trees, chosen with the people who live beside them.</p>
+        <div class="field sel"><label for="site">Planting site</label><select id="site" name="site"><option value="need">Wherever it is needed most</option><option value="sierra-madre">Sierra Madre slopes, Jalisco, Mexico</option><option value="atlantic-forest">Atlantic Forest corridor, Bahia, Brazil</option><option value="mount-kenya">Mount Kenya farms, Meru, Kenya</option><option value="cascade-foothills">Cascade foothills, Hood River, Oregon</option><option value="appalachian-ridge">Appalachian ridge, Hazard, Kentucky</option><option value="osa-peninsula">Osa Peninsula, Puntarenas, Costa Rica</option><option value="mississippi-bottomlands">Lower Mississippi bottomlands, Vicksburg, Mississippi</option><option value="middle-atlas">Middle Atlas cedar terraces, Ifrane, Morocco</option></select></div>
+        <p class="hint" id="sitePick" aria-live="polite" style="margin:0"></p>
+      </fieldset>
+      <fieldset id="trees">
+        <legend><b aria-hidden="true">2</b>How many trees?</legend>
+        <p class="hint">$5 a tree. Pick a number or type your own, up to 10,000.</p>
+        <div class="pills"><label class="chip"><input type="radio" name="pack" value="1"><span>1 tree</span></label><label class="chip"><input type="radio" name="pack" value="5" checked><span>5 trees</span></label><label class="chip"><input type="radio" name="pack" value="25"><span>25 trees</span></label><label class="chip"><input type="radio" name="pack" value="100"><span>100 trees</span></label></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="One tree fewer">−</button><label class="sr-only" for="count">Number of trees</label><input id="count" name="count" type="number" inputmode="numeric" min="1" max="10000" value="5"><button type="button" data-step="1" aria-label="One tree more">+</button></div>
+      </fieldset>
+      <fieldset>
+        <legend><b aria-hidden="true">3</b>Once, or every month?</legend>
+        <p class="hint">A monthly gift plants the same number of trees each month. Pause or stop it whenever you like.</p>
+        <div class="pills"><label class="chip"><input type="radio" name="freq" value="once" checked><span>Once</span></label><label class="chip"><input type="radio" name="freq" value="monthly"><span>Every month</span></label></div>
+      </fieldset>
+      <fieldset>
+        <legend><b aria-hidden="true">4</b>Dedicate your trees</legend>
+        <p class="hint">Optional. Their name goes on your receipt and on the site’s yearly list of dedications.</p>
+        <label class="toggle-row"><input type="checkbox" id="ded" aria-controls="dedBox"> Dedicate these trees to someone</label>
+        <div class="dedicate" id="dedBox"><div><div class="inner">
+          <div class="pills" style="margin-bottom:16px" role="radiogroup" aria-label="Kind of dedication"><label class="chip"><input type="radio" name="dtype" value="honor" checked><span>In honor of</span></label><label class="chip"><input type="radio" name="dtype" value="memory"><span>In memory of</span></label></div>
+          <div class="field"><label for="dname">Their name</label><input id="dname" name="dname" autocomplete="off"><span class="err" id="dname-err"></span></div>
+          <div class="field"><label for="dmsg">A short message (optional)</label><textarea id="dmsg" name="dmsg" maxlength="140" rows="3"></textarea><small id="dmsg-count" class="muted" style="font-size:13px">140 characters left</small></div>
+        </div></div></div>
+      </fieldset>
+      <fieldset style="margin-bottom:0">
+        <legend><b aria-hidden="true">5</b>Your details</legend>
+        <div class="two">
+          <div class="field"><label for="fname">First name</label><input id="fname" name="fname" autocomplete="given-name" required><span class="err" id="fname-err"></span></div>
+          <div class="field"><label for="lname">Last name (optional)</label><input id="lname" name="lname" autocomplete="family-name"></div>
+        </div>
+        <div class="field"><label for="gemail">Email for your receipt</label><input id="gemail" name="gemail" type="email" autocomplete="email" required><span class="err" id="gemail-err"></span></div>
+        <div class="paynote"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2.5"/><path d="M14 8v7M14 19.5v.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><p><b>Demo checkout.</b> This design study never asks for card details and nothing is charged. The button below makes a demo receipt that stays in this browser.</p></div>
+      </fieldset>
+    </div>
+    <aside class="summary" aria-labelledby="sum-h">
+      <svg class="sapling" viewBox="0 0 58 58" fill="none" aria-hidden="true"><circle cx="29" cy="22" r="17" stroke="#fff" stroke-width="3.5"/><path d="M29 56V24M29 34l-7-10M29 30l8-11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <h2 id="sum-h">Your gift</h2>
+      <dl aria-live="polite">
+        <div><dt>Site</dt><dd id="sSite">Wherever it is needed most</dd></div>
+        <div><dt>Trees</dt><dd id="sTrees">5</dd></div>
+        <div><dt>How often</dt><dd id="sFreq">Once</dd></div>
+        <div><dt>Dedication</dt><dd id="sDed">None</dd></div>
+      </dl>
+      <div class="total"><span>Total</span><b id="sTotal">$25</b></div>
+      <button class="btn btn--lg" type="submit" id="giveBtn">Plant 5 trees</button>
+      <small>Demo only: nothing is charged and no email is sent.</small>
+    </aside>
+  </form>
+  <div id="receiptView" hidden tabindex="-1"></div>
+</section>
+<section class="band band--black" id="pricing" aria-labelledby="price-h">
+  <div class="band-head">
+    <h2 class="h-sec" id="price-h" data-split>What your gift plants</h2>
+    <p>Every tree costs the same wherever it grows: $5 for the sapling, the planting and ten years of care. <a class="link-u" href="vision#money">See where the money goes</a>.</p>
+  </div>
+  <div class="price-row" data-unfurl>
+    <a href="plant?trees=1#give"><b>$5</b><span>1 tree and ten years of care</span></a><a href="plant?trees=5#give"><b>$25</b><span>5 trees, one for each person in a family</span></a><a href="plant?trees=25#give"><b>$125</b><span>25 trees, a small grove</span></a><a href="plant?trees=100#give"><b>$500</b><span>100 trees, about a third of an acre</span></a>
+  </div>
+</section>
+</main>
+
+<footer id="site-footer">
+    <div class="foot">
+      <div class="foot-brand" data-reveal>
+        <a class="brand" href="./" aria-label="GreenCanopy Reforestation Foundation, home">
+          <svg viewBox="0 0 58 58" fill="none" aria-hidden="true"><circle cx="29" cy="22" r="17" stroke="currentColor" stroke-width="3.5"/><path d="M29 56V24M29 34l-7-10M29 30l8-11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <span>GreenCanopy<br>Reforestation Foundation</span>
+        </a>
+        <p class="foot-tag">Environmental conservation through tree planting initiatives.</p>
+        <div class="socials">
+          <a href="https://x.com" target="_blank" rel="noopener" aria-label="GreenCanopy on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 2.5h3.1l-6.8 7.8 8 10.6h-6.3l-4.9-6.4-5.6 6.4H2.2l7.3-8.3L1.8 2.5h6.4l4.4 5.9 5.2-5.9Zm-1.1 16.5h1.7L7.4 4.3H5.6l11.1 14.7Z"/></svg></a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="GreenCanopy on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="GreenCanopy on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a7.7 7.7 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.4V2Z"/></svg></a>
+          <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="GreenCanopy on YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.7 12 4.7 12 4.7s-6.8 0-8.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 4.8 2.8 2.8 0 0 0 2 2c1.7.5 8.5.5 8.5.5s6.8 0 8.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-4.8ZM9.8 15V9l5.7 3-5.7 3Z"/></svg></a>
+        </div>
+      </div>
+      <nav class="foot-col" aria-labelledby="fc1" data-reveal><h3 id="fc1">Featured</h3><ul>
+        <li><a href="blog?cat=films">Videos</a></li><li><a href="team">Our team</a></li><li><a href="sites#q">Zip code search</a></li><li><a href="plant#pricing">Tree options</a></li><li><a href="sites">Locations</a></li></ul></nav>
+      <nav class="foot-col" aria-labelledby="fc2" data-reveal><h3 id="fc2">Services</h3><ul>
+        <li><a href="vision#money">Pricing</a></li><li><a href="contact#faq">Help</a></li><li><a href="contact">Supporter care</a></li><li><a href="about#policies">Policies</a></li></ul></nav>
+      <nav class="foot-col" aria-labelledby="fc3" data-reveal><h3 id="fc3">Company</h3><ul>
+        <li><a href="blog">Blog</a></li><li><a href="contact">Contact</a></li><li><a href="about">About</a></li><li><a href="team#field">Experts</a></li></ul></nav>
+    </div>
+
+    <section class="letter on-light" id="newsletter" aria-labelledby="nl-h">
+      <div data-reveal>
+        <h2 id="nl-h">Let's keep in touch. Join our newsletter.</h2>
+        <p class="sub">One letter a month: new sites, survival counts and photos from the field.</p>
+      </div>
+      <form id="nlForm" data-reveal novalidate>
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" type="email" name="email" placeholder="Email address..." autocomplete="email" required>
+        <button class="btn" type="submit">Subscribe</button>
+        <small>You can unsubscribe at any time.</small>
+      </form>
+    </section>
+
+    <div class="base">
+      <svg viewBox="0 0 58 58" fill="none" aria-hidden="true"><circle cx="29" cy="22" r="17" stroke="#fff" stroke-width="3.5"/><path d="M29 56V24M29 34l-7-10M29 30l8-11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <p class="copy">© 2026 GreenCanopy Reforestation Foundation | A design study by <a href="https://felipecantujr.com" target="_blank" rel="noopener">Felipe Cantu Jr</a></p>
+      <a class="up" href="#top">Back to top ↑</a>
+    </div>
+    <p class="colophon" id="colophon">Design study: GreenCanopy is a made-up foundation. The people, sites, numbers and posts are invented, every form is a demo, and no money or email addresses are collected.
+      Photos from Unsplash by <a href="https://unsplash.com/photos/OcRjRWq70hI" target="_blank" rel="noopener">Daniil Silantev</a>, <a href="https://unsplash.com/photos/tnrTsVU8YFc" target="_blank" rel="noopener">Justin Morgan</a>, <a href="https://unsplash.com/photos/VVEwJJRRHgk" target="_blank" rel="noopener">Warren</a>, <a href="https://unsplash.com/photos/peBgZYi8GRs" target="_blank" rel="noopener">Michael Soto</a>, <a href="https://unsplash.com/photos/wm4DuvIpLj8" target="_blank" rel="noopener">Jamie Brown</a>, <a href="https://unsplash.com/photos/TV5xD50MZJo" target="_blank" rel="noopener">Aarón González</a>, <a href="https://unsplash.com/photos/kKgyk2VRqcw" target="_blank" rel="noopener">Anthony</a> and <a href="https://unsplash.com/photos/BLnlzRWHxgM" target="_blank" rel="noopener">Kim Ampie</a>. Site and post photos are crops of the same images.</p>
+  </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/site.js" defer></script>
+<script src="js/plant.js" defer></script>
+</body>
+</html>

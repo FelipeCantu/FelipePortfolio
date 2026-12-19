@@ -1,10 +1,129 @@
 [
-  { "files": ["hero-2000.webp", "hero-1000.webp"], "slot": "Hero landscape", "author": "Daniil Silantev", "username": "betagamma", "source": "https://unsplash.com/photos/OcRjRWq70hI", "license": "Unsplash License" },
-  { "files": ["desk-2000.webp", "desk-900.webp"], "slot": "Adventure / site search background", "author": "Justin Morgan", "username": "justin_morgan", "source": "https://unsplash.com/photos/tnrTsVU8YFc", "license": "Unsplash License" },
-  { "files": ["team-1-720.webp"], "slot": "Creators card 1 (Edward Miles Jr.)", "author": "Warren", "username": "wflwong", "source": "https://unsplash.com/photos/VVEwJJRRHgk", "license": "Unsplash License" },
-  { "files": ["team-2-720.webp"], "slot": "Creators card 2", "author": "Michael Soto", "username": "michaelsoto", "source": "https://unsplash.com/photos/peBgZYi8GRs", "license": "Unsplash License" },
-  { "files": ["team-3-720.webp"], "slot": "Creators card 3", "author": "Jamie Brown", "username": "lightphonics", "source": "https://unsplash.com/photos/wm4DuvIpLj8", "license": "Unsplash License" },
-  { "files": ["monstera.webp", "monstera-700.webp"], "slot": "Monstera cut-out (white background keyed to transparency)", "author": "Aarón González", "username": "aarez", "source": "https://unsplash.com/photos/TV5xD50MZJo", "license": "Unsplash License" },
-  { "files": ["forest-1200.webp", "forest-700.webp"], "slot": "Create better / forest panel", "author": "Anthony", "username": "inspiredimages", "source": "https://unsplash.com/photos/kKgyk2VRqcw", "license": "Unsplash License" },
-  { "files": ["planting-1200.webp", "planting-700.webp"], "slot": "Nonprofit block / tree planting", "author": "Kim Ampie", "username": "kampie", "source": "https://unsplash.com/photos/BLnlzRWHxgM", "license": "Unsplash License", "note": "Reforestation with Algo por la Tierra, Costa Rica" }
+  {
+    "files": [
+      "hero-2000.webp",
+      "hero-1000.webp"
+    ],
+    "slot": "Hero landscape",
+    "author": "Daniil Silantev",
+    "username": "betagamma",
+    "source": "https://unsplash.com/photos/OcRjRWq70hI",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "desk-2000.webp",
+      "desk-900.webp"
+    ],
+    "slot": "Adventure / site search background",
+    "author": "Justin Morgan",
+    "username": "justin_morgan",
+    "source": "https://unsplash.com/photos/tnrTsVU8YFc",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "team-1-720.webp"
+    ],
+    "slot": "Creators card 1 (Edward Miles Jr.)",
+    "author": "Warren",
+    "username": "wflwong",
+    "source": "https://unsplash.com/photos/VVEwJJRRHgk",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "team-2-720.webp"
+    ],
+    "slot": "Creators card 2",
+    "author": "Michael Soto",
+    "username": "michaelsoto",
+    "source": "https://unsplash.com/photos/peBgZYi8GRs",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "team-3-720.webp"
+    ],
+    "slot": "Creators card 3",
+    "author": "Jamie Brown",
+    "username": "lightphonics",
+    "source": "https://unsplash.com/photos/wm4DuvIpLj8",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "monstera.webp",
+      "monstera-700.webp"
+    ],
+    "slot": "Monstera cut-out (white background keyed to transparency)",
+    "author": "Aarón González",
+    "username": "aarez",
+    "source": "https://unsplash.com/photos/TV5xD50MZJo",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "forest-1200.webp",
+      "forest-700.webp"
+    ],
+    "slot": "Create better / forest panel",
+    "author": "Anthony",
+    "username": "inspiredimages",
+    "source": "https://unsplash.com/photos/kKgyk2VRqcw",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "planting-1200.webp",
+      "planting-700.webp"
+    ],
+    "slot": "Nonprofit block / tree planting",
+    "author": "Kim Ampie",
+    "username": "kampie",
+    "source": "https://unsplash.com/photos/BLnlzRWHxgM",
+    "license": "Unsplash License",
+    "note": "Reforestation with Algo por la Tierra, Costa Rica"
+  },
+  {
+    "files": [
+      "site-valley-1200.webp",
+      "site-valley-700.webp",
+      "site-hills-1200.webp",
+      "site-hills-700.webp",
+      "site-ridges-1200.webp",
+      "site-ridges-700.webp"
+    ],
+    "slot": "Planting site, page head and post crops of the hero landscape",
+    "author": "Daniil Silantev",
+    "username": "betagamma",
+    "source": "https://unsplash.com/photos/OcRjRWq70hI",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "site-pines-1200.webp",
+      "site-pines-700.webp",
+      "site-path-1200.webp",
+      "site-path-700.webp"
+    ],
+    "slot": "Planting site, page head and post crops of the forest photo",
+    "author": "Anthony",
+    "username": "inspiredimages",
+    "source": "https://unsplash.com/photos/kKgyk2VRqcw",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "site-hands-1200.webp",
+      "site-hands-700.webp",
+      "site-sapling-1200.webp",
+      "site-sapling-700.webp"
+    ],
+    "slot": "Planting site and post crops of the tree planting photo",
+    "author": "Kim Ampie",
+    "username": "kampie",
+    "source": "https://unsplash.com/photos/BLnlzRWHxgM",
+    "license": "Unsplash License"
+  }
 ]

@@ -1,2 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://modesavvy-design.vercel.app/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://modesavvy-design.vercel.app/</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/shop</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/journal</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/about</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/contact</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=harvest</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=ember</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=meadow</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=dusk</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=linen</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=longroad</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=lace</loc></url>
+  <url><loc>https://modesavvy-design.vercel.app/dress?id=gingham</loc></url>
+</urlset>

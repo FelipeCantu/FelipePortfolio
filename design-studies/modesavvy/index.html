@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ModeSavvy · Dresses for every occasion (design study)</title>
-<meta name="description" content="ModeSavvy is a made-up dress boutique: a design study by Felipe Cantu Jr with golden-hour photography, crimson silk curves and a shop rail you can filter.">
+<meta name="description" content="ModeSavvy is a made-up dress boutique: a design study by Felipe Cantu Jr with golden-hour photography, crimson silk curves and a shop you can filter.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#95223e">
 <link rel="canonical" href="https://modesavvy-design.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ModeSavvy · Dresses for every occasion">
-<meta property="og:description" content="A design study for a made-up dress boutique: golden-hour photography, crimson silk curves and a filterable shop rail.">
+<meta property="og:description" content="ModeSavvy is a made-up dress boutique: a design study by Felipe Cantu Jr with golden-hour photography, crimson silk curves and a shop you can filter.">
 <meta property="og:url" content="https://modesavvy-design.vercel.app/">
 <meta property="og:image" content="https://modesavvy-design.vercel.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,295 +23,36 @@
 <link rel="preload" as="image" href="img/hero-2000.webp" imagesrcset="img/hero-1000.webp 1000w, img/hero-2000.webp 2000w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
 <link rel="preload" as="image" href="img/hero-m.webp" media="(max-width: 700px)" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ModeSavvy (design study)","url":"https://modesavvy-design.vercel.app/","description":"A design study for a made-up dress boutique.","creator":{"@type":"Person","name":"Felipe Cantu Jr","url":"https://felipecantujr.com"}}</script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
 <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('nojs-fallback')},3000);</script>
-<style>
-@font-face{font-family:"Inter";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/inter-latin-var.woff2) format("woff2")}
-@font-face{font-family:"Ingrid Darling";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ingrid-darling-latin.woff2) format("woff2")}
-:root{
-  --ground:#000; --crimson:#95223e; --crimson-d:#6b1529; --ink:#fff; --muted:rgba(255,255,255,.74); --wheat:#e7c27d;
-  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --script:"Ingrid Darling","Segoe Script",cursive;
-  --ease:cubic-bezier(.22,1,.36,1); --pad:clamp(18px,4vw,48px); --max:1280px; --r:36px;
-  --hem1:clamp(380px,50vw,760px); --hem2:clamp(120px,18vw,300px);
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;background:var(--ground)}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:inherit;text-decoration:none}
-button,input{font:inherit;color:inherit}
-button{background:none;border:0;cursor:pointer}
-img,svg{display:block;max-width:100%}
-ul{list-style:none}
-::selection{background:var(--crimson);color:#fff}
-:focus-visible{outline:2px solid var(--wheat);outline-offset:4px;border-radius:4px}
-.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:fixed;left:16px;top:12px;z-index:200;background:#fff;color:#000;padding:10px 16px;border-radius:99px;font-size:14px;transform:translateY(-200%);transition:transform .3s var(--ease)}
-.skip:focus{transform:none}
-.wrap{width:min(100% - var(--pad)*2,var(--max));margin-inline:auto}
-
-/* hide intro targets until GSAP takes over (fallback after 3s if scripts fail) */
-.js:not(.nojs-fallback):not(.go) [data-intro]{visibility:hidden}
-
-/* ---------- nav ---------- */
-.nav{position:fixed;inset:0 0 auto;z-index:60;height:64px;background:rgba(14,6,8,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);transition:transform .7s var(--ease),background .5s}
-.nav.is-hidden{transform:translateY(-100%)}
-.nav .wrap{height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.logo{font-family:var(--script);font-size:38px;line-height:1;letter-spacing:0;padding:6px 2px 0;justify-self:start;display:inline-block;transition:transform .6s var(--ease)}
-.logo:hover{transform:rotate(-4deg) translateY(-1px)}
-.links{display:flex;gap:34px;font-size:15px}
-.roll{position:relative;display:inline-block;overflow:hidden;padding:6px 0;line-height:1.2}
-.roll span{display:block;transition:transform .55s var(--ease)}
-.roll span+span{position:absolute;left:0;top:6px;transform:translateY(130%)}
-.roll:hover span:first-child,.roll:focus-visible span:first-child{transform:translateY(-130%)}
-.roll:hover span+span,.roll:focus-visible span+span{transform:none}
-.roll::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .6s var(--ease)}
-.roll[aria-current="true"]::after{transform:scaleX(1);transform-origin:left}
-.nav-end{justify-self:end;display:flex;align-items:center;gap:6px}
-.bag{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:background .4s var(--ease)}
-.bag:hover{background:rgba(255,255,255,.12)}
-.bag svg{transition:transform .5s var(--ease)}
-.bag:hover svg{transform:rotate(-8deg) scale(1.06)}
-.bag b{position:absolute;right:3px;top:4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--crimson);font-size:11px;font-weight:600;line-height:18px;text-align:center;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
-.menu-btn{display:none;height:44px;padding:0 6px;font-size:15px;align-items:center;gap:10px}
-.menu-btn i{position:relative;width:22px;height:10px}
-.menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .5s var(--ease)}
-.menu-btn i::before{top:0}.menu-btn i::after{bottom:0}
-.menu-open .menu-btn i::before{transform:translateY(4.25px) rotate(45deg)}
-.menu-open .menu-btn i::after{transform:translateY(-4.25px) rotate(-45deg)}
-.sheet{position:fixed;inset:0;z-index:55;background:var(--crimson);display:flex;flex-direction:column;justify-content:flex-end;padding:96px var(--pad) 40px;clip-path:ellipse(150% 0% at 50% 0%);visibility:hidden;transition:clip-path .9s var(--ease),visibility 0s .9s}
-.sheet[hidden]{display:none}
-.menu-open .sheet{clip-path:ellipse(150% 120% at 50% 0%);visibility:visible;transition:clip-path .9s var(--ease)}
-.sheet a{display:block;font-size:clamp(44px,13vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1.08;padding:4px 0}
-.sheet p{margin-top:28px;font-size:14px;color:var(--muted)}
-
-/* ---------- hero ---------- */
-.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#1d140c;isolation:isolate}
-.hero-media{position:absolute;inset:0;z-index:-2}
-.hero-media img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:50% 60%}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
-  linear-gradient(180deg,rgba(18,8,6,.62) 0%,rgba(18,8,6,.38) 34%,rgba(18,8,6,.16) 58%,rgba(10,4,4,.5) 88%,rgba(10,4,4,.7) 100%)}
-.hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:clamp(130px,19vh,220px) var(--pad) 0;text-align:center}
-.hero h1{font-weight:200;font-size:clamp(30px,3.15vw,54px);line-height:1.2;letter-spacing:-.012em;max-width:19.5em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.25)}
-.hero-cta{display:flex;align-items:center;gap:clamp(18px,3vw,44px);margin-top:clamp(28px,5vh,52px)}
-
-/* pill: a curved fill rises like a hem, label rolls */
-.pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;padding:0 34px;border-radius:99px;font-size:17px;font-weight:500;overflow:hidden;isolation:isolate;background:var(--crimson);color:#fff;transition:scale .5s var(--ease),color .3s}
-.pill::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:200%;z-index:-1;background:var(--fill,#fff);border-radius:50% 50% 0 0/38% 38% 0 0;transform:translateY(100%);transition:transform .75s var(--ease),border-radius .75s var(--ease)}
-.pill:hover::before,.pill:focus-visible::before{transform:translateY(-12%);border-radius:0}
-.pill:active{scale:.97}
-.pill .lbl{position:relative;display:block;overflow:hidden;line-height:1.3}
-.pill .lbl span{display:block;transition:transform .55s var(--ease),color .3s}
-.pill .lbl span+span{position:absolute;inset:0;transform:translateY(110%)}
-.pill:hover .lbl span:first-child,.pill:focus-visible .lbl span:first-child{transform:translateY(-110%)}
-.pill:hover .lbl span+span,.pill:focus-visible .lbl span+span{transform:none}
-.pill:hover,.pill:focus-visible{color:var(--fill-ink,var(--crimson))}
-.pill svg{transition:transform .55s var(--ease)}
-.pill:hover svg{transform:translateX(4px)}
-.pill.dark{background:#000;--fill:#fff;--fill-ink:#000}
-.textlink{position:relative;font-size:17px;padding:8px 2px}
-.textlink::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:1px;background:currentColor;transform-origin:left;transition:transform .6s var(--ease)}
-.textlink:hover::after{transform:scaleX(0);transform-origin:right}
-.textlink .roll{padding:0}
-.textlink .roll span+span{top:0}
-
-/* ---------- hem sections ---------- */
-.hem{position:absolute;left:0;width:100%;overflow:visible;pointer-events:none}
-.hem path{vector-effect:non-scaling-stroke}
-
-.welcome{position:relative;z-index:2;margin-top:calc(var(--hem1) * -.56);background:linear-gradient(180deg,transparent 0,transparent calc(var(--hem1) - 2px),#000 calc(var(--hem1) - 2px))}
-.welcome .hem{top:0;height:var(--hem1)}
-.welcome-inner{position:relative;padding-top:calc(var(--hem1) * .2);padding-bottom:clamp(90px,12vw,180px)}
-.display{font-weight:700;font-size:clamp(44px,6.6vw,112px);line-height:1;letter-spacing:-.04em;text-wrap:balance}
-.welcome h2{max-width:12.5em;position:relative;z-index:2;text-shadow:0 4px 40px rgba(60,10,20,.35)}
-.welcome-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;align-items:start}
-.welcome-text{grid-column:2 / span 3;margin-top:clamp(40px,7vw,120px);font-size:clamp(17px,1.25vw,20px);line-height:1.55;position:relative;z-index:1}
-.welcome-text p+p{margin-top:1em;color:var(--muted);font-size:.9em}
-.welcome-text .textlink{display:inline-block;margin-top:28px;font-size:16px}
-.welcome-photo{grid-column:7 / span 5;margin-top:calc(clamp(44px,6.6vw,112px) * -.95)}
-
-.frame{position:relative;overflow:hidden;border-radius:var(--r);background:#2a1a12;transform:translateZ(0)}
-.frame img{width:100%;height:116%;object-fit:cover;position:relative;top:-8%}
-.welcome-photo .frame{aspect-ratio:734/853}
-.cap{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13px;color:var(--muted)}
-
-/* wardrobe */
-.wardrobe{position:relative;z-index:3;background:var(--crimson);--top:clamp(60px,9vw,150px);padding-bottom:clamp(110px,12vw,200px)}
-.wardrobe::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 2px);background:#000}
-.wardrobe .hem{top:var(--top);height:var(--hem2)}
-.wardrobe-grid{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;align-items:start}
-.wardrobe-photo{grid-column:2 / span 5;position:relative}
-.wardrobe-photo .frame{aspect-ratio:734/853;box-shadow:0 40px 80px -30px rgba(0,0,0,.55)}
-.inset{position:absolute;right:-14%;bottom:-12%;width:46%;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border:6px solid var(--crimson)}
-.inset img{width:100%;height:100%;object-fit:cover}
-.wardrobe-text{grid-column:7 / span 6;padding-top:calc(var(--top) + var(--hem2) * .35)}
-.wardrobe-text h2{margin-left:-.06em}
-.wardrobe-text .body{max-width:30ch;margin:clamp(28px,3vw,44px) 0 0 clamp(0px,8vw,120px);font-size:clamp(17px,1.25vw,20px)}
-.wardrobe-text .pill{margin:36px 0 0 clamp(0px,8vw,120px)}
-.facts{display:flex;gap:clamp(20px,3vw,44px);margin:44px 0 0 clamp(0px,8vw,120px);font-size:14px;color:var(--muted)}
-.facts b{display:block;color:#fff;font-size:clamp(22px,2vw,30px);font-weight:600;letter-spacing:-.02em}
-.curves{position:absolute;right:0;bottom:calc(var(--hem2) * -.4);width:min(70vw,980px);height:auto;z-index:4;pointer-events:none;overflow:visible}
-
-/* match / shop rail */
-.match{position:relative;background:#000;overflow:hidden}
-.match-inner{min-height:100svh;display:flex;align-items:center;padding:clamp(110px,10vw,150px) 0 clamp(70px,8vw,110px)}
-.match-head{position:relative;z-index:3;flex:0 0 clamp(360px,33vw,520px);align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-left:calc((100vw - min(100vw - var(--pad)*2, var(--max)))/2 + 1vw);padding-right:32px;background:linear-gradient(90deg,#000 82%,rgba(0,0,0,0))}
-.match-head h2{font-size:clamp(34px,3.1vw,54px);line-height:1.04;letter-spacing:-.035em;font-weight:700;max-width:8.5em}
-.match-head p{margin-top:18px;color:var(--muted);max-width:28ch;font-size:16px}
-.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:28px}
-.chip{position:relative;height:40px;padding:0 15px;border-radius:99px;border:1px solid rgba(255,255,255,.3);font-size:14px;overflow:hidden;isolation:isolate;transition:color .45s var(--ease),border-color .45s}
-.chip::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-radius:inherit;transform:scale(.2);opacity:0;transition:transform .55s var(--ease),opacity .4s}
-.chip:hover{border-color:#fff}
-.chip[aria-pressed="true"]{color:#000;border-color:#fff}
-.chip[aria-pressed="true"]::before{transform:none;opacity:1}
-.chip sup{font-size:10px;margin-left:3px;opacity:.7}
-.count{margin-top:18px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.progress{margin-top:22px;width:160px;height:1px;background:rgba(255,255,255,.2);overflow:hidden}
-.progress i{display:block;height:100%;background:var(--wheat);transform-origin:left;transform:scaleX(0)}
-.rail{flex:1;min-width:0;position:relative}
-.track{display:flex;gap:clamp(18px,2vw,32px);width:max-content;padding-right:var(--pad)}
-.card{width:clamp(250px,23vw,400px);flex:none}
-.card-media{position:relative;aspect-ratio:442/581;overflow:hidden;border-radius:6px;background:#241812}
-.card-media img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.card:hover .card-media img{transform:scale(1.06)}
-.tag{position:absolute;left:14px;top:14px;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;letter-spacing:.04em}
-.card-add{position:absolute;left:0;right:0;bottom:0;padding:44px 20px 20px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:500;background:var(--crimson);border-radius:50% 50% 0 0/36px 36px 0 0;transform:translateY(101%);transition:transform .7s var(--ease),border-radius .7s var(--ease),background .3s}
-.card:hover .card-add,.card-add:focus-visible{transform:translateY(0);border-radius:0}
-.card-add:active{background:var(--crimson-d)}
-.card-add:focus-visible{outline-offset:-4px}
-.card-info{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:16px}
-.card-info h3{font-size:19px;font-weight:600;letter-spacing:-.015em}
-.card-info p{font-size:14px;color:var(--muted)}
-.price{font-variant-numeric:tabular-nums;font-size:16px}
-.card.is-hidden{display:none}
-.empty{display:none}
-
-/* newsletter */
-.news{position:relative;min-height:clamp(420px,32vw,560px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
-.news-media{position:absolute;inset:-12% 0;z-index:-2}
-.news-media img{width:100%;height:100%;object-fit:cover}
-.news::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(20,8,6,.72),rgba(20,8,6,.38) 70%,rgba(20,8,6,.25))}
-.news h2{font-size:clamp(40px,5.2vw,96px);font-weight:700;letter-spacing:-.04em;line-height:1}
-.news p{margin-top:14px;max-width:52ch;font-size:clamp(16px,1.2vw,19px)}
-.news form{margin-top:28px;display:flex;align-items:center;gap:10px;max-width:760px}
-.field{flex:1;display:flex;align-items:center;gap:14px;height:64px;padding:0 24px;border-radius:99px;background:rgba(30,16,8,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);transition:border-color .4s,background .4s}
-.field:focus-within{border-color:#fff;background:rgba(30,16,8,.7)}
-.field input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:17px;height:100%}
-.field input::placeholder{color:rgba(255,255,255,.7)}
-.send{flex:none;width:64px;height:64px;border-radius:50%;background:var(--crimson);display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;transition:scale .5s var(--ease),color .3s}
-.send::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-radius:50%;transform:scale(0);transition:transform .6s var(--ease)}
-.send:hover::before,.send:focus-visible::before{transform:scale(1.02)}
-.send:hover,.send:focus-visible{color:var(--crimson)}
-.send svg{transition:transform .5s var(--ease)}
-.send:hover svg{transform:translateX(3px)}
-.send:active{scale:.94}
-.msg{display:block;min-height:1.5em;margin-top:12px;font-size:14px}
-
-/* footer */
-footer{position:relative;background:var(--crimson);overflow:hidden}
-.foot{padding:clamp(40px,5vw,72px) 0 clamp(40px,5vw,60px)}
-.foot-word{font-family:var(--script);font-size:clamp(104px,15vw,250px);line-height:.95;font-weight:400;margin-left:-.04em;white-space:nowrap}
-.foot-word span{display:inline-block}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin:clamp(28px,4vw,56px) 0 0 auto;width:min(100%,1060px)}
-.cols h3{font-size:clamp(20px,1.6vw,26px);font-weight:600;letter-spacing:-.02em;margin-bottom:16px}
-.cols a,.cols button{display:block;padding:5px 0;font-size:15px;text-align:left;color:rgba(255,255,255,.86);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color .3s,text-decoration-color .3s}
-.cols a:hover,.cols button:hover{color:#fff;text-decoration-color:currentColor}
-.foot-row{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:clamp(48px,6vw,90px);flex-wrap:wrap}
-.credits{max-width:640px;font-size:13px;color:rgba(255,255,255,.82);line-height:1.9}
-.credits a{display:inline-block;padding:3px 0}
-.credits a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45)}
-.credits a:hover{text-decoration-color:#fff}
-.social{display:flex;gap:14px}
-.social button{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--crimson);display:grid;place-items:center;transition:transform .5s var(--ease),background .3s,color .3s}
-.social button:hover{transform:translateY(-4px) rotate(-6deg);background:#000;color:#fff}
-.bar{background:var(--crimson-d);font-size:13px;color:rgba(255,255,255,.88)}
-.bar .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0}
-.bar a{display:inline-block;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
-
-/* toast + cursor */
-.toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:#fff;color:#000;padding:14px 22px;border-radius:99px;font-size:14px;transition:transform .6s var(--ease),visibility 0s .6s;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
-.toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .6s var(--ease)}
-.ring{position:fixed;left:0;top:0;z-index:95;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid #fff;border-radius:50%;pointer-events:none;mix-blend-mode:difference;opacity:0;display:none}
-@media (pointer:fine){.ring{display:block}}
-
-/* ---------- tablet / phone ---------- */
-@media (max-width:899px){
-  :root{--r:24px}
-  .links{display:none}
-  .menu-btn{display:inline-flex}
-  .nav .wrap{grid-template-columns:1fr auto}
-  .welcome-grid,.wardrobe-grid{grid-template-columns:1fr}
-  .welcome-text{grid-column:1;margin-top:clamp(28px,6vw,48px);max-width:34ch}
-  .welcome-photo{grid-column:1;margin-top:56px;width:86%;justify-self:end}
-  .wardrobe-photo{grid-column:1;width:78%;margin-top:0}
-  .inset{right:-22%;width:52%}
-  .wardrobe-text{grid-column:1;padding-top:96px}
-  .wardrobe-text .body,.wardrobe-text .pill,.facts{margin-left:0}
-  .curves{display:none}
-  .match-inner{display:block;padding:96px 0 72px}
-  .match-head{padding:0 var(--pad);background:none}
-  .progress{display:none}
-  .rail{margin-top:36px}
-  .rail-scroll{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 var(--pad) 8px}
-  .rail-scroll::-webkit-scrollbar{display:none}
-  .track{padding-right:var(--pad)}
-  .card{width:min(72vw,320px);scroll-snap-align:start}
-  .cols{grid-template-columns:1fr 1fr;width:100%}
-}
-@media (max-width:560px){
-  body{font-size:16px}
-  .hero{min-height:600px}
-  .hero-copy{padding-top:clamp(110px,16vh,160px)}
-  .hero-media img{object-position:38% 50%}
-  .hero h1{font-size:clamp(27px,7.6vw,34px)}
-  .hero-cta{flex-direction:column;gap:10px}
-  .welcome{--hem1:440px;margin-top:-200px}
-  .welcome-inner{padding-top:70px}
-  .display{font-size:clamp(40px,11.4vw,56px)}
-  .welcome-text{font-size:17px}
-  .news form{gap:8px}
-  .field{height:56px;padding:0 18px}
-  .send{width:56px;height:56px}
-  .foot-word{font-size:clamp(92px,28vw,130px)}
-  .social button{width:46px;height:46px}
-}
-@media (hover:none){
-  .card-add{transform:none;border-radius:0;position:static;padding:14px 16px}
-  .card-media{display:flex;flex-direction:column}
-  .card-media img{flex:1;min-height:0}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
-  .js [data-intro]{visibility:visible!important}
-  .rail-scroll{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-}
-</style>
 </head>
-<body>
+<body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="#top" class="logo" aria-label="ModeSavvy, back to top">ModeSavvy</a>
+    <a href="/" class="logo" aria-label="ModeSavvy home">ModeSavvy</a>
     <nav class="links" aria-label="Main">
-      <a class="roll" href="#top" data-nav="top"><span>Home</span><span aria-hidden="true">Home</span></a>
-      <a class="roll" href="#shop" data-nav="shop"><span>Shop</span><span aria-hidden="true">Shop</span></a>
-      <a class="roll" href="#about" data-nav="about"><span>About</span><span aria-hidden="true">About</span></a>
-      <a class="roll" href="#contact" data-nav="contact"><span>Contact</span><span aria-hidden="true">Contact</span></a>
+      <a class="roll" href="/" aria-current="page"><span>Home</span><span aria-hidden="true">Home</span></a>
+      <a class="roll" href="/shop"><span>Shop</span><span aria-hidden="true">Shop</span></a>
+      <a class="roll" href="/journal"><span>Journal</span><span aria-hidden="true">Journal</span></a>
+      <a class="roll" href="/about"><span>About</span><span aria-hidden="true">About</span></a>
+      <a class="roll" href="/contact"><span>Contact</span><span aria-hidden="true">Contact</span></a>
     </nav>
     <div class="nav-end">
-      <button class="bag" id="bagBtn" aria-label="Bag, 0 items">
+      <a class="bag" id="bagBtn" href="/bag" aria-label="Bag">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" stroke="currentColor" stroke-width="1.5"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <b id="bagCount" aria-hidden="true">0</b>
-      </button>
+        <b id="bagCount" aria-hidden="true"></b>
+      </a>
       <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sheet"><span>Menu</span><i aria-hidden="true"></i></button>
     </div>
   </div>
 </header>
-<div class="sheet" id="sheet" aria-label="Menu" hidden>
-  <a href="#top">Home</a><a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a>
+<nav class="sheet" id="sheet" aria-label="Menu" hidden>
+  <a href="/" aria-current="page">Home</a><a href="/shop">Shop</a><a href="/journal">Journal</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/bag">Bag</a>
   <p>ModeSavvy is a made-up boutique. Nothing here is for sale.</p>
-</div>
+</nav>
 
 <main id="main">
 <section class="hero" id="top" aria-label="Welcome">
@@ -324,8 +65,8 @@ footer{position:relative;background:var(--crimson);overflow:hidden}
   <div class="hero-copy">
     <h1 data-intro>Step into a world of style and elegance, where every click brings you closer to the dress of your dreams.</h1>
     <div class="hero-cta" data-intro>
-      <a class="pill" href="#shop"><span class="lbl"><span>Shop here</span><span aria-hidden="true">Shop here</span></span></a>
-      <a class="textlink" href="#about"><span class="roll"><span>Learn more</span><span aria-hidden="true">Learn more</span></span></a>
+      <a class="pill" href="/shop"><span class="lbl"><span>Shop here</span><span aria-hidden="true">Shop here</span></span></a>
+      <a class="textlink" href="/about"><span class="roll"><span>Learn more</span><span aria-hidden="true">Learn more</span></span></a>
     </div>
   </div>
 </section>
@@ -341,17 +82,17 @@ footer{position:relative;background:var(--crimson);overflow:hidden}
       <div class="welcome-text" data-rise>
         <p>Welcome to ModeSavvy, a small online boutique for dresses that look as good at a summer wedding as they do on the long drive home.</p>
         <p>We pick every piece by hand, from easy linen day dresses to silk cut for the evening.</p>
-        <a class="textlink" href="#shop"><span class="roll"><span>Shop the golden hour edit</span><span aria-hidden="true">Shop the golden hour edit</span></span></a>
+        <a class="textlink" href="/shop"><span class="roll"><span>Shop the golden hour edit</span><span aria-hidden="true">Shop the golden hour edit</span></span></a>
       </div>
       <figure class="welcome-photo">
         <div class="frame" data-unveil><img src="img/welcome.webp" width="900" height="1046" alt="Seen from behind, a woman in a long red floral dress walks into a ripe wheat field, the skirt trailing in the wind." loading="lazy" decoding="async" data-parallax></div>
-        <figcaption class="cap"><span>Long Road Maxi in poppy print</span><span>$172</span></figcaption>
+        <figcaption class="cap"><a href="/dress?id=longroad">Long Road Maxi in poppy print</a><span>$172</span></figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<section class="wardrobe" id="about" aria-labelledby="wardrobe-h">
+<section class="wardrobe" aria-labelledby="wardrobe-h">
   <svg class="hem" id="hem2" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
     <path id="hem2b" fill="#000" d="M0 0 H1440 V70 C1240 90 1060 290 820 280 C520 270 200 120 0 90 Z"/>
   </svg>
@@ -363,7 +104,7 @@ footer{position:relative;background:var(--crimson);overflow:hidden}
     <div class="wardrobe-text">
       <h2 class="display" id="wardrobe-h" data-split>Elegance wardrobe</h2>
       <p class="body" data-rise>Browse the boutique for this season's shapes, the classics we keep restocking and a few pieces you will only find here. Each one is chosen to help you tell your own story.</p>
-      <a class="pill dark" href="#shop" data-rise><span class="lbl"><span>Explore the shop</span><span aria-hidden="true">Explore the shop</span></span><svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      <a class="pill dark" href="/about" data-rise><span class="lbl"><span>Read our story</span><span aria-hidden="true">Read our story</span></span><svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg></a>
       <ul class="facts" data-rise>
         <li><b>Free</b>alterations on every dress</li>
         <li><b>30 days</b>to change your mind</li>
@@ -380,19 +121,125 @@ footer{position:relative;background:var(--crimson);overflow:hidden}
   <div class="match-inner">
     <div class="match-head">
       <h2 id="shop-h" data-split>Perfect match for every occasion</h2>
-      <p>Six dresses from the golden hour edit. Pick the moment you are dressing for.</p>
+      <p>8 dresses from the golden hour edit. Pick the moment you are dressing for.</p>
       <div class="filters" role="group" aria-label="Filter dresses">
-        <button class="chip" aria-pressed="true" data-f="all">All<sup>6</sup></button>
-        <button class="chip" aria-pressed="false" data-f="day">Day<sup>4</sup></button>
-        <button class="chip" aria-pressed="false" data-f="evening">Evening<sup>2</sup></button>
-        <button class="chip" aria-pressed="false" data-f="linen">Linen<sup>2</sup></button>
+        <button type="button" class="chip" aria-pressed="true" data-f="all">All<sup>8</sup></button>
+        <button type="button" class="chip" aria-pressed="false" data-f="day">Day<sup>5</sup></button>
+        <button type="button" class="chip" aria-pressed="false" data-f="evening">Evening<sup>3</sup></button>
+        <button type="button" class="chip" aria-pressed="false" data-f="wedding">Wedding guest<sup>4</sup></button>
       </div>
-      <p class="count" id="count" aria-live="polite">Showing all 6 dresses</p>
+      <p class="count" id="count" aria-live="polite">Showing all 8 dresses</p>
+      <a class="textlink" id="railMore" href="/shop"><span class="roll"><span>Shop all dresses</span><span aria-hidden="true">Shop all dresses</span></span></a>
       <div class="progress" aria-hidden="true"><i id="bar"></i></div>
     </div>
     <div class="rail" id="rail">
       <div class="rail-scroll" id="railScroll">
-        <ul class="track" id="track"></ul>
+        <ul class="track" id="track">
+<li class="card" data-id="harvest" data-occ="day wedding" data-colour="red" data-sizes="XS S M L" data-price="148" data-added="2026-11-20" data-i="0">
+  <article aria-labelledby="c-harvest">
+    <div class="card-media">
+      <a href="/dress?id=harvest" tabindex="-1" aria-hidden="true"><img src="img/dress-harvest.webp" width="800" height="1060" alt="A woman in a red floral wrap dress with flutter sleeves looks back over her shoulder in a wheat field at dusk." loading="lazy" decoding="async"></a>
+      <span class="tag">New</span>
+      <div class="card-add" role="group" aria-label="Quick add Harvest Wrap">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="harvest" data-size="XS" aria-label="Add Harvest Wrap in size XS to bag">XS</button><button type="button" data-add="harvest" data-size="S" aria-label="Add Harvest Wrap in size S to bag">S</button><button type="button" data-add="harvest" data-size="M" aria-label="Add Harvest Wrap in size M to bag">M</button><button type="button" data-add="harvest" data-size="L" aria-label="Add Harvest Wrap in size L to bag">L</button><button type="button" data-add="harvest" data-size="XL" disabled aria-label="XL, sold out">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-harvest"><a href="/dress?id=harvest">Harvest Wrap</a></h3><p>Viscose crepe, midi</p></div><span class="price">$148</span></div>
+  </article>
+</li>
+<li class="card" data-id="ember" data-occ="evening wedding" data-colour="red" data-sizes="XS S M XL" data-price="212" data-added="2026-09-02" data-i="1">
+  <article aria-labelledby="c-ember">
+    <div class="card-media">
+      <a href="/dress?id=ember" tabindex="-1" aria-hidden="true"><img src="img/dress-ember.webp" width="800" height="1060" alt="A woman in a fitted red satin dress stands in a garden path lit by low orange sun." loading="lazy" decoding="async"></a>
+      
+      <div class="card-add" role="group" aria-label="Quick add Ember Satin">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="ember" data-size="XS" aria-label="Add Ember Satin in size XS to bag">XS</button><button type="button" data-add="ember" data-size="S" aria-label="Add Ember Satin in size S to bag">S</button><button type="button" data-add="ember" data-size="M" aria-label="Add Ember Satin in size M to bag">M</button><button type="button" data-add="ember" data-size="L" disabled aria-label="L, sold out">L</button><button type="button" data-add="ember" data-size="XL" aria-label="Add Ember Satin in size XL to bag">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-ember"><a href="/dress?id=ember">Ember Satin</a></h3><p>Silk satin, midi</p></div><span class="price">$212</span></div>
+  </article>
+</li>
+<li class="card" data-id="meadow" data-occ="day holiday" data-colour="cream" data-sizes="XS S M L XL" data-price="186" data-added="2026-07-14" data-i="2">
+  <article aria-labelledby="c-meadow">
+    <div class="card-media">
+      <a href="/dress?id=meadow" tabindex="-1" aria-hidden="true"><img src="img/dress-meadow.webp" width="800" height="1060" alt="A woman in a long cream prairie dress with embroidered bodice reaches into tall golden pampas grass." loading="lazy" decoding="async"></a>
+      
+      <div class="card-add" role="group" aria-label="Quick add Meadow Prairie">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="meadow" data-size="XS" aria-label="Add Meadow Prairie in size XS to bag">XS</button><button type="button" data-add="meadow" data-size="S" aria-label="Add Meadow Prairie in size S to bag">S</button><button type="button" data-add="meadow" data-size="M" aria-label="Add Meadow Prairie in size M to bag">M</button><button type="button" data-add="meadow" data-size="L" aria-label="Add Meadow Prairie in size L to bag">L</button><button type="button" data-add="meadow" data-size="XL" aria-label="Add Meadow Prairie in size XL to bag">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-meadow"><a href="/dress?id=meadow">Meadow Prairie</a></h3><p>Linen blend, maxi</p></div><span class="price">$186</span></div>
+  </article>
+</li>
+<li class="card" data-id="dusk" data-occ="evening wedding" data-colour="rust" data-sizes="S M L XL" data-price="228" data-added="2026-06-30" data-i="3">
+  <article aria-labelledby="c-dusk">
+    <div class="card-media">
+      <a href="/dress?id=dusk" tabindex="-1" aria-hidden="true"><img src="img/dress-dusk.webp" width="800" height="1060" alt="A woman in a red off-shoulder dress turns toward the camera among trees glowing in evening light." loading="lazy" decoding="async"></a>
+      <span class="tag">Bestseller</span>
+      <div class="card-add" role="group" aria-label="Quick add Dusk Off-Shoulder">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="dusk" data-size="XS" disabled aria-label="XS, sold out">XS</button><button type="button" data-add="dusk" data-size="S" aria-label="Add Dusk Off-Shoulder in size S to bag">S</button><button type="button" data-add="dusk" data-size="M" aria-label="Add Dusk Off-Shoulder in size M to bag">M</button><button type="button" data-add="dusk" data-size="L" aria-label="Add Dusk Off-Shoulder in size L to bag">L</button><button type="button" data-add="dusk" data-size="XL" aria-label="Add Dusk Off-Shoulder in size XL to bag">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-dusk"><a href="/dress?id=dusk">Dusk Off-Shoulder</a></h3><p>Silk crepe, maxi</p></div><span class="price">$228</span></div>
+  </article>
+</li>
+<li class="card" data-id="linen" data-occ="day holiday" data-colour="white" data-sizes="XS S M L XL" data-price="164" data-added="2026-05-18" data-i="4">
+  <article aria-labelledby="c-linen">
+    <div class="card-media">
+      <a href="/dress?id=linen" tabindex="-1" aria-hidden="true"><img src="img/dress-linen.webp" width="800" height="1060" alt="A woman in a white linen dress with a beaded waist smiles down in a sunlit park." loading="lazy" decoding="async"></a>
+      
+      <div class="card-add" role="group" aria-label="Quick add Long Table Linen">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="linen" data-size="XS" aria-label="Add Long Table Linen in size XS to bag">XS</button><button type="button" data-add="linen" data-size="S" aria-label="Add Long Table Linen in size S to bag">S</button><button type="button" data-add="linen" data-size="M" aria-label="Add Long Table Linen in size M to bag">M</button><button type="button" data-add="linen" data-size="L" aria-label="Add Long Table Linen in size L to bag">L</button><button type="button" data-add="linen" data-size="XL" aria-label="Add Long Table Linen in size XL to bag">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-linen"><a href="/dress?id=linen">Long Table Linen</a></h3><p>Washed linen, midi</p></div><span class="price">$164</span></div>
+  </article>
+</li>
+<li class="card" data-id="longroad" data-occ="day holiday" data-colour="red" data-sizes="S M L" data-price="172" data-added="2026-08-09" data-i="5">
+  <article aria-labelledby="c-longroad">
+    <div class="card-media">
+      <a href="/dress?id=longroad" tabindex="-1" aria-hidden="true"><img src="img/dress-longroad.webp" width="800" height="1060" alt="A woman in a long red print dress walks through wheat toward a pale setting sun." loading="lazy" decoding="async"></a>
+      
+      <div class="card-add" role="group" aria-label="Quick add Long Road Maxi">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="longroad" data-size="XS" disabled aria-label="XS, sold out">XS</button><button type="button" data-add="longroad" data-size="S" aria-label="Add Long Road Maxi in size S to bag">S</button><button type="button" data-add="longroad" data-size="M" aria-label="Add Long Road Maxi in size M to bag">M</button><button type="button" data-add="longroad" data-size="L" aria-label="Add Long Road Maxi in size L to bag">L</button><button type="button" data-add="longroad" data-size="XL" disabled aria-label="XL, sold out">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-longroad"><a href="/dress?id=longroad">Long Road Maxi</a></h3><p>Viscose, maxi</p></div><span class="price">$172</span></div>
+  </article>
+</li>
+<li class="card" data-id="lace" data-occ="evening wedding" data-colour="white" data-sizes="XS S M L" data-price="264" data-added="2026-12-01" data-i="6">
+  <article aria-labelledby="c-lace">
+    <div class="card-media">
+      <a href="/dress?id=lace" tabindex="-1" aria-hidden="true"><img src="img/wardrobe.webp" width="800" height="1060" alt="A woman in a sheer white lace gown lifts her skirt and laughs in a field, backlit by the setting sun." loading="lazy" decoding="async"></a>
+      <span class="tag">New</span>
+      <div class="card-add" role="group" aria-label="Quick add Solstice Lace Gown">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="lace" data-size="XS" aria-label="Add Solstice Lace Gown in size XS to bag">XS</button><button type="button" data-add="lace" data-size="S" aria-label="Add Solstice Lace Gown in size S to bag">S</button><button type="button" data-add="lace" data-size="M" aria-label="Add Solstice Lace Gown in size M to bag">M</button><button type="button" data-add="lace" data-size="L" aria-label="Add Solstice Lace Gown in size L to bag">L</button><button type="button" data-add="lace" data-size="XL" disabled aria-label="XL, sold out">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-lace"><a href="/dress?id=lace">Solstice Lace Gown</a></h3><p>Embroidered tulle, maxi</p></div><span class="price">$264</span></div>
+  </article>
+</li>
+<li class="card" data-id="gingham" data-occ="day holiday" data-colour="stone" data-sizes="XS S M L XL" data-price="138" data-added="2026-10-11" data-i="7">
+  <article aria-labelledby="c-gingham">
+    <div class="card-media">
+      <a href="/dress?id=gingham" tabindex="-1" aria-hidden="true"><img src="img/dress-gingham.webp" width="800" height="1060" alt="A woman in a stone gingham midi dress rides a pale blue bicycle with a wicker basket through long grass." loading="lazy" decoding="async"></a>
+      
+      <div class="card-add" role="group" aria-label="Quick add Picnic Gingham Midi">
+        <p aria-hidden="true">Quick add, pick a size</p>
+        <div class="qa"><button type="button" data-add="gingham" data-size="XS" aria-label="Add Picnic Gingham Midi in size XS to bag">XS</button><button type="button" data-add="gingham" data-size="S" aria-label="Add Picnic Gingham Midi in size S to bag">S</button><button type="button" data-add="gingham" data-size="M" aria-label="Add Picnic Gingham Midi in size M to bag">M</button><button type="button" data-add="gingham" data-size="L" aria-label="Add Picnic Gingham Midi in size L to bag">L</button><button type="button" data-add="gingham" data-size="XL" aria-label="Add Picnic Gingham Midi in size XL to bag">XL</button></div>
+      </div>
+    </div>
+    <div class="card-info"><div><h3 id="c-gingham"><a href="/dress?id=gingham">Picnic Gingham Midi</a></h3><p>Cotton seersucker, midi</p></div><span class="price">$138</span></div>
+  </article>
+</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -408,11 +255,11 @@ footer{position:relative;background:var(--crimson);overflow:hidden}
   <div class="wrap">
     <h2 id="news-h" data-split>Subscribe to our newsletter</h2>
     <p data-rise>Join the ModeSavvy community for new arrivals, early access to the edit and a styling note once a month.</p>
-    <form id="newsForm" novalidate data-rise>
+    <form data-news="newsMsg" novalidate data-rise>
       <label class="field">
         <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="24.5" height="16.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m1.5 1.5 11.5 9 11.5-9" stroke="currentColor" stroke-width="1.5"/></svg>
         <span class="sr">Email address</span>
-        <input id="email" type="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+        <input type="email" name="email" placeholder="Enter your email" autocomplete="email" required>
       </label>
       <button class="send" type="submit" aria-label="Subscribe"><svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><path d="M1 1.6v14.8a1 1 0 0 0 1.55.83l10.9-7.4a1 1 0 0 0 0-1.66L2.55.77A1 1 0 0 0 1 1.6Z"/></svg></button>
     </form>
@@ -420,241 +267,38 @@ footer{position:relative;background:var(--crimson);overflow:hidden}
   </div>
 </section>
 </main>
-
-<footer id="contact">
+<footer>
   <div class="wrap foot">
     <p class="foot-word" aria-hidden="true" data-word>ModeSavvy</p>
     <p class="sr">ModeSavvy</p>
     <nav class="cols" aria-label="Footer">
-      <div><h3>Services</h3><a href="#shop">Shop dresses</a><button data-say="Size guide">Size guide</button><button data-say="Returns and exchanges">Returns &amp; exchanges</button></div>
-      <div><h3>Company</h3><a href="#about">About us</a><button data-say="Affiliate program">Affiliate program</button><button data-say="Brand ambassadors">Become a brand ambassador</button></div>
-      <div><h3>Contact</h3><button data-say="Contact">Contact us</button><button data-say="The journal">Journal</button><button data-say="Careers">Careers</button><button data-say="Sustainability">Sustainability</button></div>
-      <div><h3>Policies</h3><button data-say="Payment options">Payment options</button><button data-say="Shipping information">Shipping information</button><button data-say="Privacy and terms">Privacy &amp; terms</button><button data-say="Gift cards">Gift cards</button></div>
+      <div><h2>Shop</h2><a href="/shop">All dresses</a><a href="/shop?occasion=day">Day</a><a href="/shop?occasion=evening">Evening</a><a href="/shop?occasion=wedding">Wedding guest</a><a href="/shop?occasion=holiday">Holiday</a></div>
+      <div><h2>Help</h2><a href="/contact#sizes">Size guide</a><a href="/contact#shipping">Shipping</a><a href="/contact#returns">Returns &amp; exchanges</a><a href="/contact#payment">Payment options</a><a href="/contact#gift-cards">Gift cards</a></div>
+      <div><h2>Company</h2><a href="/about">About us</a><a href="/about#how">How it works</a><a href="/about#sustainability">Sustainability</a><a href="/about#careers">Careers</a><a href="/journal">Journal</a></div>
+      <div><h2>Contact</h2><a href="/contact">Contact us</a><a href="/contact#visit">Visit the studio</a><a href="/contact#privacy">Privacy &amp; terms</a><a href="/about#credits">Photo credits</a></div>
     </nav>
     <div class="foot-row">
-      <p class="credits" id="credits">Photography from Unsplash, standing in for product shots: <a href="https://unsplash.com/photos/wr9CZidVsg8" target="_blank" rel="noopener">Caroline Veronez</a>, <a href="https://unsplash.com/photos/uZkMggEDFVQ" target="_blank" rel="noopener">Vitalii Khodzinskyi</a>, <a href="https://unsplash.com/photos/OCV0rpL6hGQ" target="_blank" rel="noopener">Joey Nicotra</a>, <a href="https://unsplash.com/photos/XliAcSVqPxI" target="_blank" rel="noopener">César O'neill</a>, <a href="https://unsplash.com/photos/lTVs-ajoVtY" target="_blank" rel="noopener">Ali Karimiboroujeni</a>, <a href="https://unsplash.com/photos/XuDHJoRjLSo" target="_blank" rel="noopener">Mehedi Hasan</a> and <a href="https://unsplash.com/photos/k1aKwgXB3u0" target="_blank" rel="noopener">Benoît Deschasaux</a>.</p>
+      <p class="credits">Photography from Unsplash, standing in for product shots: <a href="https://unsplash.com/photos/wr9CZidVsg8" target="_blank" rel="noopener">Caroline Veronez</a>, <a href="https://unsplash.com/photos/uZkMggEDFVQ" target="_blank" rel="noopener">Vitalii Khodzinskyi</a>, <a href="https://unsplash.com/photos/OCV0rpL6hGQ" target="_blank" rel="noopener">Joey Nicotra</a>, <a href="https://unsplash.com/photos/H1zarTfgBHo" target="_blank" rel="noopener">César O&#39;neill</a>, <a href="https://unsplash.com/photos/lTVs-ajoVtY" target="_blank" rel="noopener">Ali Karimiboroujeni</a>, <a href="https://unsplash.com/photos/XuDHJoRjLSo" target="_blank" rel="noopener">Mehedi Hasan</a> and <a href="https://unsplash.com/photos/k1aKwgXB3u0" target="_blank" rel="noopener">Benoît Deschasaux</a>. <a href="/about#credits">Every photo, credited</a>.</p>
       <div class="social">
-        <button data-say="Twitter" aria-label="ModeSavvy on X (Twitter)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></button>
-        <button data-say="Instagram" aria-label="ModeSavvy on Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></button>
-        <button data-say="Facebook" aria-label="ModeSavvy on Facebook"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z"/></svg></button>
-        <button data-say="Pinterest" aria-label="ModeSavvy on Pinterest"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.4 0 .9-.6 2.2-.8 3.4-.3 1 .5 1.8 1.5 1.8 1.8 0 3.2-1.9 3.2-4.7 0-2.4-1.8-4.2-4.3-4.2-2.9 0-4.6 2.2-4.6 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A10 10 0 1 0 12 2Z"/></svg></button>
+        <button type="button" data-say="ModeSavvy is a made-up brand, so there is no X account to follow." aria-label="ModeSavvy on X (Twitter)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></button>
+        <button type="button" data-say="ModeSavvy is a made-up brand, so there is no Instagram to follow." aria-label="ModeSavvy on Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></button>
+        <button type="button" data-say="ModeSavvy is a made-up brand, so there is no Facebook page." aria-label="ModeSavvy on Facebook"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z"/></svg></button>
+        <button type="button" data-say="ModeSavvy is a made-up brand, so there are no Pinterest boards." aria-label="ModeSavvy on Pinterest"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.4 0 .9-.6 2.2-.8 3.4-.3 1 .5 1.8 1.5 1.8 1.8 0 3.2-1.9 3.2-4.7 0-2.4-1.8-4.2-4.3-4.2-2.9 0-4.6 2.2-4.6 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A10 10 0 1 0 12 2Z"/></svg></button>
       </div>
     </div>
   </div>
-  <div class="bar"><div class="wrap"><span>&copy; ModeSavvy. A made-up brand: nothing here is for sale.</span><span>Designed and built by <a href="https://felipecantujr.com" target="_blank" rel="noopener">Felipe Cantu Jr</a></span></div></div>
+  <div class="bar"><div class="wrap"><span>&copy; ModeSavvy. A made-up brand: nothing here is for sale.</span><span>A design study by <a href="https://felipecantujr.com" target="_blank" rel="noopener">Felipe Cantu Jr</a></span></div></div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="ring" id="ring" aria-hidden="true"></div>
 
+<script src="js/data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script>
-(function(){
-'use strict';
-const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
-const html=document.documentElement;
-
-/* ---------- content ---------- */
-const products=[
-  {n:'Harvest Wrap',d:'Viscose crepe, midi',p:148,t:'day',img:'dress-harvest',tag:'New',alt:'A woman in a red floral wrap dress with flutter sleeves looks back over her shoulder in a wheat field at dusk.'},
-  {n:'Ember Satin',d:'Silk satin, midi',p:212,t:'evening',img:'dress-ember',alt:'A woman in a fitted red satin dress stands in a garden path lit by low orange sun.'},
-  {n:'Meadow Prairie',d:'Linen blend, maxi',p:186,t:'day linen',img:'dress-meadow',alt:'A woman in a long cream prairie dress with embroidered bodice reaches into tall golden pampas grass.'},
-  {n:'Dusk Off-Shoulder',d:'Silk crepe, maxi',p:228,t:'evening',img:'dress-dusk',tag:'Bestseller',alt:'A woman in a red off-shoulder dress turns toward the camera among trees glowing in evening light.'},
-  {n:'Long Table Linen',d:'Washed linen, midi',p:164,t:'day linen',img:'dress-linen',alt:'A woman in a white linen dress with a beaded waist smiles down in a sunlit park.'},
-  {n:'Long Road Maxi',d:'Viscose, maxi',p:172,t:'day',img:'dress-longroad',alt:'A woman in a long red print dress walks through wheat toward a pale setting sun.'}
-];
-$('#track').innerHTML=products.map(p=>`
-  <li class="card" data-t="${p.t}">
-    <article aria-label="${p.n}">
-      <div class="card-media">
-        <img src="img/${p.img}.webp" width="800" height="1060" alt="${p.alt}" loading="lazy" decoding="async">
-        ${p.tag?`<span class="tag">${p.tag}</span>`:''}
-        <button class="card-add" data-add="${p.n}"><span>Add to bag</span><span>$${p.p}</span></button>
-      </div>
-      <div class="card-info"><div><h3>${p.n}</h3><p>${p.d}</p></div><span class="price">$${p.p}</span></div>
-    </article>
-  </li>`).join('');
-
-/* ---------- bag, toast, forms, menu (work without GSAP) ---------- */
-let bag=0; const bagBtn=$('#bagBtn'), bagCount=$('#bagCount'), toast=$('#toast'); let tt;
-function say(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2800);}
-document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-add]');
-  if(a){bag++;bagCount.textContent=bag;bagBtn.setAttribute('aria-label',`Bag, ${bag} item${bag>1?'s':''}`);
-    window.gsap&&gsap.fromTo(bagCount,{scale:1.7},{scale:1,duration:.6,ease:'back.out(3)'});
-    say(`${a.dataset.add} is in your bag. This is a design study, so nothing is sold.`);return;}
-  const s=e.target.closest('[data-say]');
-  if(s){say(`${s.dataset.say} is not part of this design study. ModeSavvy is a made-up brand.`);}
-});
-bagBtn.addEventListener('click',()=>say(bag?`${bag} in your bag. Checkout is switched off in this design study.`:'Your bag is empty. Add a dress from the shop.'));
-$('#newsForm').addEventListener('submit',e=>{
-  e.preventDefault(); const v=$('#email').value.trim(), m=$('#newsMsg');
-  m.textContent=/^\S+@\S+\.\S+$/.test(v)?'Thank you. This is a design study, so nothing was sent or saved.':'Please enter a valid email address.';
-});
-const menuBtn=$('#menuBtn'), sheet=$('#sheet');
-let sheetT;
-function menu(open){clearTimeout(sheetT);
-  if(open){sheet.hidden=false;sheet.offsetWidth;}else{sheetT=setTimeout(()=>{sheet.hidden=true;},900);}
-  html.classList.toggle('menu-open',open);menuBtn.setAttribute('aria-expanded',open);menuBtn.firstElementChild.textContent=open?'Close':'Menu';
-  if(open){sheet.querySelector('a').focus();lenis&&lenis.stop();}else{lenis&&lenis.start();}}
-menuBtn.addEventListener('click',()=>menu(!html.classList.contains('menu-open')));
-sheet.addEventListener('click',e=>{if(e.target.closest('a'))menu(false);});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&html.classList.contains('menu-open')){menu(false);menuBtn.focus();}});
-
-/* ---------- filter ---------- */
-const chips=$$('.chip'), cards=$$('.card'), countEl=$('#count');
-function applyFilter(f){
-  const state=window.Flip&&!reduce?Flip.getState(cards):null;
-  let shown=0;
-  cards.forEach(c=>{const on=f==='all'||c.dataset.t.includes(f);c.classList.toggle('is-hidden',!on);if(on)shown++;});
-  countEl.textContent=f==='all'?'Showing all 6 dresses':`Showing ${shown} of 6 dresses`;
-  if(state){Flip.from(state,{duration:.8,ease:'power3.inOut',scale:true,absolute:true,
-    onEnter:els=>gsap.fromTo(els,{opacity:0,scale:.9},{opacity:1,scale:1,duration:.7,ease:'power3.out'}),
-    onLeave:els=>gsap.to(els,{opacity:0,scale:.9,duration:.4}),
-    onComplete:()=>ScrollTrigger.refresh()});}
-  else if(window.ScrollTrigger) ScrollTrigger.refresh();
-}
-chips.forEach(b=>b.addEventListener('click',()=>{
-  if(b.getAttribute('aria-pressed')==='true')return;
-  chips.forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter(b.dataset.f);
-}));
-
-/* ---------- motion ---------- */
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lenis=null;
-if(!window.gsap||!window.ScrollTrigger){html.classList.add('go');return;}
-gsap.registerPlugin(ScrollTrigger,SplitText,Flip);
-gsap.defaults({ease:'expo.out',duration:1.2});
-
-if(!reduce&&window.Lenis){
-  lenis=new Lenis({lerp:.1,anchors:true});
-  lenis.on('scroll',ScrollTrigger.update);
-  gsap.ticker.add(t=>lenis.raf(t*1000));
-  gsap.ticker.lagSmoothing(0);
-}
-
-/* nav: hide on the way down, return on the way up; current section */
-const nav=$('#nav');
-ScrollTrigger.create({start:0,end:'max',onUpdate:self=>{
-  const y=self.scroll();
-  if(html.classList.contains('menu-open'))return;
-  nav.classList.toggle('is-hidden',self.direction>0&&y>innerHeight*.6);
-}});
-const navLinks=$$('[data-nav]');
-function setCurrent(id){navLinks.forEach(a=>a.setAttribute('aria-current',a.dataset.nav===id?'true':'false'));}
-setCurrent('top');
-[['top','.hero'],['top','.welcome'],['about','.wardrobe'],['shop','.match'],['contact','.news'],['contact','footer']].forEach(([id,sel])=>{
-  ScrollTrigger.create({trigger:sel,start:'top 50%',end:'bottom 50%',onToggle:s=>{if(s.isActive)setCurrent(id);}});
-});
-
-/* ---------- the hem driver: one input (scroll velocity + time) shapes every curve ---------- */
-const H={t:0,lift:reduce?0:-210,vel:0,on1:true,on2:false};
-const p1c=$('#hem1c'), p1b=$('#hem1b'), p2=$('#hem2b');
-const f=n=>n.toFixed(1);
-function draw(){
-  const t=H.t, s=i=>Math.sin(t*.55+i*1.9), L=H.lift+H.vel*1.6, D=Math.min(H.vel*.6,48);
-  if(H.on1){
-    const y0=420+10*s(0)-L*.35, c1=330+18*s(1)-L, c2=150+14*s(2)-L*.9, y3=70+9*s(3)-L*.45;
-    const b0=380+10*s(4)+L*.12, b1=400+14*s(5)+L*.22, b2=690+8*s(6)+Math.min(L,0)*.1, b3=600+8*s(7)+L*.1;
-    const bottom=`C1080 ${f(b1)} 600 ${f(b2)} 0 ${f(b3)}`;
-    p1c.setAttribute('d',`M0 ${f(y0)} C380 ${f(c1)} 940 ${f(c2)} 1440 ${f(y3)} L1440 ${f(b0)} ${bottom} Z`);
-    p1b.setAttribute('d',`M0 ${f(b3)} C600 ${f(b2)} 1080 ${f(b1)} 1440 ${f(b0)} L1440 721 L0 721 Z`);
-  }
-  if(H.on2){
-    p2.setAttribute('d',`M0 0 H1440 V${f(70+8*s(8))} C1240 ${f(90+10*s(9)+D*.4)} 1060 ${f(290+8*s(10)+D)} 820 ${f(280+8*s(11)+D)} C520 ${f(270+8*s(12)+D)} 200 ${f(120+10*s(13))} 0 ${f(90+8*s(14))} Z`);
-  }
-}
-if(reduce){H.on2=true;draw();}
-else{
-  ScrollTrigger.create({trigger:'.welcome',start:'top bottom',end:'bottom top',onToggle:s=>H.on1=s.isActive});
-  ScrollTrigger.create({trigger:'.wardrobe',start:'top bottom',end:'bottom top',onToggle:s=>H.on2=s.isActive});
-  gsap.ticker.add((time,dt)=>{
-    H.t=time;
-    const v=lenis?Math.abs(lenis.velocity):0;
-    H.vel+=(Math.min(v,90)-H.vel)*Math.min(1,dt/1000*5);
-    draw();
-  });
-}
-
-/* ---------- intro ---------- */
-const heroImg=$('.hero-media img'), h1=$('.hero h1'), heroCta=$('.hero-cta');
-if(reduce)html.classList.add('go');
-if(!reduce){
-  document.fonts.ready.then(()=>{
-    const split=SplitText.create(h1,{type:'lines',mask:'lines',linesClass:'ln'});
-    const tl=gsap.timeline({defaults:{ease:'expo.out'}});
-    tl.fromTo(heroImg,{scale:1.16},{scale:1.03,duration:2.6},0)
-      .to(H,{lift:0,duration:2.2,ease:'elastic.out(1,.55)'},.15)
-      .from(split.lines,{yPercent:110,duration:1.4,stagger:.07},.25)
-      .from(heroCta.children,{y:24,opacity:0,duration:1.1,stagger:.08},.75);
-    html.classList.add('go');
-  });
-  gsap.to(heroImg,{yPercent:14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
-  gsap.to('.hero-copy',{yPercent:-22,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'65% top',scrub:true}});
-
-  /* headline lines rise from a mask */
-  $$('[data-split]').forEach(el=>{
-    SplitText.create(el,{type:'lines',mask:'lines',linesClass:'ln',autoSplit:true,onSplit(self){
-      return gsap.from(self.lines,{yPercent:110,duration:1.3,stagger:.08,scrollTrigger:{trigger:el,start:'top 85%',once:true}});
-    }});
-  });
-  $$('[data-rise]').forEach(el=>gsap.from(el,{y:34,opacity:0,duration:1.2,scrollTrigger:{trigger:el,start:'top 90%',once:true}}));
-
-  /* photos unveil from a hem-shaped clip, then drift inside their frame */
-  $$('[data-unveil]').forEach(fr=>{
-    const img=fr.querySelector('img');
-    const r=parseFloat(getComputedStyle(fr).borderTopLeftRadius)||0;
-    gsap.fromTo(fr,{clipPath:`inset(100% 0% 0% 0% round ${r}px)`},{clipPath:`inset(0% 0% 0% 0% round ${r}px)`,duration:1.6,ease:'expo.inOut',scrollTrigger:{trigger:fr,start:'top 88%',once:true}});
-    gsap.fromTo(img,{scale:1.3},{scale:1,duration:2,ease:'expo.out',scrollTrigger:{trigger:fr,start:'top 88%',once:true}});
-    gsap.fromTo(img,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:fr,start:'top bottom',end:'bottom top',scrub:true}});
-  });
-  $$('[data-pop]').forEach(el=>gsap.from(el,{scale:.4,rotate:-18,opacity:0,duration:1.4,ease:'back.out(1.4)',scrollTrigger:{trigger:el,start:'top 92%',once:true}}));
-
-  /* curves draw in with the scroll */
-  $$('[data-draw]').forEach((p,i)=>{
-    const len=p.getTotalLength(); gsap.set(p,{strokeDasharray:len,strokeDashoffset:len});
-    gsap.to(p,{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.curves',start:'top 85%',end:'bottom 30%',scrub:1+i*.4}});
-  });
-
-  /* newsletter field drifts */
-  gsap.fromTo('.news-media img',{yPercent:-8},{yPercent:8,ease:'none',scrollTrigger:{trigger:'.news',start:'top bottom',end:'bottom top',scrub:true}});
-
-  /* footer wordmark: letters settle like fabric */
-  const word=$('[data-word]');
-  const ws=SplitText.create(word,{type:'chars'});
-  gsap.from(ws.chars,{yPercent:60,rotate:()=>gsap.utils.random(-14,14),opacity:0,duration:1.6,stagger:.05,ease:'elastic.out(1,.6)',scrollTrigger:{trigger:'footer',start:'top 75%',once:true}});
-}
-
-/* ---------- shop rail: pinned sideways on desktop ---------- */
-const mm=gsap.matchMedia();
-mm.add({desk:'(min-width: 900px)',motion:'(prefers-reduced-motion: no-preference)'},ctx=>{
-  const {desk,motion}=ctx.conditions;
-  if(!desk||!motion)return;
-  const track=$('#track'), rail=$('#rail'), bar=$('#bar');
-  const dist=()=>Math.max(0,track.scrollWidth-rail.clientWidth);
-  gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.match',start:'top top',end:()=>'+='+Math.max(dist(),innerHeight*.4),pin:true,scrub:1,invalidateOnRefresh:true,
-    onUpdate:s=>gsap.set(bar,{scaleX:s.progress})}});
-  gsap.from('.card',{x:120,opacity:0,duration:1.3,stagger:.07,scrollTrigger:{trigger:'.match',start:'top 70%',once:true}});
-});
-
-/* ---------- pointer ring (augments the native cursor) ---------- */
-if(!reduce&&matchMedia('(pointer:fine)').matches){
-  const ring=$('#ring');
-  const xTo=gsap.quickTo(ring,'x',{duration:.45,ease:'power3'}), yTo=gsap.quickTo(ring,'y',{duration:.45,ease:'power3'});
-  let shown=false;
-  addEventListener('pointermove',e=>{xTo(e.clientX);yTo(e.clientY);if(!shown){shown=true;gsap.set(ring,{x:e.clientX,y:e.clientY});gsap.to(ring,{opacity:1,duration:.4});}},{passive:true});
-  document.addEventListener('pointerover',e=>{
-    const big=!!e.target.closest('a,button,.card-media');
-    gsap.to(ring,{scale:big?1.9:1,duration:.5,ease:'expo.out'});
-  });
-  document.addEventListener('pointerleave',()=>gsap.to(ring,{opacity:0,duration:.3}));
-}
-
-addEventListener('load',()=>ScrollTrigger.refresh());
-})();
-</script>
+<script src="js/site.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
