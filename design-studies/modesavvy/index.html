@@ -43,7 +43,8 @@ body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:90;
 @keyframes up{to{transform:none}}
 
 /* nav */
-.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px clamp(18px,4vw,48px);color:var(--cream);mix-blend-mode:difference;transition:transform .5s var(--ease)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px clamp(18px,4vw,48px);color:var(--cream);transition:transform .5s var(--ease),color .4s}
+.nav.ink{color:var(--ink)}
 .nav.hide{transform:translateY(-110%)}
 .logo{font-family:var(--serif);font-size:22px;font-style:italic;letter-spacing:-.01em}
 .nav-links{display:flex;gap:34px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
@@ -178,8 +179,8 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(60px,8vw,100px) cl
 .foot-bottom a{text-decoration:underline;text-underline-offset:3px}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,160%);background:var(--ink);color:var(--cream);padding:14px 22px;border-radius:99px;font-size:14px;transition:transform .6s var(--ease);max-width:calc(100vw - 32px);text-align:center}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,calc(100% + 48px));visibility:hidden;background:var(--ink);color:var(--cream);padding:14px 22px;border-radius:99px;font-size:14px;transition:transform .6s var(--ease);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
 
 /* cursor */
 .cursor{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--cream);mix-blend-mode:difference;pointer-events:none;z-index:95;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease);display:none}
@@ -235,7 +236,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(60px,8vw,100px) cl
 </header>
 
 <main id="top">
-<section class="hero" aria-label="Golden Hour collection">
+<section class="hero" data-dark aria-label="Golden Hour collection">
   <div class="scene" id="scene">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -254,7 +255,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(60px,8vw,100px) cl
       <path d="M792 500 L808 500 L1010 1000 L590 1000Z" fill="url(#road)"/>
       <path d="M800 500 L800 1000" stroke="#d8bb85" stroke-width="2" stroke-dasharray="14 22" opacity=".5"/>
       <rect y="490" width="1600" height="70" fill="url(#haze)"/>
-      <g id="rider" transform="translate(800 860)">
+      <g id="rider" transform="translate(800 900) scale(.78)">
         <ellipse cx="0" cy="118" rx="70" ry="10" fill="#3c2a14" opacity=".35"/>
         <circle cx="-40" cy="88" r="30" fill="none" stroke="#2a1d10" stroke-width="5"/>
         <circle cx="40" cy="88" r="30" fill="none" stroke="#2a1d10" stroke-width="5"/>
@@ -301,7 +302,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(60px,8vw,100px) cl
   <div class="grid" id="grid"></div>
 </section>
 
-<section id="lookbook" class="look" aria-label="Lookbook">
+<section id="lookbook" class="look" data-dark aria-label="Lookbook">
   <div class="look-pin" id="lookPin">
     <div class="look-sticky">
       <div class="look-top">
@@ -344,7 +345,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(60px,8vw,100px) cl
 </section>
 </main>
 
-<footer>
+<footer data-dark>
   <div class="foot-cols">
     <div><p style="font-family:var(--serif);font-size:26px;font-style:italic;max-width:18ch;line-height:1.15">Dresses for the golden hour.</p></div>
     <div><h5>Shop</h5><a href="#collection">New in</a><a href="#collection">Day dresses</a><a href="#collection">Evening</a></div>
@@ -442,7 +443,7 @@ grid.innerHTML=products.map((p,i)=>`
   <article class="card reveal" data-t="${p.t}" style="transition-delay:${(i%3)*.08}s">
     <div class="card-media" style="--bg:${p.bg}">
       <div class="sun"></div>
-      <div class="dress" style="color:${p.c}"><svg viewBox="0 0 200 305" fill="${p.c}" aria-hidden="true">${dresses[p.s]}</svg></div>
+      <div class="dress" style="color:${p.c}"><svg viewBox="0 0 200 305" aria-hidden="true"><defs><linearGradient id="sh${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><g fill="${p.c}">${dresses[p.s]}</g><g fill="url(#sh${i})" stroke="none">${dresses[p.s]}</g></svg></div>
       ${p.tag?`<span class="tag">${p.tag}</span>`:''}
       <button class="add" data-add="${p.n}" data-hover>Add to bag · $${p.p}</button>
     </div>
@@ -505,6 +506,8 @@ let lastY=0, ticking=false;
 function onScroll(){
   const y=scrollY, vh=innerHeight;
   nav.classList.toggle('hide', y>lastY && y>vh*.6); lastY=y;
+  const under=document.elementsFromPoint(innerWidth/2,40).find(e=>e!==nav&&!nav.contains(e)&&e.id!=='cursor');
+  nav.classList.toggle('ink', !(under&&under.closest('[data-dark]')));
   if(!reduce && y<vh) scene.style.transform=`translateY(${y*.35}px) scale(${1+y/vh*.08})`;
   // lookbook horizontal
   if(innerWidth>560){

@@ -38,7 +38,7 @@ svg,canvas{display:block}
 .btn.line:hover{color:var(--deep)}
 .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .reveal.in{opacity:1;transform:none}
-.mask{display:block;overflow:hidden}
+.mask{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
 .mask>span{display:inline-block;transform:translateY(105%);transition:transform 1.2s var(--ease)}
 .in .mask>span,.mask.in>span{transform:none}
 
@@ -97,7 +97,7 @@ svg,canvas{display:block}
 .compare{background:var(--deep);color:var(--bone);padding:clamp(100px,13vw,180px) 0}
 .compare-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
 .compare-head p{max-width:40ch;opacity:.75}
-.ba{position:relative;aspect-ratio:16/8;border-radius:28px;overflow:hidden;user-select:none;touch-action:pan-y;cursor:ew-resize}
+.ba{position:relative;aspect-ratio:16/7;border-radius:28px;overflow:hidden;user-select:none;touch-action:pan-y;cursor:ew-resize}
 .ba svg{position:absolute;inset:0;width:100%;height:100%}
 .ba .after{clip-path:inset(0 0 0 var(--x,50%))}
 .ba .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:var(--sun);transform:translateX(-1px)}
@@ -133,7 +133,7 @@ svg,canvas{display:block}
 .chips button{padding:16px 0;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(243,241,231,.2);font-family:var(--display);font-size:22px;font-weight:500;transition:background .3s,color .3s,box-shadow .3s}
 .chips button[aria-pressed="true"]{background:var(--sun);color:var(--deep);box-shadow:none}
 .grove{height:150px;margin:26px 0;display:flex;flex-wrap:wrap;align-content:flex-end;gap:4px;overflow:hidden;border-bottom:1px solid rgba(243,241,231,.15);padding-bottom:12px}
-.grove i{width:16px;height:22px;background:var(--leaf);clip-path:polygon(50% 0,100% 70%,62% 70%,62% 100%,38% 100%,38% 70%,0 70%);animation:sprout .6s var(--ease) both}
+.grove i{width:22px;height:30px;background:var(--leaf);clip-path:polygon(50% 0,100% 70%,62% 70%,62% 100%,38% 100%,38% 70%,0 70%);animation:sprout .6s var(--ease) both}
 .grove i:nth-child(3n){background:#7fd39b}.grove i:nth-child(5n){background:#2f8a55}
 @keyframes sprout{from{transform:scale(0) translateY(10px)}to{transform:none}}
 .plant-out{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
@@ -155,8 +155,8 @@ footer{background:var(--deep);color:var(--bone);padding:clamp(80px,10vw,140px) 0
 .foot-links a{opacity:.8}.foot-links a:hover{opacity:1;color:var(--sun)}
 .foot-note{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;opacity:.55;margin-top:70px;border-top:1px solid rgba(243,241,231,.15);padding-top:22px}
 .foot-note a{text-decoration:underline;text-underline-offset:3px}
-.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,160%);background:var(--sun);color:var(--deep);padding:14px 22px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .6s var(--ease);max-width:calc(100vw - 32px);text-align:center}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,calc(100% + 48px));visibility:hidden;background:var(--sun);color:var(--deep);padding:14px 22px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .6s var(--ease);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
 
 @media (max-width:960px){
   .nav-r a:not(.btn){display:none}
@@ -325,7 +325,7 @@ function makeTree(x,base,scale,depthMax,hue,delay){
 }
 function setup(){
   DPR=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
-  trees=[]; const layers=[{n:Math.round(W/70),y:H*.86,s:.55,h:150,dm:6},{n:Math.round(W/120),y:H*.94,s:.85,h:140,dm:7},{n:Math.round(W/220),y:H*1.02,s:1.25,h:132,dm:7}];
+  trees=[]; const layers=[{n:Math.round(W/80),y:H*.9,s:.5,h:150,dm:6},{n:Math.round(W/140),y:H*.98,s:.78,h:140,dm:7},{n:Math.round(W/260),y:H*1.06,s:1.15,h:132,dm:7}];
   layers.forEach((L,li)=>{for(let i=0;i<L.n;i++){const x=(i+.5)/L.n*W+rand(-30,30);trees.push({...makeTree(x,L.y,L.s*rand(.8,1.15),L.dm,L.h,li*.25+rand(0,1.2)),layer:li});}});
 }
 function draw(now){
