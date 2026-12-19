@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://modesavvy-design.vercel.app/sitemap.xml

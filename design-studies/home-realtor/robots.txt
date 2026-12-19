@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://home-realtor-design.vercel.app/sitemap.xml
