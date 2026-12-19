@@ -459,7 +459,7 @@ export default function ProjectIndex({ projects }: { projects: ShowcaseProject[]
 
       <div className="container-page mt-16 lg:mt-8">
         <div className="flex flex-col gap-4 border-t border-line/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0 text-muted">Older experiments, clones and design studies live on GitHub.</p>
+          <p className="m-0 text-muted">Older experiments and clones live on GitHub.</p>
           <a
             href={GITHUB_URL}
             target="_blank"
