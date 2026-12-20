@@ -4,7 +4,6 @@
   "private": true,
   "homepage": "https://felipecantujr.com",
   "dependencies": {
-    "@emailjs/browser": "^3.11.0",
     "@portabletext/react": "^3.2.1",
     "@sanity/client": "^6.4.12",
     "@sanity/image-url": "^1.0.2",

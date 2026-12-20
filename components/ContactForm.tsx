@@ -3,9 +3,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { FiAlertCircle, FiCheckCircle, FiX } from 'react-icons/fi'
-import emailjs from '@emailjs/browser'
 import { trackEvent } from '@/lib/analytics'
-import { CONTACT_EMAILJS } from '@/lib/emailjs'
 
 // ─── Validation messages ──────────────────────────────────────────────────────
 
@@ -115,23 +113,18 @@ export default function ContactForm() {
       const userEmail = formElements.user_email.value
       const userMessage = formElements.message.value
 
-      const { serviceId, publicKey } = CONTACT_EMAILJS
-
-      // 1. Send the main email (to you)
-      await emailjs.sendForm(serviceId, CONTACT_EMAILJS.templateId, form.current, publicKey)
-
-      // 2. Send thank-you email to the user
-      await emailjs.send(
-        serviceId,
-        CONTACT_EMAILJS.replyTemplateId,
-        {
-          to_email: userEmail,
-          to_name: userName,
-          from_name: 'Felipe Cantu Jr',
-          user_message: userMessage,
-        },
-        publicKey
-      )
+      // Sent by the server (Resend), not EmailJS: see app/api/contact/route.ts
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: userName,
+          email: userEmail,
+          message: userMessage,
+          website_url: (form.current.elements.namedItem('website_url') as HTMLInputElement | null)?.value ?? '',
+        }),
+      })
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `HTTP ${res.status}`)
 
       setShowSuccess(true)
       trackEvent('contact_form_submit')
@@ -228,6 +221,9 @@ export default function ContactForm() {
             </p>
           )}
         </div>
+
+        {/* Honeypot for bots: hidden from people and screen readers */}
+        <input type="text" name="website_url" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
         <button type="submit" disabled={isSubmitting} className="btn btn-primary mt-1 w-full sm:w-auto sm:justify-self-start">
           {isSubmitting ? (
