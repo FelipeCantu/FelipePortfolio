@@ -61,7 +61,7 @@ async function confirmSite(d: IntakeData) {
   const subject = audit ? `Got it, ${first}: your free website audit is on the way` : `Thanks, ${first}: your project details are in`
   const intro = audit
     ? `Hi ${first},\n\nThanks for asking for a free website audit. I'll go through your site and record a short video walkthrough of what to fix, usually within 2 business days. You'll get an email with a link to watch it in your own client portal.\n\nHere's a copy of what you sent me.`
-    : `Hi ${first},\n\nThanks for telling me about your project. I read every request myself, and I'll get back to you within 24 hours to set up a time to talk that works for both of us.\n\nHere's a copy of what you sent me.`
+    : `Hi ${first},\n\nThanks for telling me about your project. I read every request myself, and I'll get back to you within 24 hours to set up a time to talk that works for both of us.\n\nIf we move forward, you'll get an invite to your own client portal, where you can follow the project, share files and see every update.\n\nHere's a copy of what you sent me.`
   const outro = `Want to change or add something? Just reply to this email.\n\nTalk soon,\nFelipe Cantu Jr`
   const copy = sections.map((s) => `${s.title.toUpperCase()}\n${s.rows.map(([k, v]) => (k ? `${k}: ${v}` : v)).join('\n')}`).join('\n\n')
   return sendEmail(d.email, subject, intro, 'https://felipecantujr.com/portfolio', 'See my recent work', {
