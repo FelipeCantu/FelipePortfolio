@@ -20,23 +20,65 @@ const DARK = { page: '#0a0c16', card: '#161b2e', text: '#f1f5f9', muted: '#a0aec
 // Sky-500 button with near-black text: 7.4:1 contrast, and still readable if a client inverts it
 const BUTTON = { bg: '#0ea5e9', text: '#03111c' }
 
+/** A titled block of answers, e.g. a copy of what a visitor sent. A row with an empty label is a full-width paragraph. */
+export interface EmailSection {
+  title: string
+  rows: [label: string, value: string][]
+}
+
+function sectionsHtml(sections: EmailSection[]) {
+  if (!sections.length) return ''
+  const blocks = sections
+    .map((sec) => {
+      const rows = sec.rows
+        .map(([label, value]) => {
+          const val = esc(value).replace(/\n/g, '<br>')
+          return label
+            ? `<tr><td style="padding:0 0 10px">
+                <div class="fc-muted" style="color:${LIGHT.muted};font-size:12px;line-height:1.4">${esc(label)}</div>
+                <div class="fc-text" style="color:${LIGHT.text};font-size:15px;line-height:1.5;word-break:break-word">${val}</div>
+              </td></tr>`
+            : `<tr><td class="fc-text" style="padding:0 0 10px;color:${LIGHT.text};font-size:15px;line-height:1.55;word-break:break-word">${val}</td></tr>`
+        })
+        .join('')
+      return `<tr><td class="fc-rule" style="padding:18px 0 6px;border-top:1px solid ${LIGHT.line}">
+          <div style="margin:0 0 10px;color:#0369a1;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase" class="fc-link">${esc(sec.title)}</div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>
+        </td></tr>`
+    })
+    .join('')
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 8px">${blocks}</table>`
+}
+
 export function emailHtml({
   subject,
   text,
   link,
   linkLabel = 'Open your portal',
   logoUrl = EMAIL_LOGO_URL,
+  sections = [],
+  outro,
+  brandLine = 'Client portal',
 }: {
   subject: string
   text: string
   link?: string
   linkLabel?: string
   logoUrl?: string
+  /** Answers laid out under the message (label above value, so it reads well on a phone). */
+  sections?: EmailSection[]
+  /** Paragraphs shown after the sections and button, e.g. a sign-off. */
+  outro?: string
+  /** Small line under the name at the top. */
+  brandLine?: string
 }) {
-  const paragraphs = text
-    .split(/\n{2,}/)
-    .map((p) => `<p class="fc-text" style="margin:0 0 16px;color:${LIGHT.text};font-size:16px;line-height:1.6">${esc(p).replace(/\n/g, '<br>')}</p>`)
-    .join('')
+  const toParagraphs = (t: string) =>
+    t
+      .split(/\n{2,}/)
+      .map((p) => `<p class="fc-text" style="margin:0 0 16px;color:${LIGHT.text};font-size:16px;line-height:1.6">${esc(p).replace(/\n/g, '<br>')}</p>`)
+      .join('')
+  const paragraphs = toParagraphs(text)
+  const closing = outro ? `<div style="padding-top:16px">${toParagraphs(outro)}</div>` : ''
   const preheader = esc(text.replace(/\s+/g, ' ').slice(0, 120))
 
   const button = link
@@ -88,13 +130,15 @@ export function emailHtml({
           </td>
           <td style="vertical-align:middle">
             <div class="fc-brand" style="color:${LIGHT.text};font-size:18px;font-weight:800;letter-spacing:-0.02em;line-height:1.2">Felipe Cantu Jr</div>
-            <div class="fc-muted" style="color:${LIGHT.muted};font-size:13px;line-height:1.4">Client portal</div>
+            <div class="fc-muted" style="color:${LIGHT.muted};font-size:13px;line-height:1.4">${esc(brandLine)}</div>
           </td>
         </tr></table>
       </td></tr>
       <tr><td class="fc-card" bgcolor="${LIGHT.card}" style="background:${LIGHT.card};border:1px solid ${LIGHT.line};border-radius:16px;padding:32px 28px;font-family:Segoe UI,Helvetica,Arial,sans-serif">
         ${paragraphs}
+        ${sectionsHtml(sections)}
         ${button}
+        ${closing}
       </td></tr>
       <tr><td style="padding:20px 4px 0;font-family:Segoe UI,Helvetica,Arial,sans-serif">
         <p class="fc-muted" style="margin:0;color:${LIGHT.muted};font-size:12px;line-height:1.5">

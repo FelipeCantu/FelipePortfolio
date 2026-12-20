@@ -2,9 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import emailjs from '@emailjs/browser'
 import { trackEvent } from '@/lib/analytics'
-import { INTAKE_EMAILJS } from '@/lib/emailjs'
 import {
   FaLaptopCode, FaGlobe, FaMobileAlt, FaShoppingCart, FaPaintBrush, FaTools, FaArrowLeft, FaArrowRight, FaCheck, FaCheckCircle,
   FaRocket, FaRobot, FaPlug, FaSyncAlt, FaWrench, FaCloud, FaHeartbeat, FaSearch,
@@ -67,11 +65,6 @@ interface StepProps {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function buildEmailMessage(data: WizardData): string {
-  const title = data.projectType === 'audit' ? 'FREE WEBSITE AUDIT REQUEST' : 'CLIENT INTAKE SUMMARY'
-  return `${title}\n─────────────────────────────────────────\n${intakeSummary(data)}`
-}
 
 function contactProblems(data: WizardData) {
   return {
@@ -635,7 +628,7 @@ function OptionCards({
 
 // ─── Success screen ───────────────────────────────────────────────────────────
 
-function SuccessScreen({ firstName, audit }: { firstName: string; audit: boolean }) {
+function SuccessScreen({ firstName, audit, emailed }: { firstName: string; audit: boolean; emailed: boolean }) {
   return (
     <motion.div
       className="flex flex-col items-center gap-5 px-2 py-8 text-center sm:py-12"
@@ -662,7 +655,8 @@ function SuccessScreen({ firstName, audit }: { firstName: string; audit: boolean
           </>
         )}
       </p>
-      <p className="m-0 text-small text-subtle">Check your inbox — a confirmation copy has been sent to you.</p>
+      {/* Only promised when the server says the copy actually went out */}
+      {emailed && <p className="m-0 text-small text-subtle">Check your inbox — a confirmation copy has been sent to you.</p>}
     </motion.div>
   )
 }
@@ -673,6 +667,7 @@ export default function ClientIntakeWizard() {
   const [step,         setStep]         = useState(1)
   const [dir,          setDir]          = useState(1)
   const [submitted,    setSubmitted]    = useState(false)
+  const [emailed,      setEmailed]      = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error,        setError]        = useState('')
   const [showErrors,   setShowErrors]   = useState(false)
@@ -831,25 +826,16 @@ export default function ClientIntakeWizard() {
     // Same cleanup the server does, so the visitor's copy never shows answers left over from another project type
     const clean = cleanIntake(data).data ?? data
     try {
-      // 1) Save to the client portal (shows up as a new request for Felipe)
-      // 2) EmailJS sends the visitor their confirmation copy, as before
-      // Either one succeeding counts: the request isn't lost.
-      const [portal, mail] = await Promise.allSettled([
-        fetch('/api/portal/leads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...clean, stage: 'final', ...lead.current, website_url: trap }),
-        }).then(async (r) => {
-          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'Could not save')
-        }),
-        emailjs.send(
-          INTAKE_EMAILJS.serviceId,
-          INTAKE_EMAILJS.templateId,
-          { user_name: clean.name, user_email: clean.email, message: buildEmailMessage(clean) },
-          INTAKE_EMAILJS.publicKey
-        ),
-      ])
-      if (portal.status === 'rejected' && mail.status === 'rejected') throw portal.reason
+      // Saves the request to the client portal (Felipe gets his notice) and, from the
+      // server, emails the visitor their confirmation copy from portal@felipecantujr.com.
+      const r = await fetch('/api/portal/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...clean, stage: 'final', ...lead.current, website_url: trap }),
+      })
+      const result = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(result.error ?? 'Could not save')
+      setEmailed(result.confirmationSent === true)
       try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
       setSubmitted(true)
       trackEvent('get_started_submit', { project_type: data.projectType })
@@ -866,7 +852,7 @@ export default function ClientIntakeWizard() {
   const labels = steps.map((x) => x.label)
   const totalSteps = labels.length
 
-  if (submitted) return <SuccessScreen firstName={firstName} audit={isAudit} />
+  if (submitted) return <SuccessScreen firstName={firstName} audit={isAudit} emailed={emailed} />
 
   return (
     <div ref={rootRef} className="flex w-full flex-col">
