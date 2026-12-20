@@ -48,14 +48,48 @@ Palette
 
 Type: Inter only (Google Fonts), as in Figma. 200 for display (tracking -0.02 to -0.035em,
 leading 1.02 to 1.2), 300 for UI and body, 400/500 for small labels and numbers. Body 17 px / 1.55.
-The hero headline uses the Figma size ratio (60/1920 = 3.125vw, clamped).
+The hero headline, wordmark and nav keep the Figma size ratios (60/1920 = 3.125vw, clamped).
+
+Type scale (fit pass, Dec 2026). Below the hero the site follows the Figma's restraint: the hero
+headline sets the scale, and no heading on any page may be much louder than it on a laptop.
+
+| Role | Size | px at 1366 / 1920 / 390 |
+|---|---|---|
+| Hero h1 (Figma) | clamp(36px, 3.125vw, 76px); phone clamp(34px, 9.6vw, 52px), max-width 8.6em so it breaks in 4 lines like Figma | 43 / 60 / 37 |
+| Page h1 (inner pages, `.h1`) | clamp(38px, .9rem + 3vw, 72px), text-wrap balance | 56 / 72 / 38 |
+| Detail and article h1 | clamp(36px, .9rem + 2.8vw / 3vw, 64 / 68px) | 52-55 / 64-68 / 36 |
+| Section h2 | clamp(32px, 1.1rem + 2.4vw, 64px), text-wrap balance | 50 / 64 / 32 |
+| Featured title | clamp(36px, .5rem + 3vw, 68px) | 49 / 66 / 36 |
+| Stats numbers | clamp(34px, 3.2vw, 56px) | 44 / 56 / 34 |
+| Featured specs, page-head numbers | clamp(24px, 2vw, 40px) / clamp(28px, 2.6vw, 44px) | |
+| Payment result | clamp(40px, 3.6vw, 60px) | 49 / 60 / 40 |
+| Quote | clamp(26px, 1rem + 2vw, 46px), max 22ch | 43 / 46 / 26 |
+| Sub-heads (`.h3`, detail h2, tour, article h2) | 26 to 36px | |
+| Panel and card titles | hood clamp(30px, 2.6vw, 46px), steps and posts 20 to 24px, card price 24px | |
+| Body | 17px / 1.55 (article prose 18px), leads max 44ch | |
+| UI and meta | 12 to 15px | |
+
+Before this pass: h1 up to 104px, h2 clamp(40px, 4.8vw, 82px), featured title 4.6vw up to 88px,
+stats 4.4vw up to 72px, quote 3.8vw up to 60px, payment 5vw up to 78px. On a 1366x768 laptop that
+pushed the map, the steps and the listing cards below the fold.
+
+Spacing: one section token `--sec: clamp(64px, min(7vw, 12.5vh), 120px)` (was 80 to 170px) used by
+every section on every page (`.sec`, `.hsec`, `.band`, the detail grid, the article), so a
+section and its heading fit a 768px-tall screen. Heading to content: `--gap: clamp(28px, 3vw, 44px)`.
+Buttons pad 14px 22px. Height caps: the map is at most 64vh tall, the about photo is 16:10 and at
+most 58vh, the detail gallery clamp(320px, 56vh, 560px) and the page head clamp(400px, 58vh, 580px).
+The home calculator card is at most 520px wide and the
+contact card at most 1216px. Pinned featured state: title at max(104px, 14vh), specs at
+max(28px, 5vh) from the bottom, house scaled .88 (desktop) / .92 (phone), so everything fits at
+1280x720. Checked at 1920x1080, 1536x864, 1366x768, 1280x720, 768x1024 and 390x844.
 
 Grid: Figma's text line sits at 15.8vw. Hero copy hangs on that line. Sections use a 12-column
 wrap (max 1360, side padding clamp(20px, 5vw, 72px)). Rhythm alternates: poster hero, thin stats
 strip, dense card grid, dark map spread, wide photo + steps, mist calculator, editorial blogs,
 quote, split contact card.
 
-Shape: one radius rule. 24 px for photo cards and panels, pills for buttons and tabs.
+Shape: one radius rule. 24 px for photo cards, panels, the calculator, the tour card and the
+contact card; 16 px for small data tables (facts, stats, compare, offices); pills for buttons and tabs.
 
 Motion: one ease (expo-ish `power3.out` / CSS `cubic-bezier(.22,1,.36,1)`), 0.5 to 0.9 s for
 UI, 1.1 to 1.4 s for big things, staggers 40 to 70 ms. One clock (gsap.ticker drives Lenis and the
@@ -99,9 +133,15 @@ FOOTER               | brand, nav, colophon with photo credits
 
 ## Assets and placeholders
 
-- Photos: rawpixel.com CC0 public domain images, listed in `img/credits.json` and the footer
-  colophon. The hero cut-out was made from one of them (ML background removal, then a hand mask
-  for the planting bed). Replace with the owner's photography when available.
+- Hero house and 118 Larkspur Lane: "House Lights Turned on" by Binyamin Mellish on Pexels
+  (Pexels License), 5408x3605 original. The cut-out (`house-hero-2400.webp`, with
+  `house-hero-1200.webp` for phones via srcset) is 2400x1210, about 2x its largest display size,
+  and is also used in the listings page head. It was made with ML background removal for the
+  silhouette, holes filled, a hand-drawn polygon for the porch behind the young maple, the leaves
+  keyed against the dusk sky, and a straight base line with a short fade. `larkspur.webp` is a 4:3
+  crop of the same photo, so the featured listing shows the same house.
+- Other photos: rawpixel.com CC0 public domain images. All are listed in `img/credits.json` and the
+  footer colophon. Replace with the owner's photography when available.
 - Listings, people, numbers and quotes are invented for the study; the footer says so.
 
 ## Pages (multi-page build)

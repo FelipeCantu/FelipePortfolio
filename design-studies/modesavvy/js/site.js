@@ -35,7 +35,7 @@ function updateBadge(bump){
   if(!bagCount)return;
   const n=MS.bag.count();
   bagCount.textContent=n;bagCount.dataset.n=n;
-  bagBtn.setAttribute('aria-label',n?`Bag, ${n} item${n>1?'s':''}`:'Bag, empty');
+  bagBtn.setAttribute('aria-label',`Bag, ${n} item${n===1?'':'s'}`);
   if(bump&&window.gsap&&!reduce)gsap.fromTo(bagCount,{scale:1.8},{scale:1,duration:.6,ease:'back.out(3)'});
 }
 updateBadge();

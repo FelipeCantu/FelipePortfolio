@@ -291,7 +291,7 @@ function reveal(){
   });
   $$('svg').forEach(svg=>{
     const rings=$$('.pin-ring',svg); if(!rings.length) return;
-    const pulse=gsap.fromTo(rings,{scale:1,opacity:.9},{scale:3,opacity:0,duration:2.2,ease:'power2.out',repeat:-1,stagger:{each:.35,repeat:-1},paused:true});
+    const pulse=gsap.fromTo(rings,{scale:1,opacity:.9,transformOrigin:'50% 50%'},{scale:3,opacity:0,duration:2.2,ease:'power2.out',repeat:-1,stagger:{each:.35,repeat:-1},paused:true});
     ScrollTrigger.create({trigger:svg,start:'top bottom',end:'bottom top',onToggle:s=>s.isActive?pulse.play():pulse.pause()});
   });
   addEventListener('load',()=>ScrollTrigger.refresh());

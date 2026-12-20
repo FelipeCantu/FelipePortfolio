@@ -48,8 +48,8 @@ fontsReady.then(()=>{
     const hy=()=>innerHeight*(desk?.5:.53)-(house.offsetTop+house.offsetHeight/2);
     tl.to(panel,{clipPath:'inset(0% 0% 0% 0%)',duration:.5},0)
       .to(h1,{x:desk?-80:0,y:desk?0:-60,opacity:0,duration:.32},0)
-      .to(['#heroCta','#heroTag','.scroll-cue'],{opacity:0,y:20,duration:.2},0)
-      .to(house,{x:hx,y:hy,scale:desk?.72:.8,duration:.62,ease:'power2.inOut'},.04)
+      .to(['#heroCta','#heroTag','.scroll-cue'],{opacity:0,y:20,duration:.06},0)
+      .to(house,{x:hx,y:hy,scale:desk?.88:.92,duration:.62,ease:'power2.inOut'},.04)
       .set(feat,{visibility:'visible'},.42)
       .from('.feat-head > *',{yPercent:60,opacity:0,duration:.25,stagger:.05},.44)
       .from('.feat-cta > *',{y:24,opacity:0,duration:.22,stagger:.05},.5)

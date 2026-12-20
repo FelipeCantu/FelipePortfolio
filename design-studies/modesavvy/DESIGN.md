@@ -53,6 +53,31 @@ Type
 - Inter (Google, variable 200 to 800). Display bold with negative tracking (-0.035em at the
   largest size), hero line in ExtraLight like the Figma, body 17px / 1.55.
 - Ingrid Darling (Google) for the script logotype only, nav and footer.
+- Scale (sized from the Figma's 1920x1080 ratios, then capped by height so 1366x768 and
+  1280x720 laptops keep the key content in the fold). Tokens live in `css/site.css`:
+
+  | Role | Size | 1920x1080 | 1366x768 | 390 |
+  |---|---|---|---|---|
+  | Hero line (home h1, ExtraLight) | `clamp(28px, min(2.55vw, 4.6vh), 48px)` | 48 | 35 | 26 |
+  | `--display` (home welcome) | `clamp(40px, min(5.6vw, 10.2vh), 108px)` | 108 | 76 | 44 |
+  | `--title` (inner page h1 in the crimson head) | `clamp(44px, min(5.4vw, 10vh), 100px)`; phone `clamp(40px, 12vw, 56px)` | 100 | 74 | 47 |
+  | Wardrobe heading (one line on desktop) | `clamp(40px, min(4.6vw, 9vh), 72px)` | 72 | 63 | 44 |
+  | Newsletter heading | `clamp(36px, min(4.4vw, 8.4vh), 84px)` | 84 | 60 | 36 |
+  | `--h-sect` (about/contact section headings) | `clamp(34px, min(4vw, 7.6vh), 64px)` | 64 | 55 | 34 |
+  | Dress name (h1) | `clamp(34px, min(3.4vw, 6.4vh), 60px)` | 60 | 46 | 34 |
+  | `--h-post` (journal titles) | `clamp(30px, min(3.4vw, 6.6vh), 54px)` | 54 | 46 | 30 |
+  | Shop rail heading (home) | `clamp(30px, min(2.7vw, 5.4vh), 48px)` | 48 | 37 | 30 |
+  | Footer wordmark (about a third of the width, as in the Figma) | `clamp(88px, 10.5vw, 190px)`; phone `clamp(76px, 24vw, 120px)` | 190 | 143 | 94 |
+  | Body | 17px / 1.55 (16px on phones) | | | |
+
+- Sizes on the page: pills `clamp(48px, 3.2vw, 56px)` tall, 16px label; newsletter field and
+  send button `clamp(52px, 3.4vw, 64px)`. Page heads start `clamp(104px, 17vh, 170px)` from the
+  top (slim head `clamp(88px, 13vh, 116px)`). Tall photos are capped by height: home section
+  photos 72svh, dress stage 80svh, about story photo 76svh, journal photos 80svh. On tablet and
+  phone the home photos take 80% (welcome) and 72% (wardrobe) of the width. Rail cards are
+  `clamp(240px, min(22vw, 54svh x 442/581), 380px)` wide so the pinned rail fits a 720px-tall
+  screen; the home rail header column is the page lead plus `clamp(320px, 26vw, 420px)`, and the
+  rail's padding is height-based (`clamp(88px, 13svh, 150px)` top).
 
 Grid: 12 columns, max content width 1280px, gutters `clamp(18px, 4vw, 48px)`. Display type hangs
 on the first column. Section rhythm varies: overlapping hero/welcome, split wardrobe, pinned

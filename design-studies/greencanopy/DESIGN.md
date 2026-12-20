@@ -43,13 +43,37 @@ Screenshot:  The leaf fully open over the grey quote, overlapping the green Crea
 
 ## Type
 Inter (Google Fonts) 300 / 400 / 600 / 700 / 800, as in Figma.
-- Display: 700/800, tracking -0.04 to -0.055em, line-height .85 to 1.05. Sizes follow the Figma px at 1920 as vw (200px = 10.4vw, 250px = 13vw, 150px = 7.8vw, 100px = 5.2vw), clamped for phones.
-- Lead: 300, 2 to 3.1vw, tracking -0.01 to -0.025em.
-- Body / UI: 15 to 17px, 1.4 to 1.55 leading.
+- Display: 700/800, tracking -0.04 to -0.055em, line-height .85 to 1.05. The Figma px at 1920 is the character, not the
+  size: a 1:1 vw copy was too big on real laptops (1366x768, 1280x720 at Windows scaling), so every display size now
+  sits about 10 to 25% under the Figma ratio and the big ones are height-aware (`min(vw, vh)`), so each section's
+  heading plus its key content or CTA fits in one 720px-tall screen.
+  | Role | Token (clamp) | @1366x768 | @1920x1080 |
+  |---|---|---|---|
+  | Hero "Hello, there." | `clamp(64px, min(9.2vw, 17.5vh), 184px)` (portrait tablet 11vw) | 126 | 177 |
+  | Creators | `clamp(64px, min(10.4vw, 19vh), 210px)` | 142 | 200 |
+  | Adventure | `clamp(52px, min(7.8vw, 14.5vh), 152px)` (one line on laptops) | 107 | 150 |
+  | Inner page title (`.phead h1`) | `clamp(48px, min(7vw, 13.5vh), 136px)`; phone `clamp(44px, 13vw, 64px)` | 96 | 134 |
+  | Nonprofit statement | `clamp(42px, min(6.3vw, 12.5vh), 124px)`, max 12.4em so it breaks in 3 lines like Figma | 86 | 121 |
+  | Section heading (`.h-sec`) | `clamp(40px, min(5vw, 10vh), 96px)`; phone `clamp(36px, 10.5vw, 52px)` | 68 | 96 |
+  | Plant better H2 | `clamp(32px, 4.3vw, 84px)` | 59 | 83 |
+  | Welcome statement | `clamp(30px, 3.9vw, 78px)`, max-width 60vw | 53 | 75 |
+  | Mid heading (`.h-mid`), newsletter H2 | `clamp(28px, 2.8vw, 54px)` | 38 | 54 |
+  | Big numbers (stats, spend, total) | `clamp(36 to 40px, 3.6vw, 68px)` | 49 | 68 |
+- Lead: 300, `clamp(18px, 1.4 to 1.8vw, 26 to 34px)` (hero and page-head lead, finder line, Plant better columns),
+  `.big-lede` `clamp(22px, 2.3vw, 44px)`, quotes `2.4 to 2.8vw`; tracking -0.01 to -0.025em, measure 22 to 34ch.
+- Body / UI: 15 to 17px, 1.4 to 1.55 leading. Footer links and taglines `clamp(15px, 1.1vw, 21px)`, footer heads
+  `clamp(18px, 1.5vw, 30px)`, card titles `1.5 to 1.7vw` capped at 28 to 32px.
+- Controls: `.btn--lg` is `clamp(52px, 3.8vw, 72px)` tall with 16 to 22px type (was up to 108px); search pill
+  `clamp(58px, 4.6vw, 88px)`, newsletter field and button `clamp(52px, 3.6vw, 68px)`.
 
 ## Grid, rhythm, shape
 - Side padding `clamp(20px, 4.2vw, 80px)`; positions mirror Figma (quote column at 58%, statement at 31%).
 - Sections alternate full-bleed photo, solid green, mist, black: no two neighbours share a ground.
+- Section heights: hero 100svh; inner page heads `clamp(560px, 84svh, 940px)`; Plant better and Nonprofit
+  `clamp(..., min(52vw, 100svh), 1000px)` so they never outgrow a short screen; Vision `clamp(520px, 44vw, 860px)`
+  (just past the leaf's bottom); spend columns `clamp(340px, min(30vw, 56vh), 540px)`. Bands pad
+  `clamp(72px, 6.5vw, 128px)`, section paddings run about 5 to 8vw (was 7 to 14vw). Portrait tablets centre the
+  hero stack instead of leaving the lower half empty.
 - Radius rule: controls are full pills; photos take big soft corners (cards 29% of their side, panels `clamp(28px, 5.3vw, 102px)`, the nonprofit photo 13vw), exactly as the Figma ratios.
 
 ## Motion language

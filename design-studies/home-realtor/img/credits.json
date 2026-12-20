@@ -1,21 +1,26 @@
 [
   {
-    "file": "house-hero.webp",
-    "use": "Cut-out of the source photo (background removed and masked by hand), hero",
-    "title": "Real estate & house image",
-    "source": "https://www.rawpixel.com/image/6020841/photo-image-public-domain-plant-blue",
-    "provider": "rawpixel.com",
-    "creator": "Unknown (via rawpixel.com)",
-    "license": "CC0 1.0 (public domain)"
+    "file": "house-hero-2400.webp",
+    "also": [
+      "house-hero-1200.webp"
+    ],
+    "use": "Hero cut-out on the home page and the listings page header (ML background removal, hand-drawn polygon for the porch behind the tree, leaves keyed against the sky, straight base line with a 20 px fade)",
+    "title": "House Lights Turned on",
+    "source": "https://www.pexels.com/photo/106399/",
+    "provider": "pexels.com",
+    "creator": "Binyamin Mellish",
+    "license": "Pexels License (free to use, attribution not required)",
+    "original": "5408x3605 JPEG"
   },
   {
     "file": "larkspur.webp",
-    "use": "Listing: 118 Larkspur Lane",
-    "title": "Real estate & house image",
-    "source": "https://www.rawpixel.com/image/6020841/photo-image-public-domain-plant-blue",
-    "provider": "rawpixel.com",
-    "creator": "Unknown (via rawpixel.com)",
-    "license": "CC0 1.0 (public domain)"
+    "use": "Listing: 118 Larkspur Lane (4:3 crop of the same photo)",
+    "title": "House Lights Turned on",
+    "source": "https://www.pexels.com/photo/106399/",
+    "provider": "pexels.com",
+    "creator": "Binyamin Mellish",
+    "license": "Pexels License (free to use, attribution not required)",
+    "original": "5408x3605 JPEG"
   },
   {
     "file": "quarry.webp",

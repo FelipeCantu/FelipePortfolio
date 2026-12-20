@@ -19,30 +19,30 @@ window.HR_DATA={
    "tax": 6850,
    "agent": "ben",
    "feat": true,
-   "d": "Two storeys of new siding and stacked stone, a covered porch and a two-car garage on a quiet court. The lawn went in this spring.",
+   "d": "Two storeys of pale blue siding and stacked stone, a covered porch and a three-car garage on a quiet court. The lawn went in this spring.",
    "more": "Inside, the kitchen island opens straight into a family room with a gas fireplace. All four bedrooms are upstairs, including a primary suite with a walk-in closet and a double vanity. The court ends in a footpath to Maple Row Elementary, so the school run is a five-minute walk.",
    "features": [
     "Built in 2019, one owner",
     "Gas fireplace in the family room",
     "Primary suite with walk-in closet",
-    "Two-car garage with a storage loft",
+    "Three-car garage with a storage loft",
     "Covered porch facing west",
     "Footpath to Maple Row Elementary"
    ],
-   "alt": "Two-storey house with tan siding, a covered porch and a white two-car garage under a blue sky",
+   "alt": "Two-storey house with pale blue siding, white trim and a three-car garage at dusk, its windows lit",
    "open": "Open house Saturday, 1 to 4 PM",
    "pin": [
     150,
     146
    ],
-   "w": 960,
-   "ht": 720,
+   "w": 1280,
+   "ht": 960,
    "gallery": [
     {
      "src": "larkspur",
-     "w": 960,
-     "h": 720,
-     "alt": "Two-storey house with tan siding, a covered porch and a white two-car garage under a blue sky",
+     "w": 1280,
+     "h": 960,
+     "alt": "Two-storey house with pale blue siding, white trim and a three-car garage at dusk, its windows lit",
      "cap": "Front of the house"
     },
     {
