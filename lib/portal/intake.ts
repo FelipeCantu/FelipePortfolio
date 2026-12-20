@@ -257,6 +257,47 @@ Days: ${list(d.preferredDays)} · Time: ${d.preferredTime || 'No preference'}
 Notes: ${d.additionalNotes || '—'}`
 }
 
+/**
+ * The visitor's own copy of what they sent, as titled sections for their confirmation email.
+ * Leaves out empty answers and Felipe's internal notes. Rows with an empty label are paragraphs.
+ */
+export function visitorSections(d: IntakeData): { title: string; rows: [string, string][] }[] {
+  const rows = (pairs: [string, string | undefined][]) =>
+    pairs.filter(([, v]) => v && v.trim()).map(([k, v]) => [k, v!.trim()] as [string, string])
+  const join = (xs?: string[]) => (xs?.length ? xs.join(', ') : '')
+  const out: { title: string; rows: [string, string][] }[] = []
+  const add = (title: string, r: [string, string][]) => { if (r.length) out.push({ title, rows: r }) }
+
+  add('What you want to solve', rows([['', d.problem]]))
+  add('Your details', rows([
+    ['Name', d.name], ['Email', d.email], ['Business', d.company], ['Phone', d.phone],
+    ['Best way to reach you', d.contactMethod || 'Email'],
+  ]))
+  if (d.projectType === 'audit') {
+    add('Your free website audit', rows([
+      ['Website to review', d.currentWebsite],
+      ['About your business', d.description !== d.problem ? d.description : ''],
+      ['What to look at', d.goals],
+    ]))
+    return out
+  }
+  add('Your project', rows([
+    ['Type', PROJECT_TYPE_LABELS[d.projectType] ?? d.projectType],
+    ['Current website', d.currentWebsite],
+    ['Budget', d.budget], ['Timeline', d.timeline],
+    ['Hard deadline', d.deadline ? `${d.deadline}${d.deadlineReason ? ` (${d.deadlineReason})` : ''}` : ''],
+    ['Description', d.description], ['What success looks like', d.goals],
+  ]))
+  add('What it needs', rows([
+    ['Pages', join(d.pages)], ['Features', join(d.features)], ['You already have', join(d.assets)],
+    ['Sites you like', d.inspiration], ['Technical notes', d.techNotes],
+  ]))
+  add('Your call', rows([
+    ['Days', join(d.preferredDays)], ['Time', d.preferredTime], ['Notes', d.additionalNotes],
+  ]))
+  return out
+}
+
 /** Milestone template for a new project, by project type. */
 export function milestonesFor(type: string): string[] {
   switch (type) {

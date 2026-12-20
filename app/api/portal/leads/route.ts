@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'crypto'
 import { createLead, getLead, rateLimit, saveLead } from '@/lib/portal/db'
-import { cleanIntake, intakeSummary, PROJECT_TYPE_LABELS, type IntakeData } from '@/lib/portal/intake'
-import { notifyAdmin, sendEmail } from '@/lib/portal/notify'
+import { cleanIntake, intakeSummary, PROJECT_TYPE_LABELS, visitorSections, type IntakeData } from '@/lib/portal/intake'
+import { ADMIN_EMAIL, notifyAdmin, sendEmail } from '@/lib/portal/notify'
 import type { Lead, LeadSource } from '@/lib/portal/types'
 
 /**
@@ -40,17 +40,38 @@ function subjectFor(d: IntakeData, source: LeadSource) {
 }
 
 /** Anakupto visitors get their confirmation from here (the site has no verified sender yet). */
-async function confirmToVisitor(d: IntakeData) {
+async function confirmAnakupto(d: IntakeData) {
   const first = d.name.split(' ')[0] || 'there'
   const how = d.contactMethod === 'Text' ? `text you at ${d.phone}` : d.contactMethod === 'Phone call' ? `call you at ${d.phone}` : 'email you'
   const check = d.projectType === 'audit'
-  await sendEmail(
+  return sendEmail(
     d.email,
     check ? 'Got it, your free band site check is on the way' : 'Got it, your Anakupto request is in',
     check
       ? `Hi ${first},\n\nThanks for asking for a band site check for ${d.company || 'your music'}. I'll go through ${d.currentWebsite} and record a short video with the 3 fixes that matter most, usually within two business days. You'll get an email with a link to watch it in your own client portal.\n\nWhat you told me you're trying to solve:\n${d.problem}\n\nFelipe\nAnakupto · websites for bands & musicians`
       : `Hi ${first},\n\nThanks for reaching out about ${d.company || 'your music'}. I read every request myself and I'll ${how} within one business day to set up a free call.\n\nWhat you told me you're trying to solve:\n${d.problem || d.description}\n\nIf anything changes, just reply to this email.\n\nFelipe\nAnakupto · websites for bands & musicians`
   )
+}
+
+/** felipecantujr.com visitors: the copy of their answers that the success screen promises. */
+async function confirmSite(d: IntakeData) {
+  const first = d.name.split(' ')[0] || 'there'
+  const audit = d.projectType === 'audit'
+  const sections = visitorSections(d)
+  const subject = audit ? `Got it, ${first}: your free website audit is on the way` : `Thanks, ${first}: your project details are in`
+  const intro = audit
+    ? `Hi ${first},\n\nThanks for asking for a free website audit. I'll go through your site and record a short video walkthrough of what to fix, usually within 2 business days. You'll get an email with a link to watch it in your own client portal.\n\nHere's a copy of what you sent me.`
+    : `Hi ${first},\n\nThanks for telling me about your project. I read every request myself, and I'll get back to you within 24 hours to set up a time to talk that works for both of us.\n\nIf we move forward, you'll get an invite to your own client portal, where you can follow the project, share files and see every update.\n\nHere's a copy of what you sent me.`
+  const outro = `Want to change or add something? Just reply to this email.\n\nTalk soon,\nFelipe Cantu Jr`
+  const copy = sections.map((s) => `${s.title.toUpperCase()}\n${s.rows.map(([k, v]) => (k ? `${k}: ${v}` : v)).join('\n')}`).join('\n\n')
+  return sendEmail(d.email, subject, intro, 'https://felipecantujr.com/portfolio', 'See my recent work', {
+    replyTo: ADMIN_EMAIL,
+    sections,
+    outro,
+    brandLine: 'Web design & development',
+    linkFallback: false,
+    plainText: `${intro}\n\n${copy}\n\n${outro}\n\nSee my recent work: https://felipecantujr.com/portfolio`,
+  })
 }
 
 export async function POST(request: Request) {
@@ -98,8 +119,9 @@ export async function POST(request: Request) {
       ? await saveLead({ ...existing, data, partial: false, source: existing.source ?? source, updatedAt: new Date().toISOString() })
       : await createLead(data, ip, { source })
     await notifyAdmin(subjectFor(data, lead.source ?? source), intakeSummary(data), `${origin}/portal/admin/requests/${lead.id}`)
-    if (lead.source === 'anakupto') await confirmToVisitor(data)
-    return Response.json({ ok: true, leadId: lead.id })
+    // The visitor's confirmation. The wizard only promises "check your inbox" when this is true.
+    const confirmationSent = await (lead.source === 'anakupto' ? confirmAnakupto(data) : confirmSite(data))
+    return Response.json({ ok: true, leadId: lead.id, confirmationSent })
   } catch (err) {
     console.error('[portal] lead save failed', err)
     return Response.json({ error: 'Could not save your request' }, { status: 500 })
