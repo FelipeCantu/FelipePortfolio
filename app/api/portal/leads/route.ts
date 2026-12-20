@@ -69,6 +69,7 @@ async function confirmSite(d: IntakeData) {
     sections,
     outro,
     brandLine: 'Web design & development',
+    linkFallback: false,
     plainText: `${intro}\n\n${copy}\n\n${outro}\n\nSee my recent work: https://felipecantujr.com/portfolio`,
   })
 }

@@ -21,7 +21,7 @@ export async function sendEmail(
   text: string,
   link?: string,
   linkLabel = 'Open your portal',
-  opts: { replyTo?: string; sections?: EmailSection[]; outro?: string; brandLine?: string; plainText?: string } = {}
+  opts: { replyTo?: string; sections?: EmailSection[]; outro?: string; brandLine?: string; plainText?: string; linkFallback?: boolean } = {}
 ): Promise<boolean> {
   if (isDemoEmail(to)) return false
   const key = process.env.RESEND_API_KEY?.trim()
@@ -41,7 +41,7 @@ export async function sendEmail(
         ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
         subject,
         text: body,
-        html: emailHtml({ subject, text, link, linkLabel, sections: opts.sections, outro: opts.outro, brandLine: opts.brandLine }),
+        html: emailHtml({ subject, text, link, linkLabel, sections: opts.sections, outro: opts.outro, brandLine: opts.brandLine, linkFallback: opts.linkFallback }),
       }),
       signal: AbortSignal.timeout(5000),
     })

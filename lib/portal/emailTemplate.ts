@@ -59,6 +59,7 @@ export function emailHtml({
   sections = [],
   outro,
   brandLine = 'Client portal',
+  linkFallback = true,
 }: {
   subject: string
   text: string
@@ -71,6 +72,8 @@ export function emailHtml({
   outro?: string
   /** Small line under the name at the top. */
   brandLine?: string
+  /** The "Button not working? Copy this link" line under the button. */
+  linkFallback?: boolean
 }) {
   const toParagraphs = (t: string) =>
     t
@@ -86,9 +89,13 @@ export function emailHtml({
         <tr><td class="fc-btn" bgcolor="${BUTTON.bg}" style="border-radius:999px;background:${BUTTON.bg}">
           <a href="${esc(link)}" class="fc-btn-link" style="display:inline-block;padding:13px 26px;border-radius:999px;color:${BUTTON.text};font-size:16px;font-weight:700;text-decoration:none;font-family:Segoe UI,Helvetica,Arial,sans-serif">${esc(linkLabel)}</a>
         </td></tr>
-      </table>
+      </table>${
+        linkFallback
+          ? `
       <p class="fc-muted" style="margin:16px 0 0;color:${LIGHT.muted};font-size:13px;line-height:1.5">Button not working? Copy this link into your browser:<br>
         <a href="${esc(link)}" class="fc-link" style="color:#0369a1;word-break:break-all">${esc(link)}</a></p>`
+          : ''
+      }`
     : ''
 
   return `<!doctype html>
