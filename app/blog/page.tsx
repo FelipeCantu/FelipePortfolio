@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
-import { sanity, ALL_POSTS_QUERY } from '@/lib/sanity'
-import BlogGrid from '@/components/BlogGrid'
+import { getAllPosts } from '@/lib/blog'
+import BlogGrid, { type SanityPost } from '@/components/BlogGrid'
 
 export const metadata: Metadata = {
   title: 'Blog',
   description:
-    'Explore insightful articles about web development, technology trends, and programming best practices.',
+    'Website guides for Oklahoma City bands, restaurants and small businesses, plus articles on web development, by web designer Felipe Cantu Jr.',
   alternates: { canonical: 'https://felipecantujr.com/blog' },
   openGraph: {
     title: 'Blog | Felipe Cantu Jr',
-    description: 'Articles about web development, technology trends, and programming best practices.',
+    description: 'Website guides for OKC bands, restaurants and small businesses, plus web development articles.',
     url: 'https://felipecantujr.com/blog',
     images: [{ url: '/images/felipe.jpg' }],
   },
@@ -18,6 +18,6 @@ export const metadata: Metadata = {
 export const revalidate = 3600 // revalidate every hour
 
 export default async function BlogPage() {
-  const posts = await sanity.fetch(ALL_POSTS_QUERY)
-  return <BlogGrid posts={posts} />
+  const posts = await getAllPosts()
+  return <BlogGrid posts={posts as SanityPost[]} />
 }

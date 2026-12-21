@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { sanity, POST_BY_SLUG_QUERY, ALL_POSTS_SLUGS_QUERY } from '@/lib/sanity'
+import { getPostBySlug, getAllPostSlugs } from '@/lib/blog'
 import SinglePostContent from '@/components/SinglePostContent'
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  const posts: Array<{ slug: string }> = await sanity.fetch(ALL_POSTS_SLUGS_QUERY)
+  const posts = await getAllPostSlugs()
   return posts.map((p) => ({ slug: p.slug }))
 }
 
@@ -16,14 +16,16 @@ export const revalidate = 3600
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = await sanity.fetch(POST_BY_SLUG_QUERY, { slug })
+  const post = await getPostBySlug(slug)
   if (!post) return { title: 'Post Not Found' }
 
-  const firstBlock = post.body?.find((b: { _type: string }) => b._type === 'block')
+  const firstBlock = (post.body as Array<{ _type: string; style?: string; children?: Array<{ _type: string; text: string }> }> | undefined)?.find(
+    (b) => b._type === 'block' && (b.style ?? 'normal') === 'normal'
+  )
   const bodyText =
     firstBlock?.children
-      ?.filter((c: { _type: string }) => c._type === 'span')
-      .map((c: { text: string }) => c.text)
+      ?.filter((c) => c._type === 'span')
+      .map((c) => c.text)
       .join('') ?? ''
 
   const description =
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${post.title} | Felipe Cantu Jr`,
       description,
       url: `https://felipecantujr.com/post/${slug}`,
-      images: post.mainImage?.asset?.url ? [{ url: post.mainImage.asset.url }] : [],
+      images: post.mainImage?.asset?.url ? [{ url: post.mainImage.asset.url, alt: post.mainImage.alt ?? post.title }] : [],
       publishedTime: post.publishedAt ?? post._createdAt,
     },
   }
@@ -46,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params
-  const post = await sanity.fetch(POST_BY_SLUG_QUERY, { slug })
+  const post = await getPostBySlug(slug)
   if (!post) notFound()
   return <SinglePostContent post={post} slug={slug} />
 }

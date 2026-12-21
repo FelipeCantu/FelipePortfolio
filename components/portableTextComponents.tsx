@@ -1,4 +1,5 @@
 import type { PortableTextReactComponents } from '@portabletext/react'
+import Link from 'next/link'
 import { urlFor } from '@/lib/sanity'
 
 /**
@@ -40,11 +41,15 @@ export const portableTextComponents: Partial<PortableTextReactComponents> = {
     ),
   },
   marks: {
-    link: ({ children, value }: { children?: React.ReactNode; value?: { href: string } }) => (
-      <a href={value?.href} target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    ),
+    link: ({ children, value }: { children?: React.ReactNode; value?: { href: string } }) =>
+      // Links to this site's own pages stay in the same tab; outside links open a new one
+      value?.href?.startsWith('/') ? (
+        <Link href={value.href}>{children}</Link>
+      ) : (
+        <a href={value?.href} target="_blank" rel="noopener noreferrer">
+          {children}
+        </a>
+      ),
     underline: ({ children }: { children?: React.ReactNode }) => (
       <span className="underline decoration-accent decoration-2 underline-offset-4">{children}</span>
     ),

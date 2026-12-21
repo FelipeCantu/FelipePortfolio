@@ -107,7 +107,7 @@ export default function BlogGrid({ posts }: BlogGridProps) {
         <p className="eyebrow">Blog</p>
         <h1 className="mt-3 text-h1 text-fg">Recent posts</h1>
         <p className="lead mt-3">
-          {posts.length} article{posts.length !== 1 ? 's' : ''} on web development, tooling, and building for the web.
+          Plain-English website guides for bands, restaurants and small businesses, plus notes on building for the web.
         </p>
       </header>
 

@@ -1,4 +1,5 @@
 import { sanity, ALL_PROJECTS_SLUGS_QUERY } from '@/lib/sanity'
+import { getAllPostSlugs } from '@/lib/blog'
 
 const BASE_URL = 'https://felipecantujr.com'
 
@@ -14,7 +15,7 @@ const STATIC_PAGES = [
 export async function GET() {
   try {
     const [posts, projects] = await Promise.all([
-      sanity.fetch(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`),
+      getAllPostSlugs(),
       sanity.fetch(ALL_PROJECTS_SLUGS_QUERY),
     ])
 
