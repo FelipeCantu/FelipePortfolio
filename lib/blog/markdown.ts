@@ -6,12 +6,14 @@
  *   ## Heading / ### Subheading     > Quote
  *   - bullet item                   1. numbered item
  *   **bold**   *italic*   [link text](/path or https://...)
+ *   ![alt text](/images/blog/file.png "Caption")   (an image on its own line)
  *
  * Blocks are separated by a blank line; consecutive list lines form one list.
  */
 
 type Span = { _type: 'span'; _key: string; text: string; marks: string[] }
 type LinkDef = { _type: 'link'; _key: string; href: string }
+export type PTImage = { _type: 'image'; _key: string; src: string; alt: string; caption?: string }
 export type PTBlock = {
   _type: 'block'
   _key: string
@@ -53,8 +55,8 @@ function parseInline(text: string, key: string): { children: Span[]; markDefs: L
   return { children, markDefs }
 }
 
-export function markdownToPortableText(md: string, prefix = 'b'): PTBlock[] {
-  const blocks: PTBlock[] = []
+export function markdownToPortableText(md: string, prefix = 'b'): Array<PTBlock | PTImage> {
+  const blocks: Array<PTBlock | PTImage> = []
   const paragraphs = md.trim().split(/\n\s*\n/)
   let k = 0
   for (const para of paragraphs) {
@@ -77,6 +79,11 @@ export function markdownToPortableText(md: string, prefix = 'b'): PTBlock[] {
     }
     const text = lines.join(' ')
     const key = `${prefix}${k++}`
+    const img = text.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/)
+    if (img) {
+      blocks.push({ _type: 'image', _key: key, alt: img[1], src: img[2], ...(img[3] ? { caption: img[3] } : {}) })
+      continue
+    }
     let style = 'normal'
     let body = text
     if (text.startsWith('### ')) { style = 'h3'; body = text.slice(4) }

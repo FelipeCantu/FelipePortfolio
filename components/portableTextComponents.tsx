@@ -9,7 +9,8 @@ import { urlFor } from '@/lib/sanity'
  * HTML can't express: figures with captions, code blocks and external-link attributes.
  */
 
-type ImageValue = { asset: never; alt?: string; caption?: string }
+// `src` is set for images stored in this repo (lib/blog/posts.ts); Sanity images carry `asset`
+type ImageValue = { asset?: never; src?: string; alt?: string; caption?: string }
 type CodeValue = { code?: string; language?: string }
 
 export const portableTextComponents: Partial<PortableTextReactComponents> = {
@@ -18,10 +19,11 @@ export const portableTextComponents: Partial<PortableTextReactComponents> = {
       <figure className="!mt-10 !mb-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={urlFor(value.asset).url()}
+          src={value.src ?? urlFor(value.asset as never).url()}
           alt={value.alt ?? 'Article image'}
           loading="lazy"
-          className="mx-auto w-full rounded-card border border-line/15 shadow-lift"
+          {...(value.src && { width: 1400, height: 875 })}
+          className="mx-auto h-auto w-full rounded-card border border-line/15 shadow-lift"
         />
         {value.caption && (
           <figcaption className="mt-3 px-4 text-center text-small italic text-subtle">{value.caption}</figcaption>

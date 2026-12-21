@@ -40,6 +40,8 @@ Put your best song where people see it first, not three clicks deep. Spotify, Ba
 - Link to every platform you’re on, so fans can listen where they already do.
 - If you sell music on Bandcamp, make that link easy to find. It’s one of the most direct ways for fans to pay you.
 
+![A band home page on a phone, with a play button for the newest single, the next show with a Tickets button, and Book us and Join the list buttons](/images/blog/band-home-phone.png "On a phone, your best song, your next show and your booking link should all be one tap away.")
+
 ## 2. Show dates that are actually up to date
 
 A show list that still has last spring’s dates makes people wonder if the band is still playing. For each show, list the date, venue, city, start time and a ticket link.
@@ -65,6 +67,8 @@ An EPK is one page that answers everything a booker or writer needs at once:
 - Contact info and links
 
 With an EPK on your site, you can send one link instead of a pile of attachments.
+
+![An example electronic press kit page with a short bio, press photos, a download button, a live video and a booking email](/images/blog/band-epk.png "One EPK page: bio, downloadable photos, a live video and who to email for booking.")
 
 ## 5. A mailing list signup
 
@@ -131,11 +135,15 @@ A PDF menu or a photo of your menu board is better than nothing, but it’s hard
 
 When your menu is real text, your page can show up when someone searches for a dish you’re known for.
 
+![A restaurant website on a phone showing Open now, the address, Call, Map and Order buttons, and a text menu with prices](/images/blog/restaurant-phone.png "What a diner should see first: whether you’re open, how to reach you, and a menu they can read.")
+
 ## Hours, address and phone at the top
 
 Put them where nobody has to scroll. Make the phone number tap-to-call and the address open in maps with one tap. Post holiday hours when they change.
 
 Make sure these match your Google Business Profile exactly. If your site says you close at 9 and Google says 10, people stop trusting both.
+
+![The same opening hours shown on a restaurant website and on its Google Business Profile, both marked as matching](/images/blog/restaurant-hours-match.png "Keep your hours identical on your website and your Google listing.")
 
 ## Order and reserve buttons
 
@@ -235,6 +243,8 @@ You don’t need dozens of pages. For most local businesses, five cover it:
 
 Then link to it everywhere: your Google Business Profile, your Instagram bio, your Facebook page and your business cards.
 
+![A site map with a Home page linking to Services, About, Reviews and Contact pages](/images/blog/small-business-sitemap.png "Five pages cover most local businesses: Home, Services, About, Reviews and Contact.")
+
 ## When you might not need one yet
 
 If you’re still testing an idea, or all of your work comes from people who already know you, a complete Google Business Profile and an active social page can carry you for a while. Once you want strangers to find you and choose you, a website is usually the next step.
@@ -242,6 +252,8 @@ If you’re still testing an idea, or all of your work comes from people who alr
 ## Make them work together
 
 The best setup isn’t social media or a website. It’s both: social media to stay in touch and show what’s new, and a website that turns that interest into calls, bookings and sales.
+
+![A comparison of what social media does well and what a website does well](/images/blog/social-vs-website.png "Social media keeps you in touch. Your website is the place people can find, trust and act on.")
 
 If you’re ready for a website, [tell me about your business](/get-started?type=website). It takes about five minutes, and we talk it through on a free call before you commit to anything.
 `,
@@ -257,6 +269,8 @@ If you’re ready for a website, [tell me about your business](/get-started?type
 When someone searches “plumber near me” or “wedding photographer OKC,” Google usually shows a map with a few businesses at the top, then a list of websites. Getting into those results isn’t magic, and you don’t need to pay for ads to start. Most of it comes down to giving Google clear, consistent information and earning trust from real customers.
 
 Here’s where I’d start, in order.
+
+![A search for plumber near me showing three businesses on a map with ratings, then website results below](/images/blog/local-search-results.png "A typical local search: a few businesses on a map, then websites below.")
 
 ## 1. Claim your Google Business Profile
 
@@ -282,6 +296,8 @@ Don’t buy reviews or offer rewards for them. It’s against Google’s rules, 
 ## 3. Keep your name, address and phone the same everywhere
 
 Google compares your business details across the web. Use the exact same business name, address and phone number on your website, your Google profile, Facebook, Yelp, Bing Places, Apple Maps and any directories you’re listed in.
+
+![One business name, address and phone number, checked off as matching on a website, Google profile, Facebook, Yelp, Apple Maps and Bing Places](/images/blog/nap-consistency.png "Your name, address and phone should read the same everywhere you’re listed.")
 
 ## 4. Make your website say what you do and where
 
@@ -325,6 +341,8 @@ Wondering what a website like that takes? Here’s [what changes the cost of a w
 
 Here’s what actually changes the price, so you can compare quotes and know what you’re paying for.
 
+![Three example websites from a one-page site, to a small business site, to a store or booking site, on a scale from smaller job to bigger job](/images/blog/website-cost-spectrum.png "The more pages and features a site needs, the bigger the job.")
+
 ## What changes the cost
 
 ### How many pages, and what’s on them
@@ -367,6 +385,8 @@ Plan for these, whoever builds your site:
 - **Updates and care:** someone has to keep the site updated, backed up and working. You can do it yourself, pay as you go, or use a monthly care plan.
 
 Ask any web designer to list these up front, so nothing surprises you later.
+
+![A list of ongoing website costs: domain name, hosting, email, tools, and updates and care, with how often each is usually paid](/images/blog/costs-after-launch.png "Ongoing costs to plan for after your site goes live.")
 
 ## Questions to ask before you hire anyone
 
