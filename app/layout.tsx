@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   jobTitle: 'Web Designer and Developer',
                   description:
                     'Web designer and developer based in Oklahoma City, OK. Building fast, custom websites and web apps for bands, artists and small businesses with React, Next.js and Node.js.',
-                  email: 'cantujr.felipe@gmail.com',
+                  email: 'felipe@felipecantujr.com',
                   address: {
                     '@type': 'PostalAddress',
                     addressLocality: 'Oklahoma City',

@@ -194,7 +194,7 @@ export default async function PortalHome() {
               <a href={booking} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
                 <FiCalendar aria-hidden="true" /> Book a call
               </a>
-              <a href="mailto:cantujr.felipe@gmail.com" className="btn btn-ghost btn-sm">
+              <a href="mailto:felipe@felipecantujr.com" className="btn btn-ghost btn-sm">
                 <FiMail aria-hidden="true" /> Email Felipe
               </a>
             </div>

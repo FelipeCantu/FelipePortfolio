@@ -7,7 +7,7 @@ import { emailHtml, type EmailSection } from './emailTemplate'
  * to turn them on. Without them, notifications are skipped silently and the
  * portal works the same.
  */
-export const ADMIN_EMAIL = process.env.PORTAL_ADMIN_EMAIL ?? 'cantujr.felipe@gmail.com'
+export const ADMIN_EMAIL = process.env.PORTAL_ADMIN_EMAIL ?? 'felipe@felipecantujr.com'
 
 export const emailEnabled = () => Boolean(process.env.RESEND_API_KEY && process.env.PORTAL_FROM_EMAIL)
 

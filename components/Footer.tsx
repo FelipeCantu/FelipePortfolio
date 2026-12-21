@@ -75,10 +75,10 @@ export default function Footer() {
             ))}
           </ul>
           <a
-            href="mailto:cantujr.felipe@gmail.com"
+            href="mailto:felipe@felipecantujr.com"
             className="mt-3 inline-block break-all py-0.5 text-small text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white"
           >
-            cantujr.felipe@gmail.com
+            felipe@felipecantujr.com
           </a>
         </div>
       </div>
