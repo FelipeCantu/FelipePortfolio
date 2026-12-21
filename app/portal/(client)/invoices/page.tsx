@@ -32,14 +32,14 @@ export default async function InvoicesPage() {
                   <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control bg-accent/10 text-accent-light" aria-hidden="true">
                     <FiFileText />
                   </span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-4rem)]">
                     <p className="truncate font-semibold text-fg">{inv.title}</p>
                     <p className="font-mono text-[0.75rem] text-subtle">
                       {inv.number} · {inv.status === 'paid' ? `Paid ${fmtDate(inv.paidAt)}` : inv.dueDate ? `Due ${fmtDate(inv.dueDate)}` : 'Due on receipt'}
                     </p>
                   </div>
-                  <Badge tone={late ? 'danger' : st.tone}>{late ? 'Overdue' : st.label}</Badge>
-                  <p className="w-24 text-right font-display text-lg font-bold text-fg">{money(invoiceTotal(inv))}</p>
+                  <Badge className="max-sm:ml-14" tone={late ? 'danger' : st.tone}>{late ? 'Overdue' : st.label}</Badge>
+                  <p className="text-right max-sm:ml-auto sm:w-24 font-display text-lg font-bold text-fg">{money(invoiceTotal(inv))}</p>
                   <FiArrowRight className="text-subtle transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>

@@ -17,7 +17,7 @@ import {
   currentClient, endSession, requireClientInvoice, requireClientProject, siteOrigin, startClientSession,
 } from '@/lib/portal/session'
 import { emailEnabled, notifyAdmin, sendEmail } from '@/lib/portal/notify'
-import { isBlobUrl } from '@/lib/portal/blob'
+import { isProjectBlob } from '@/lib/portal/blob'
 
 export type FormState = { error?: string; ok?: string } | undefined
 
@@ -175,7 +175,7 @@ export async function recordClientUploadAction(
 ): Promise<FormState> {
   const { client, project } = await requireClientProject(projectId)
   if (!project) return { error: 'Project not found.' }
-  if (!isBlobUrl(file.url)) return { error: 'Upload failed. Please try again.' }
+  if (!isProjectBlob(file.url, projectId)) return { error: 'Upload failed. Please try again.' }
 
   await addFile({
     projectId,
@@ -212,8 +212,13 @@ export async function shareLinkAction(projectId: string, _: FormState, form: For
 export async function payInvoiceAction(invoiceId: string) {
   const { client, invoice } = await requireClientInvoice(invoiceId)
   if (!invoice || invoice.status !== 'open') redirect('/portal/invoices')
-  const url = await createCheckoutUrl(invoice, client.email, await siteOrigin())
-  redirect(url)
+  let url: string | null = null
+  try {
+    url = await createCheckoutUrl(invoice, client.email, await siteOrigin())
+  } catch (err) {
+    console.error('[portal] checkout failed', invoice.number, err)
+  }
+  redirect(url ?? `/portal/invoices/${invoiceId}?pay=failed`)
 }
 
 /* ───────────── agreements ───────────── */
@@ -495,7 +500,13 @@ export async function saveEmailPrefsAction(_: FormState, form: FormData): Promis
 export async function startAutopayAction(projectId: string) {
   const { client, project } = await requireClientProject(projectId)
   if (!project?.carePlan?.active || !paymentsEnabled()) redirect(`/portal/projects/${projectId}#care`)
-  redirect(await createAutopaySetupUrl(client, project, await siteOrigin()))
+  let url: string | null = null
+  try {
+    url = await createAutopaySetupUrl(client, project, await siteOrigin())
+  } catch (err) {
+    console.error('[portal] auto-pay setup failed', projectId, err)
+  }
+  redirect(url ?? `/portal/projects/${projectId}?autopay=failed#care`)
 }
 
 export async function stopAutopayAction(projectId: string) {

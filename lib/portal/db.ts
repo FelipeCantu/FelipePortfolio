@@ -90,6 +90,11 @@ export async function rateLimit(bucket: string, max: number, windowSec: number) 
   return n <= max
 }
 
+/** Whether `bucket` has already used up its `max` hits, without counting another one. */
+export async function rateLimited(bucket: string, max: number) {
+  return Number((await kv().get<number>(K.rateLimit(bucket))) ?? 0) >= max
+}
+
 /* ───────────────────────── clients ───────────────────────── */
 
 export async function getClient(id: string) {
@@ -125,14 +130,13 @@ export async function createClient(input: { name: string; email: string; company
 export async function updateClient(id: string, patch: Partial<Pick<Client, 'name' | 'email' | 'company' | 'phone'>>) {
   const client = await getClient(id)
   if (!client) throw new Error('Client not found')
-  if (patch.email && patch.email.toLowerCase() !== client.email) {
-    const email = patch.email.trim().toLowerCase()
+  const email = patch.email?.trim().toLowerCase() || client.email
+  if (email !== client.email) {
     if (await emailTaken(email)) throw new Error('Another client already uses that email.')
     await kv().del(K.clientByEmail(client.email))
     await kv().set(K.clientByEmail(email), id)
-    patch.email = email
   }
-  const next = { ...client, ...patch }
+  const next = { ...client, ...patch, email }
   await kv().set(K.client(id), next)
   return next
 }

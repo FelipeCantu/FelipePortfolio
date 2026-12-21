@@ -29,6 +29,7 @@ import {
   deleteClientTaskAction, deleteFileAction, deleteMilestoneAction, deleteProjectAction, moveMilestoneAction,
   quickInvoiceAction, requestReviewAction, resetApprovalAction, setMilestoneStatusAction, updateProjectAction,
 } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 const CONTRACT_TONE = { draft: 'muted', sent: 'warning', signed: 'success', void: 'muted' } as const
 const CONTRACT_LABEL = { draft: 'Draft', sent: 'Awaiting signature', signed: 'Signed', void: 'Void' } as const
@@ -95,7 +96,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ i
                     )}
                     <form action={moveMilestoneAction.bind(null, id, m.id, -1)}><button className={iconBtn} aria-label={`Move ${m.title} up`}><FiArrowUp /></button></form>
                     <form action={moveMilestoneAction.bind(null, id, m.id, 1)}><button className={iconBtn} aria-label={`Move ${m.title} down`}><FiArrowDown /></button></form>
-                    <form action={deleteMilestoneAction.bind(null, id, m.id)}><button className={`${iconBtn} hover:!text-danger`} aria-label={`Delete ${m.title}`}><FiTrash2 /></button></form>
+                    <form action={deleteMilestoneAction.bind(null, id, m.id)}><ConfirmButton className={`${iconBtn} hover:!text-danger`} aria-label={`Delete ${m.title}`}><FiTrash2 /></ConfirmButton></form>
                   </div>
                 )}
               />
@@ -124,7 +125,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ i
                         </form>
                       )}
                       <form action={deleteFileAction.bind(null, id, f.id)}>
-                        <button className="btn btn-ghost btn-sm !min-h-8 !px-3 hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+                        <ConfirmButton className="btn btn-ghost btn-sm !min-h-8 !px-3 hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
                       </form>
                     </div>
                   )}
@@ -310,7 +311,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ i
                     </span>
                     <span className={`flex-1 text-small ${t.done ? 'text-muted line-through' : 'text-fg'}`}>{t.title}</span>
                     <form action={deleteClientTaskAction.bind(null, id, t.id)}>
-                      <button className={`${iconBtn} hover:!text-danger`} aria-label={`Remove ${t.title}`}><FiTrash2 /></button>
+                      <ConfirmButton className={`${iconBtn} hover:!text-danger`} aria-label={`Remove ${t.title}`}><FiTrash2 /></ConfirmButton>
                     </form>
                   </li>
                 ))}

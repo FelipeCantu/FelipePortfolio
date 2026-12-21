@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
@@ -12,8 +13,17 @@ export interface Tab {
 
 export default function PortalTabs({ tabs, label = 'Portal' }: { tabs: Tab[]; label?: string }) {
   const pathname = usePathname()
+  const nav = useRef<HTMLElement>(null)
+  // On phones the row scrolls sideways: bring the current tab into view
+  useEffect(() => {
+    const current = nav.current?.querySelector<HTMLElement>('[aria-current]')
+    if (!nav.current || !current) return
+    const row = nav.current.getBoundingClientRect()
+    const tab = current.getBoundingClientRect()
+    if (tab.left < row.left || tab.right > row.right) nav.current.scrollLeft += tab.left - row.left - 16
+  }, [pathname])
   return (
-    <nav aria-label={label} className="-mx-1 min-w-0 max-w-full overflow-x-auto">
+    <nav ref={nav} aria-label={label} className="-mx-1 min-w-0 max-w-full overflow-x-auto">
       <ul className="flex gap-1 px-1">
         {tabs.map((t) => {
           const current = t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`)

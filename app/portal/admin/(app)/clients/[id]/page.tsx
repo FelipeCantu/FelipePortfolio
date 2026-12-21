@@ -9,6 +9,7 @@ import StateForm from '@/components/portal/admin/StateForm'
 import CredentialForm from '@/components/portal/admin/CredentialForm'
 import { emailEnabled } from '@/lib/portal/notify'
 import { createProjectAction, deleteClientAction, resetCodeAction, updateClientAction } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export default async function AdminClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -136,7 +137,7 @@ export default async function AdminClientPage({ params }: { params: Promise<{ id
                         </p>
                       </div>
                       <form action={removeContactAction.bind(null, ct.id)}>
-                        <button className="inline-flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-white/[0.06] hover:!text-danger" aria-label={`Remove ${ct.name}`}><FiTrash2 /></button>
+                        <ConfirmButton className="inline-flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-white/[0.06] hover:!text-danger" aria-label={`Remove ${ct.name}`}><FiTrash2 /></ConfirmButton>
                       </form>
                     </div>
                     <details className="mt-2">

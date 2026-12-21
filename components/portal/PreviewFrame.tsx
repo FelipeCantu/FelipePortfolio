@@ -30,7 +30,7 @@ export default function PreviewFrame({ url, title, sameSite = false }: { url: st
               onClick={() => setSize(s.key)}
               aria-pressed={size === s.key}
               className={clsx(
-                'inline-flex min-h-[2.25rem] items-center gap-2 rounded-pill px-3 text-[0.85rem] font-medium transition-colors',
+                'inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-pill px-2.5 sm:gap-2 sm:px-3 text-[0.85rem] font-medium transition-colors',
                 size === s.key ? 'bg-accent/20 text-fg' : 'text-muted hover:bg-white/[0.05] hover:text-fg'
               )}
             >

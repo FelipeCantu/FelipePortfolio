@@ -9,7 +9,7 @@ import {
   addFile, addMessage, billingSummary, createClient, createContract, createInvoice, createProject, deleteClient,
   deleteContract, deleteInvoice, deleteProject, deleteReview, getClient, getContract, getFile, getInvoice, getProject,
   getReview, getSettings, invoiceTotal, listFiles, listInvoices, logActivity, newClientTask, newMilestone, rateLimit,
-  removeFile, resetClientCode, saveContract, saveFile, saveInvoice, saveProject, saveReview, saveSettings, updateClient,
+  listProjects, removeFile, resetClientCode, saveContract, saveFile, saveInvoice, saveProject, saveReview, saveSettings, updateClient,
   getClientByEmail, getLead, saveLead, deleteLead, newAccessItem, createLead, newId,
 } from '@/lib/portal/db'
 import { EMPTY_INTAKE, PROJECT_TYPE_LABELS, milestonesFor } from '@/lib/portal/intake'
@@ -19,8 +19,10 @@ import { sendInvoiceReminder } from '@/lib/portal/reminders'
 import { CARE_DEFAULT_INCLUDES, billCarePlan, firstBillingMonth } from '@/lib/portal/carePlans'
 import { endSession, requireAdmin, siteOrigin, startAdminSession } from '@/lib/portal/session'
 import { emailEnabled, sendEmail } from '@/lib/portal/notify'
+import { inviteNote } from '@/lib/portal/invites'
 import { emailPeople } from '@/lib/portal/people'
-import { isBlobUrl } from '@/lib/portal/blob'
+import { disableAutopay } from '@/lib/portal/payments'
+import { isProjectBlob } from '@/lib/portal/blob'
 import { money } from '@/lib/portal/format'
 import type { LeadStage, AccessStatus, EmailKind, InvoiceItem, InvoiceStatus, MilestoneStatus, Project, ProjectStatus } from '@/lib/portal/types'
 import type { FormState } from '@/app/portal/actions'
@@ -72,16 +74,16 @@ export async function createClientAction(_: CredentialState, form: FormData): Pr
     const projectName = opt(form, 'project')
     if (projectName) await createProject(client.id, { name: projectName, status: 'planning' })
     const link = await accessLink(client.email, code)
-    if (form.get('sendInvite') === 'on') await sendInvite(client.name, client.email, code, link)
+    const note = form.get('sendInvite') === 'on' ? inviteNote(await sendInvite(client.name, client.email, code, link), client.email) : undefined
     refresh('/portal/admin')
-    return { email: client.email, code, link }
+    return { email: client.email, code, link, note }
   } catch (err) {
     return { error: (err as Error).message }
   }
 }
 
 async function sendInvite(name: string, email: string, code: string, link: string) {
-  await sendEmail(
+  return sendEmail(
     email,
     'Your client portal is ready',
     `Hi ${name.split(' ')[0]},\n\nI've set up a private portal for our project. You can follow progress, review and approve work, share files, message me and pay invoices there.\n\nClick "Open your portal" below. The first time, you'll create your own password, and after that you'll sign in at ${link.split('/portal')[0]}/portal with your email and password.\n\nIf the button doesn't work, go to the sign-in page and enter:\nEmail: ${email}\nOne-time code: ${code}\n\nTalk soon,\nFelipe`,
@@ -92,8 +94,11 @@ async function sendInvite(name: string, email: string, code: string, link: strin
 
 export async function updateClientAction(clientId: string, _: FormState, form: FormData): Promise<FormState> {
   await requireAdmin()
+  const name = str(form, 'name')
+  const email = str(form, 'email')
+  if (!name || !/^\S+@\S+\.\S+$/.test(email)) return { error: 'Name and a valid email are required.' }
   try {
-    await updateClient(clientId, { name: str(form, 'name'), email: str(form, 'email'), company: opt(form, 'company'), phone: opt(form, 'phone') })
+    await updateClient(clientId, { name, email, company: opt(form, 'company'), phone: opt(form, 'phone') })
   } catch (err) {
     return { error: (err as Error).message }
   }
@@ -107,13 +112,14 @@ export async function resetCodeAction(clientId: string, _: CredentialState, form
   if (!client) return { error: 'Client not found' }
   const code = await resetClientCode(clientId)
   const link = await accessLink(client.email, code)
-  if (form.get('sendInvite') === 'on') await sendInvite(client.name, client.email, code, link)
-  return { email: client.email, code, link }
+  const note = form.get('sendInvite') === 'on' ? inviteNote(await sendInvite(client.name, client.email, code, link), client.email) : undefined
+  return { email: client.email, code, link, note }
 }
 
 export async function deleteClientAction(clientId: string, form: FormData) {
   await requireAdmin()
   if (str(form, 'confirm') !== 'DELETE') return
+  for (const p of await listProjects(clientId)) await deleteUploads(p.id)
   await deleteClient(clientId)
   refresh('/portal/admin')
   redirect('/portal/admin')
@@ -215,10 +221,15 @@ export async function deleteProjectAction(projectId: string, form: FormData) {
   await requireAdmin()
   const project = await getProject(projectId)
   if (!project || str(form, 'confirm') !== 'DELETE') return
-  const blobs = (await listFiles(projectId)).filter((f) => f.kind === 'upload').map((f) => f.url)
-  if (blobs.length) await del(blobs).catch(() => {})
+  await deleteUploads(projectId)
   await deleteProject(projectId)
   redirect(`/portal/admin/clients/${project.clientId}`)
+}
+
+/** Removes a project's uploaded files from Blob storage (their records go with the project). */
+async function deleteUploads(projectId: string) {
+  const blobs = (await listFiles(projectId)).filter((f) => f.kind === 'upload').map((f) => f.url)
+  if (blobs.length) await del(blobs).catch((err) => console.error('[portal] could not delete uploads', projectId, err))
 }
 
 /* milestones */
@@ -311,7 +322,7 @@ export async function adminRecordUploadAction(
   await requireAdmin()
   const project = await getProject(projectId)
   if (!project) return { error: 'Not found' }
-  if (!isBlobUrl(file.url)) return { error: 'Upload failed.' }
+  if (!isProjectBlob(file.url, projectId)) return { error: 'Upload failed.' }
   await addFile({
     projectId,
     name: file.name.slice(0, 200),
@@ -626,9 +637,10 @@ export async function convertLeadAction(leadId: string, _: CredentialState, form
   await logActivity({ clientId: client.id, projectId: project.id, actor: 'admin', text: lead.source === 'outreach' ? `Project “${projectName}” was set up` : `Project “${projectName}” was set up from your request` })
 
   let link: string | undefined
+  let note: string | undefined
   if (code) {
     link = await accessLink(client.email, code)
-    if (form.get('sendInvite') === 'on' && emailEnabled()) await sendInvite(client.name, client.email, code, link)
+    if (form.get('sendInvite') === 'on' && emailEnabled()) note = inviteNote(await sendInvite(client.name, client.email, code, link), client.email)
   } else if (form.get('sendInvite') === 'on') {
     await emailClient(
       client.id,
@@ -639,7 +651,7 @@ export async function convertLeadAction(leadId: string, _: CredentialState, form
   }
   refresh('/portal/admin', '/portal/admin/requests', `/portal/admin/requests/${leadId}`)
   return code
-    ? { email: client.email, code, link, projectId: project.id }
+    ? { email: client.email, code, link, projectId: project.id, note }
     : { projectId: project.id, note: `${client.name} already has a portal account, so the project was added to it.` }
 }
 
@@ -898,6 +910,7 @@ export async function removeCarePlanAction(projectId: string) {
   await requireAdmin()
   const project = await getProject(projectId)
   if (!project) return
+  await disableAutopay(projectId) // also removes the saved card from Stripe
   await saveProject({ ...project, carePlan: undefined })
   refresh(`/portal/admin/projects/${projectId}`, `/portal/projects/${projectId}`)
 }

@@ -7,6 +7,7 @@ import PrintButton from '@/components/portal/PrintButton'
 import { deleteInvoiceAction, sendReminderNowAction, setInvoiceStatusAction } from '@/app/portal/admin/actions'
 import { reminderStage } from '@/lib/portal/reminders'
 import { fmtDate } from '@/lib/portal/format'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 const REMINDER_LABEL: Record<string, string> = { before: '3 days before due', due: 'On the due date', late3: '3 days overdue', late7: '7 days overdue' }
 
@@ -38,17 +39,17 @@ export default async function AdminInvoicePage({ params }: { params: Promise<{ i
           )}
           {invoice.status === 'open' && (
             <form action={setInvoiceStatusAction.bind(null, id, 'paid')}>
-              <button className="btn btn-secondary btn-sm" title="For cash, Zelle, check, etc."><FiCheck aria-hidden="true" /> Mark paid</button>
+              <ConfirmButton className="btn btn-secondary btn-sm" title="For cash, Zelle, check, etc." confirmLabel="Tap again: mark paid"><FiCheck aria-hidden="true" /> Mark paid</ConfirmButton>
             </form>
           )}
           {(invoice.status === 'open' || invoice.status === 'draft') && (
             <form action={setInvoiceStatusAction.bind(null, id, 'void')}>
-              <button className="btn btn-ghost btn-sm"><FiSlash aria-hidden="true" /> Void</button>
+              <ConfirmButton className="btn btn-ghost btn-sm" confirmLabel="Tap again: void"><FiSlash aria-hidden="true" /> Void</ConfirmButton>
             </form>
           )}
           {invoice.status !== 'paid' && (
             <form action={deleteInvoiceAction.bind(null, id)}>
-              <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+              <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
             </form>
           )}
           <PrintButton />

@@ -9,6 +9,7 @@ import StateForm from '@/components/portal/admin/StateForm'
 import { saveSettingsAction } from '@/app/portal/admin/actions'
 import { createDemoAction, removeDemoAction, setWeeklyUpdatesAction, viewDemoAsClientAction } from '@/app/portal/admin/more-actions'
 import { Badge } from '@/components/portal/ui'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Portal settings' }
 
@@ -70,7 +71,7 @@ export default async function SettingsPage() {
               These buttons are the only way in. The demo has no password anyone knows, so it can’t be opened from the public sign-in page. You stay signed in as admin in this browser too.
             </p>
             <form action={removeDemoAction}>
-              <button className="btn btn-ghost btn-sm text-danger">Remove the demo client</button>
+              <ConfirmButton className="btn btn-ghost btn-sm text-danger">Remove the demo client</ConfirmButton>
             </form>
           </div>
         ) : (

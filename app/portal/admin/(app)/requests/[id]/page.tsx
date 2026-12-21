@@ -13,6 +13,7 @@ import StateForm from '@/components/portal/admin/StateForm'
 import { PROJECT_TYPES } from '@/lib/portal/intake'
 import { FOUND_VIA, LEAD_STAGES } from '@/lib/portal/outreach'
 import { convertLeadAction, deleteLeadAction, setLeadStatusAction, updateLeadDetailsAction } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Request' }
 
@@ -186,7 +187,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
                 </form>
               )}
               <form action={deleteLeadAction.bind(null, id)}>
-                <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+                <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
               </form>
             </div>
           </Panel>

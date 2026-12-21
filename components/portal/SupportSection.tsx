@@ -4,6 +4,7 @@ import { TICKET_KIND, TICKET_PRIORITY, TICKET_STATUS, fmtDate, timeAgo } from '@
 import type { FormState } from '@/app/portal/actions'
 import StateForm from './admin/StateForm'
 import { Badge, Panel } from './ui'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>
 
@@ -90,7 +91,7 @@ export default function SupportSection({
             )}
             {remove && (
               <form action={remove(t.id)}>
-                <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+                <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
               </form>
             )}
           </div>

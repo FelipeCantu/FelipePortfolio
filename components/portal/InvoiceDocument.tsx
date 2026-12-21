@@ -15,9 +15,11 @@ export default function InvoiceDocument({ invoice, client, project }: { invoice:
           <p className="text-small text-muted">Full Stack Web Developer · Oklahoma City, OK</p>
           <p className="text-small text-muted">cantujr.felipe@gmail.com · felipecantujr.com</p>
         </div>
-        <div className="text-right">
-          <p className="eyebrow">Invoice</p>
-          <p className="mt-1 font-mono text-lg font-medium text-fg">{invoice.number}</p>
+        <div className="sm:text-right">
+          <h1>
+            <span className="eyebrow block">Invoice</span>
+            <span className="mt-1 block font-mono text-lg font-medium text-fg">{invoice.number}</span>
+          </h1>
           <div className="mt-2">
             <Badge tone={st.tone}>{st.label}</Badge>
           </div>
@@ -45,28 +47,33 @@ export default function InvoiceDocument({ invoice, client, project }: { invoice:
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[28rem] text-left text-small">
+        <table className="w-full text-left text-small">
           <thead>
             <tr className="border-b border-line/15 text-[0.75rem] uppercase tracking-wider text-subtle">
               <th className="py-3 pr-4 font-semibold">Description</th>
-              <th className="py-3 pr-4 text-right font-semibold">Qty</th>
-              <th className="py-3 pr-4 text-right font-semibold">Rate</th>
+              <th className="hidden py-3 pr-4 text-right font-semibold sm:table-cell">Qty</th>
+              <th className="hidden py-3 pr-4 text-right font-semibold sm:table-cell">Rate</th>
               <th className="py-3 text-right font-semibold">Amount</th>
             </tr>
           </thead>
           <tbody>
             {invoice.items.map((it, i) => (
               <tr key={i} className="border-b border-line/10">
-                <td className="py-3 pr-4 text-fg">{it.description}</td>
-                <td className="py-3 pr-4 text-right font-mono text-muted">{it.quantity}</td>
-                <td className="py-3 pr-4 text-right font-mono text-muted">{money(it.unitAmount)}</td>
-                <td className="py-3 text-right font-mono text-fg">{money(Math.round(it.quantity * it.unitAmount))}</td>
+                <td className="py-3 pr-4 text-fg [overflow-wrap:anywhere]">
+                  {it.description}
+                  {/* Phones have no room for the quantity and rate columns. */}
+                  <span className="mt-0.5 block font-mono text-[0.75rem] text-muted sm:hidden">{it.quantity} × {money(it.unitAmount)}</span>
+                </td>
+                <td className="hidden py-3 pr-4 text-right font-mono text-muted sm:table-cell">{it.quantity}</td>
+                <td className="hidden py-3 pr-4 text-right font-mono text-muted sm:table-cell">{money(it.unitAmount)}</td>
+                <td className="py-3 text-right align-top font-mono text-fg">{money(Math.round(it.quantity * it.unitAmount))}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={3} className="pt-5 text-right font-semibold text-fg">Total</td>
+              <td colSpan={2} className="hidden sm:table-cell" />
+              <td className="pr-4 pt-5 text-right font-semibold text-fg">Total</td>
               <td className="pt-5 text-right font-display text-xl font-bold text-fg">{money(total)}</td>
             </tr>
           </tfoot>

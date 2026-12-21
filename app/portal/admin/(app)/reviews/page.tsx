@@ -4,6 +4,7 @@ import { getClient, getProject, listReviews } from '@/lib/portal/db'
 import { fmtDate } from '@/lib/portal/format'
 import { Badge, Empty, PageHeader } from '@/components/portal/ui'
 import { deleteReviewAction, setReviewPublishedAction } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Reviews' }
 
@@ -51,7 +52,7 @@ export default async function ReviewsPage() {
                   </form>
                 )}
                 <form action={deleteReviewAction.bind(null, r.id)}>
-                  <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+                  <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
                 </form>
               </div>
             </li>

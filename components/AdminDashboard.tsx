@@ -62,7 +62,8 @@ function PasswordGate({ onAuth }: { onAuth: (key: string) => void }) {
       if (res.ok) {
         onAuth(pw)
       } else {
-        setError('Incorrect password.')
+        const { error } = (await res.json().catch(() => ({}))) as { error?: string }
+        setError(res.status === 401 ? 'Incorrect password.' : res.status === 429 && error ? error : 'Stripe isn’t responding right now. Try again in a minute.')
       }
     } catch {
       setError('Could not connect. Try again.')

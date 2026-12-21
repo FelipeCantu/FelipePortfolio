@@ -2,6 +2,7 @@ import 'server-only'
 import Stripe from 'stripe'
 import { getClient, getProject, invoiceTotal, logActivity, markInvoicePaid, saveProject, setStripeCustomer } from './db'
 import { notifyAdmin } from './notify'
+import { emailPeople } from './people'
 import type { Client, Invoice, Project } from './types'
 import { money } from './format'
 
@@ -43,13 +44,24 @@ export async function createCheckoutUrl(invoice: Invoice, email: string, origin:
   return session.url!
 }
 
-async function settle(invoiceId: string, sessionId: string) {
+async function settle(invoiceId: string, sessionId: string, origin = process.env.PORTAL_BASE_URL?.replace(/\/$/, '') ?? 'https://felipecantujr.com') {
   const changed = await markInvoicePaid(invoiceId, sessionId)
   if (changed) {
     await notifyAdmin(
       `Payment received: ${changed.number}`,
       `Invoice ${changed.number} (${changed.title}) for ${money(invoiceTotal(changed))} was paid online.`
     )
+    const owner = await getClient(changed.clientId)
+    if (owner) {
+      await emailPeople(
+        owner.id,
+        'billing',
+        `Receipt: invoice ${changed.number}`,
+        `Hi ${owner.name.split(' ')[0]},\n\nThank you! Your payment of ${money(invoiceTotal(changed))} for ${changed.title} (invoice ${changed.number}) went through. You can view, print or save the paid invoice in your portal any time.`,
+        `${origin}/portal/invoices/${changed.id}`,
+        'View receipt'
+      )
+    }
   }
 }
 

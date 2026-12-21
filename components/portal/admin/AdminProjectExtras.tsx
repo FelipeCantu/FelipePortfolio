@@ -8,6 +8,7 @@ import type { ChangeOrder, Preview, Project, Proposal } from '@/lib/portal/types
 import {
   createChangeAction, createPreviewAction, deleteChangeAction, deletePreviewAction, sendWeeklyNowAction, setProjectWeeklyAction,
 } from '@/app/portal/admin/more-actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 const iconBtn = 'inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-subtle transition-colors hover:bg-white/[0.06] hover:!text-danger'
 
@@ -69,7 +70,7 @@ export function AdminChangesPanel({ project, changes }: { project: Project; chan
               </div>
               {c.status !== 'approved' && (
                 <form action={deleteChangeAction.bind(null, project.id, c.id)}>
-                  <button className={iconBtn} aria-label={`Delete ${c.title}`}><FiTrash2 /></button>
+                  <ConfirmButton className={iconBtn} aria-label={`Delete ${c.title}`}><FiTrash2 /></ConfirmButton>
                 </form>
               )}
             </li>
@@ -129,7 +130,7 @@ export function AdminPreviewsPanel({ project, previews }: { project: Project; pr
                 )}
               </div>
               <form action={deletePreviewAction.bind(null, project.id, p.id)}>
-                <button className={iconBtn} aria-label={`Delete ${p.title}`}><FiTrash2 /></button>
+                <ConfirmButton className={iconBtn} aria-label={`Delete ${p.title}`}><FiTrash2 /></ConfirmButton>
               </form>
             </li>
           ))}

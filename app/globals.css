@@ -639,7 +639,16 @@ html.vt-page::view-transition-new(*) {
   .pr-nav-gutter { padding-right: max(var(--gutter), calc((100vw - 72rem) / 2 + var(--gutter))); }
 }
 
-/* Client portal: print only the invoice, on white paper */
+/* Client portal: a plain `grid` has one auto-sized column, which grows to fit its
+   longest unbroken line and pushes cards off the side of a phone. Letting that
+   column shrink makes titles truncate and rows wrap instead. */
+.portal-shell .grid { grid-auto-columns: minmax(0, 1fr); }
+/* Long button labels wrap on the narrowest phones rather than run off the card */
+@media (max-width: 400px) {
+  .portal-shell .btn { white-space: normal; }
+}
+
+/* Client portal: print only the document (invoice, agreement, proposal), on white paper */
 @media print {
   html, body { background: #fff !important; }
   body * { visibility: hidden; }
