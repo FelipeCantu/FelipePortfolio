@@ -8,10 +8,11 @@ export const BLOB_ACCESS: 'private' | 'public' = process.env.PORTAL_BLOB_ACCESS 
 
 export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024 // 500 MB
 
-export function isBlobUrl(url: string) {
+/** An upload in our Blob storage that belongs to this project (uploads go to portal/<projectId>/…). */
+export function isProjectBlob(url: string, projectId: string) {
   try {
     const u = new URL(url)
-    return u.protocol === 'https:' && u.hostname.endsWith('.blob.vercel-storage.com')
+    return u.protocol === 'https:' && u.hostname.endsWith('.blob.vercel-storage.com') && u.pathname.startsWith(`/portal/${projectId}/`)
   } catch {
     return false
   }

@@ -1,13 +1,14 @@
 import clsx from 'clsx'
 import type { Message, Role } from '@/lib/portal/types'
 import { fmtDate } from '@/lib/portal/format'
+import ScrollToEnd from './ScrollToEnd'
 
 export default function MessageThread({ messages, viewer, clientName }: { messages: Message[]; viewer: Role; clientName: string }) {
   if (!messages.length) {
     return <p className="rounded-control bg-white/[0.03] px-4 py-6 text-center text-small text-muted">No messages yet. Say hello!</p>
   }
   return (
-    <ol className="grid max-h-[28rem] gap-3 overflow-y-auto pr-1" aria-label="Messages" tabIndex={0}>
+    <ScrollToEnd count={messages.length} className="grid max-h-[28rem] gap-3 overflow-y-auto pr-1" aria-label="Messages" tabIndex={0}>
       {messages.map((m) => {
         const mine = m.from === viewer
         const name = m.from === 'admin' ? 'Felipe' : clientName
@@ -27,6 +28,6 @@ export default function MessageThread({ messages, viewer, clientName }: { messag
           </li>
         )
       })}
-    </ol>
+    </ScrollToEnd>
   )
 }

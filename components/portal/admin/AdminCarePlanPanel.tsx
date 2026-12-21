@@ -6,6 +6,7 @@ import { nextBillingDate, today } from '@/lib/portal/carePlans'
 import { billCareNowAction, removeCarePlanAction, saveCarePlanAction, startCarePlanAction } from '@/app/portal/admin/actions'
 import { adminStopAutopayAction } from '@/app/portal/admin/more-actions'
 import type { Project } from '@/lib/portal/types'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 /** Monthly maintenance: price, billing day and what's included. Invoices go out automatically. */
 export default function AdminCarePlanPanel({ project }: { project: Project }) {
@@ -74,7 +75,7 @@ export default function AdminCarePlanPanel({ project }: { project: Project }) {
           </form>
         )}
         <form action={removeCarePlanAction.bind(null, project.id)}>
-          <button className="btn btn-ghost btn-sm text-danger"><FiTrash2 aria-hidden="true" /> Remove plan</button>
+          <ConfirmButton className="btn btn-ghost btn-sm text-danger"><FiTrash2 aria-hidden="true" /> Remove plan</ConfirmButton>
         </form>
       </div>
     </Panel>

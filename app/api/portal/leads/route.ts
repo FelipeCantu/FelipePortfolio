@@ -8,8 +8,8 @@ import type { Lead, LeadSource } from '@/lib/portal/types'
  * Public endpoint for the Get Started wizard (felipecantujr.com) and, with the
  * shared LEADS_API_KEY, for Anakupto's Start form (server to server).
  *
- * stage "partial": saved right after the contact step, so a visitor who stops
- *   halfway is still in /portal/admin/requests. Returns { leadId, editKey }.
+ * stage "partial": saved after the contact step and every step after it, so a
+ *   visitor who stops halfway is still in /portal/admin/requests. Returns { leadId, editKey }.
  * stage "final" (default): the finished form. With the leadId/editKey from the
  *   partial save it completes that same request instead of creating a second one.
  */

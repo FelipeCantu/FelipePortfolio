@@ -7,6 +7,7 @@ import StateForm from './StateForm'
 import {
   addAccessAction, deleteAccessAction, saveAccessDetailsAction, sendHandoffSummaryAction, setAccessStatusAction, suggestAccessAction,
 } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 const iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-white/[0.06] hover:text-fg'
 
@@ -55,7 +56,7 @@ export default function AdminAccessPanel({ project }: { project: Project }) {
                     </form>
                   )}
                   <form action={deleteAccessAction.bind(null, id, a.id)}>
-                    <button className={`${iconBtn} hover:!text-danger`} aria-label={`Remove ${a.name} from the list`} title="Remove from list"><FiTrash2 /></button>
+                    <ConfirmButton className={`${iconBtn} hover:!text-danger`} aria-label={`Remove ${a.name} from the list`} title="Remove from list"><FiTrash2 /></ConfirmButton>
                   </form>
                 </div>
                 <details className="mt-2">

@@ -11,9 +11,9 @@ import PrintButton from '@/components/portal/PrintButton'
 
 export const metadata = { title: 'Invoice' }
 
-export default async function InvoicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ session_id?: string }> }) {
+export default async function InvoicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ session_id?: string; pay?: string }> }) {
   const { id } = await params
-  const { session_id } = await searchParams
+  const { session_id, pay } = await searchParams
   const found = await requireClientInvoice(id)
   if (!found.invoice) notFound()
 
@@ -39,6 +39,12 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           <FiCheckCircle size={20} aria-hidden="true" />
           <p className="text-small font-medium">{justPaid ? 'Payment received. Thank you! A receipt is on its way to your email.' : 'This invoice is paid. Thank you!'}</p>
         </div>
+      )}
+
+      {invoice.status === 'open' && pay === 'failed' && (
+        <p className="rounded-card border border-danger/30 bg-danger/10 p-4 text-small text-danger print:hidden" role="alert">
+          The payment page couldn&apos;t be opened, and you haven&apos;t been charged. Please try again in a minute, or message Felipe if it keeps happening.
+        </p>
       )}
 
       {invoice.status === 'open' && (

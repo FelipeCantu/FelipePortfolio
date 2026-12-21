@@ -5,6 +5,7 @@ import { fmtDate, timeAgo } from '@/lib/portal/format'
 import { FOLLOW_UP_IN, LEAD_STAGES, STAGE_ORDER, TOUCH_CHANNELS, followUpLabel } from '@/lib/portal/outreach'
 import { deleteTouchAction, logTouchAction, saveFollowUpAction } from '@/app/portal/admin/actions'
 import type { Lead } from '@/lib/portal/types'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 /** Stage, next follow-up date and a log of every time Felipe reached out. */
 export default function LeadFollowUp({ lead }: { lead: Lead }) {
@@ -78,7 +79,7 @@ export default function LeadFollowUp({ lead }: { lead: Lead }) {
               </span>
               {open && (
                 <form action={deleteTouchAction.bind(null, lead.id, t.id)}>
-                  <button className="btn btn-ghost btn-sm !min-h-0 !p-1.5 opacity-60 hover:opacity-100" aria-label="Delete this note"><FiTrash2 aria-hidden="true" /></button>
+                  <ConfirmButton className="btn btn-ghost btn-sm !min-h-0 !p-1.5 opacity-60 hover:opacity-100" aria-label="Delete this note"><FiTrash2 aria-hidden="true" /></ConfirmButton>
                 </form>
               )}
             </li>

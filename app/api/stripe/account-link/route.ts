@@ -1,8 +1,9 @@
 import Stripe from 'stripe'
-import { isAdmin, unauthorized, safeBaseUrl } from '@/lib/adminAuth'
+import { denyUnlessAdmin, safeBaseUrl } from '@/lib/adminAuth'
 
 export async function POST(request: Request) {
-  if (!isAdmin(request)) return unauthorized()
+  const denied = await denyUnlessAdmin(request)
+  if (denied) return denied
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
   const { accountId, appUrl } = await request.json()

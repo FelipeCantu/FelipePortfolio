@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PortalErrorBoundary from '@/components/portal/PortalErrorBoundary'
 
 export const metadata: Metadata = {
   title: { default: 'Client Portal', template: '%s | Client Portal' },
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 }
 
 export default function PortalRootLayout({ children }: { children: React.ReactNode }) {
-  return children
+  return (
+    <div className="portal-shell">
+      <PortalErrorBoundary>{children}</PortalErrorBoundary>
+    </div>
+  )
 }

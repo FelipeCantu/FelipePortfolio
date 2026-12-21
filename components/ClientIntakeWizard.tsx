@@ -36,7 +36,7 @@ const AUDIT_STEPS: { id: StepId; label: string }[] = [
 const stepsFor = (type: string) => (type === 'audit' ? AUDIT_STEPS : PROJECT_STEPS)
 /** Starters that suggest their current site is the problem: offer the free audit when one is picked */
 const AUDIT_STARTERS = ['My website looks outdated', "My site isn't bringing in customers", 'Something on my site is broken or slow']
-/** Step after which the answers so far are saved as an unfinished request */
+/** Finishing this step starts an unfinished request; every later step updates it */
 const CONTACT_STEP = 2
 /** Progress is kept in this browser so a refresh or a closed tab doesn't lose it */
 const STORAGE_KEY = 'fcj-get-started-v1'
@@ -79,7 +79,6 @@ function isStepValid(id: StepId | undefined, data: WizardData): boolean {
   if (id === 'contact') return !Object.values(contactProblems(data)).some(Boolean)
   if (id === 'type') return data.projectType !== ''
   if (id === 'site') return data.currentWebsite.trim() !== ''
-  if (id === 'scope') return data.budget !== '' && data.timeline !== ''
   return true
 }
 
@@ -322,9 +321,9 @@ function Step2({ data, set, showErrors, onAudit }: StepProps & { onAudit: () => 
 
 // ─── Step 3 ───────────────────────────────────────────────────────────────────
 
-function Step3({ data, set, showErrors }: StepProps) {
-  const budgetErr   = showErrors && data.budget === ''
-  const timelineErr = showErrors && data.timeline === ''
+function Step3({ data, set }: Omit<StepProps, 'showErrors'>) {
+  // Both are optional, so tapping the chosen answer again clears it
+  const pick = (field: 'budget' | 'timeline', v: string) => set(field, data[field] === v ? '' : v)
   return (
     <div className="flex flex-col gap-6">
       <StepHeading title="Project Scope" sub="Help me understand what you need built." />
@@ -334,13 +333,11 @@ function Step3({ data, set, showErrors }: StepProps) {
       <FieldGroup label="What would make this project a success?" id="wizard-goals" optional>
         <FieldTextarea id="wizard-goals" rows={2} placeholder="e.g. More bookings, look more professional, sell online, save time on admin…" value={data.goals} onChange={e => set('goals', e.target.value)} />
       </FieldGroup>
-      <FieldGroup label="Budget Range" required>
-        <PillRow options={BUDGET_OPTIONS} selected={data.budget} onSelect={v => set('budget', v)} radioGroup aria-label="Budget range" invalid={budgetErr} errorId="wizard-budget-error" />
-        {budgetErr && <FieldError id="wizard-budget-error">Please select a budget range.</FieldError>}
+      <FieldGroup label="Budget Range" optional>
+        <PillRow options={BUDGET_OPTIONS} selected={data.budget} onSelect={v => pick('budget', v)} radioGroup aria-label="Budget range" />
       </FieldGroup>
-      <FieldGroup label="Timeline" required>
-        <PillRow options={TIMELINE_OPTIONS} selected={data.timeline} onSelect={v => set('timeline', v)} radioGroup aria-label="Timeline" invalid={timelineErr} errorId="wizard-timeline-error" />
-        {timelineErr && <FieldError id="wizard-timeline-error">Please select a timeline.</FieldError>}
+      <FieldGroup label="Timeline" optional>
+        <PillRow options={TIMELINE_OPTIONS} selected={data.timeline} onSelect={v => pick('timeline', v)} radioGroup aria-label="Timeline" />
       </FieldGroup>
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <FieldGroup label="Hard deadline?" id="wizard-deadline" optional>
@@ -678,8 +675,10 @@ export default function ClientIntakeWizard() {
   const [trap,         setTrap]         = useState('')
   // The unfinished request saved after the contact step; finishing the form completes it
   const lead = useRef<{ leadId?: string; editKey?: string }>({})
-  // The early save after the contact step; the final send waits for it so both end up as one request
-  const pendingSave = useRef<Promise<void> | null>(null)
+  // Saves run one after another, and the final send waits for them, so everything ends up as one request
+  const pendingSave = useRef<Promise<void>>(Promise.resolve())
+  // Goes up on "Start over", so a save still on its way can't bring the old request back
+  const attempt = useRef(0)
   const [restored,     setRestored]     = useState(false)
   const loaded = useRef(false)
 
@@ -715,6 +714,7 @@ export default function ClientIntakeWizard() {
   const startOver = () => {
     try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
     lead.current = {}
+    attempt.current++
     setData(EMPTY_INTAKE)
     setStep(1)
     setRestored(false)
@@ -725,19 +725,22 @@ export default function ClientIntakeWizard() {
    * Saves what they've told me so far as an unfinished request. Never blocks
    * the visitor: if it fails, the final submit still sends everything.
    */
-  const savePartial = async (snapshot: WizardData) => {
+  const savePartial = async (snapshot: WizardData, nextStep: number, startedIn: number) => {
+    if (startedIn !== attempt.current) return
     try {
       const res = await fetch('/api/portal/leads', {
         method: 'POST',
+        // Still arrives if they close the tab right after pressing Next
+        keepalive: true,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...snapshot, stage: 'partial', ...lead.current, website_url: trap }),
       })
       const json = await res.json().catch(() => ({}))
-      if (res.ok && json.leadId) {
+      if (res.ok && json.leadId && startedIn === attempt.current) {
         lead.current = { leadId: json.leadId, editKey: json.editKey ?? lead.current.editKey }
         // Store the keys right away (keeping any newer answers), so finishing after a reload completes this same request
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: snapshot, step: CONTACT_STEP + 1, ...saved, ...lead.current, savedAt: Date.now() }))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: snapshot, step: nextStep, ...saved, ...lead.current, savedAt: Date.now() }))
       }
     } catch { /* offline or blocked: nothing lost, the final send covers it */ }
   }
@@ -779,10 +782,19 @@ export default function ClientIntakeWizard() {
     return true
   }
 
+  /** Queues a save of the answers so far. Nothing is sent until they've pressed Next on the contact step once. */
+  const queueSave = (nextStep: number) => {
+    const reachedContact = current === 'contact' ? nextStep > step : step > CONTACT_STEP
+    if (!reachedContact && !lead.current.leadId) return
+    if (!isStepValid('goal', data) || !isStepValid('contact', data)) return
+    const startedIn = attempt.current
+    pendingSave.current = pendingSave.current.then(() => savePartial(data, nextStep, startedIn))
+  }
+
   const goNext = () => {
     if (blockIfInvalid()) return
+    queueSave(step + 1)
     if (current === 'contact') {
-      pendingSave.current = savePartial(data)
       trackEvent('get_started_contact', { project_type: data.projectType || 'none' })
     }
     setShowErrors(false)
@@ -812,6 +824,7 @@ export default function ClientIntakeWizard() {
   }
 
   const goBack = () => {
+    queueSave(step - 1)
     setShowErrors(false)
     setDir(-1)
     setStep(s => s - 1)
@@ -903,7 +916,7 @@ export default function ClientIntakeWizard() {
             {current === 'contact' && <StepContact data={data} set={set} showErrors={showErrors} />}
             {current === 'type' && <Step2 data={data} set={set} showErrors={showErrors} onAudit={switchToAudit} />}
             {current === 'site' && <StepAudit data={data} set={set} showErrors={showErrors} onSwitch={switchToProject} />}
-            {current === 'scope' && <Step3 data={data} set={set} showErrors={showErrors} />}
+            {current === 'scope' && <Step3 data={data} set={set} />}
             {current === 'needs' && <Step4 data={data} set={set} toggleArrayItem={toggleArrayItem} />}
             {current === 'assets' && <StepAssets data={data} set={set} toggleArrayItem={toggleArrayItem} />}
             {current === 'schedule' && <Step5 data={data} set={set} toggleArrayItem={toggleArrayItem} />}

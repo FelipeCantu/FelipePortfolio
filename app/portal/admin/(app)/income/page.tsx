@@ -109,13 +109,13 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
       <Panel title={`Paid invoices, ${year}`}>
         {r.rows.length ? (
           <div className="-mx-2 overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-small">
+            <table className="w-full text-small">
               <thead>
                 <tr className="border-b border-line/15 text-left text-[0.75rem] uppercase tracking-wide text-subtle">
                   <th scope="col" className="px-2 py-2 font-medium">Paid</th>
                   <th scope="col" className="px-2 py-2 font-medium">Invoice</th>
-                  <th scope="col" className="px-2 py-2 font-medium">Client</th>
-                  <th scope="col" className="px-2 py-2 font-medium">How</th>
+                  <th scope="col" className="hidden px-2 py-2 font-medium sm:table-cell">Client</th>
+                  <th scope="col" className="hidden px-2 py-2 font-medium sm:table-cell">How</th>
                   <th scope="col" className="px-2 py-2 text-right font-medium">Amount</th>
                 </tr>
               </thead>
@@ -127,9 +127,10 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
                       <Link href={`/portal/admin/invoices/${row.invoice.id}`} className="text-fg no-underline hover:text-accent-light">
                         <span className="font-mono text-[0.75rem] text-subtle">{row.invoice.number}</span> {row.invoice.title}
                       </Link>
+                      <span className="block text-[0.8rem] text-subtle sm:hidden">{row.clientName} · {row.invoice.stripeSessionId ? 'Online' : 'By hand'}</span>
                     </td>
-                    <td className="px-2 py-2 text-muted">{row.clientName}</td>
-                    <td className="px-2 py-2 text-muted">{row.invoice.stripeSessionId ? 'Online' : 'By hand'}</td>
+                    <td className="hidden px-2 py-2 text-muted sm:table-cell">{row.clientName}</td>
+                    <td className="hidden px-2 py-2 text-muted sm:table-cell">{row.invoice.stripeSessionId ? 'Online' : 'By hand'}</td>
                     <td className="px-2 py-2 text-right font-mono text-fg">{money(row.total)}</td>
                   </tr>
                 ))}

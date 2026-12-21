@@ -158,9 +158,17 @@ const LISTS: Record<string, readonly string[]> = {
   musicNeeds: MUSIC_NEEDS,
 }
 
+/** Drops answers hidden for this project type (e.g. picked before switching type) and unusable dates. */
+function dropHidden(data: IntakeData) {
+  const allowedFeatures = featuresFor(data.projectType)
+  data.features = data.features.filter((f) => allowedFeatures.includes(f))
+  if (NO_PAGES_TYPES.includes(data.projectType)) data.pages = []
+  if (data.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(data.deadline)) data.deadline = ''
+}
+
 /**
  * Trims, length-limits and whitelists untrusted input from the public form.
- * `partial` is the early save made right after the contact step: it only needs
+ * `partial` is an early save, made after the contact step and each step after it: it only needs
  * who they are, how to reach them and what they're trying to solve.
  */
 export function cleanIntake(raw: unknown, opts: { partial?: boolean } = {}): { data?: IntakeData; error?: string } {
@@ -183,6 +191,7 @@ export function cleanIntake(raw: unknown, opts: { partial?: boolean } = {}): { d
   if (opts.partial) {
     if (!data.problem) return { error: 'Please tell me what you are trying to solve.' }
     if (data.projectType && !PROJECT_TYPE_LABELS[data.projectType]) data.projectType = ''
+    dropHidden(data)
     return { data }
   }
   if (!PROJECT_TYPE_LABELS[data.projectType]) return { error: 'Please choose a project type.' }
@@ -200,11 +209,7 @@ export function cleanIntake(raw: unknown, opts: { partial?: boolean } = {}): { d
   // The first question already says what they need; the longer description is optional
   if (!data.description) data.description = data.problem ?? ''
   if (!data.description) return { error: 'Please describe your project.' }
-  // Drop answers hidden for this project type (e.g. picked before switching type)
-  const allowedFeatures = featuresFor(data.projectType)
-  data.features = data.features.filter((f) => allowedFeatures.includes(f))
-  if (NO_PAGES_TYPES.includes(data.projectType)) data.pages = []
-  if (data.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(data.deadline)) data.deadline = ''
+  dropHidden(data)
   return { data }
 }
 

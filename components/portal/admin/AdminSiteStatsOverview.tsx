@@ -27,7 +27,7 @@ export default async function AdminSiteStatsOverview({ items }: { items: { proje
           return (
             <li key={p.id}>
               <Link href={href} className="group flex flex-wrap items-center gap-x-4 gap-y-1 py-3 no-underline">
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-full sm:basis-0">
                   <span className="block truncate font-medium text-fg">{c.name}</span>
                   <span className="block truncate text-[0.8rem] text-subtle">{p.name}{p.carePlan?.active ? '' : ' · care plan off'}</span>
                 </span>

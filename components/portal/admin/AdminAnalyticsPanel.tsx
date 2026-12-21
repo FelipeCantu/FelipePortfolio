@@ -7,6 +7,7 @@ import { fmtDate } from '@/lib/portal/format'
 import { serviceAccountEmail } from '@/lib/portal/analytics'
 import { checkAnalyticsAction, removeAnalyticsAction, saveAnalyticsAction } from '@/app/portal/admin/more-actions'
 import type { Project } from '@/lib/portal/types'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 /**
  * Connects the client's Google Analytics (or Firebase Analytics) property so their project
@@ -67,7 +68,7 @@ export default function AdminAnalyticsPanel({ project }: { project: Project }) {
             <button className="btn btn-ghost btn-sm"><FiRefreshCw aria-hidden="true" /> Check again</button>
           </form>
           <form action={removeAnalyticsAction.bind(null, project.id)}>
-            <button className="btn btn-ghost btn-sm text-danger"><FiTrash2 aria-hidden="true" /> Disconnect</button>
+            <ConfirmButton className="btn btn-ghost btn-sm text-danger"><FiTrash2 aria-hidden="true" /> Disconnect</ConfirmButton>
           </form>
         </div>
       )}

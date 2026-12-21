@@ -5,13 +5,13 @@ import { fmtDate, money } from '@/lib/portal/format'
 import { Badge } from './ui'
 
 /** The proposal as the client reads it: intro, then the options side by side. */
-export default function ProposalDocument({ proposal, clientName, projectName }: { proposal: Proposal; clientName: string; projectName: string }) {
+export default function ProposalDocument({ proposal, clientName, projectName, titleAs: Title = 'h1' }: { proposal: Proposal; clientName: string; projectName: string; titleAs?: 'h1' | 'h2' }) {
   const many = proposal.options.length > 1
   return (
-    <article className="card p-6 sm:p-8">
+    <article className="invoice-doc card p-5 sm:p-8">
       <header className="border-b border-line/15 pb-5">
         <p className="eyebrow">Proposal</p>
-        <h1 className="mt-2 text-h2 text-fg [overflow-wrap:anywhere]">{proposal.title}</h1>
+        <Title className="mt-2 text-h2 text-fg [overflow-wrap:anywhere]">{proposal.title}</Title>
         <p className="mt-2 text-small text-muted">
           Prepared for {clientName} · {projectName} · {fmtDate(proposal.sentAt ?? proposal.createdAt)}
           {proposal.validUntil ? ` · valid until ${fmtDate(proposal.validUntil)}` : ''}

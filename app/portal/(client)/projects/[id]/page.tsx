@@ -46,7 +46,7 @@ export default async function ClientProjectPage({ params, searchParams }: { para
   if (!found.project) notFound()
   // Back from Stripe after saving a card for auto-pay
   let autopayJustOn = false
-  if (autopaySession && found.project.carePlan && !found.project.carePlan.autopay) autopayJustOn = await confirmAutopaySetup(id, autopaySession)
+  if (autopaySession && autopaySession !== 'failed' && found.project.carePlan && !found.project.carePlan.autopay) autopayJustOn = await confirmAutopaySetup(id, autopaySession)
   const project = (autopayJustOn ? await getProject(id) : null) ?? found.project
 
   const [files, messages, unread, allContracts, review, settings, allProposals, changes, sitePreviews, support] = await Promise.all([
@@ -347,6 +347,11 @@ export default async function ClientProjectPage({ params, searchParams }: { para
                 {autopayJustOn && (
                   <p className="mb-3 flex items-center gap-2 text-small text-success" role="status">
                     <FiCheckCircle aria-hidden="true" /> Auto-pay is on. You don’t need to do anything each month.
+                  </p>
+                )}
+                {autopaySession === 'failed' && !plan?.autopay && (
+                  <p className="mb-2 flex items-start gap-2 text-small text-danger" role="alert">
+                    <FiAlertCircle className="mt-0.5 flex-shrink-0" aria-hidden="true" /> The page for saving a card couldn’t be opened. Please try again in a minute.
                   </p>
                 )}
                 {plan?.autopayError && (

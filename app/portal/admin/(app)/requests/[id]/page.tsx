@@ -13,6 +13,7 @@ import StateForm from '@/components/portal/admin/StateForm'
 import { PROJECT_TYPES } from '@/lib/portal/intake'
 import { FOUND_VIA, LEAD_STAGES } from '@/lib/portal/outreach'
 import { convertLeadAction, deleteLeadAction, setLeadStatusAction, updateLeadDetailsAction } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Request' }
 
@@ -107,7 +108,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         <Panel title="What they told you">
           {lead.partial && (
             <p className="mb-4 rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-small text-muted">
-              They stopped after the contact step{lead.updatedAt ? ` (last saved ${fmtDate(lead.updatedAt)})` : ''}. You have what they&apos;re trying to solve and how to reach them, so a short personal follow-up is worth sending.
+              They didn&apos;t finish the form{lead.updatedAt ? ` (last saved ${fmtDate(lead.updatedAt)})` : ''}. Everything they answered up to then is below, so a short personal follow-up is worth sending.
             </p>
           )}
           <BriefView data={d} />
@@ -186,7 +187,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
                 </form>
               )}
               <form action={deleteLeadAction.bind(null, id)}>
-                <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+                <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
               </form>
             </div>
           </Panel>

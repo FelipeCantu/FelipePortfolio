@@ -9,6 +9,7 @@ import {
 import { requireAdmin, siteOrigin, startClientSession } from '@/lib/portal/session'
 import { DEMO_CONTACT_EMAIL, createDemoClient, findDemoClient, removeDemoClient } from '@/lib/portal/demo'
 import { emailEnabled, sendEmail } from '@/lib/portal/notify'
+import { inviteNote } from '@/lib/portal/invites'
 import { emailPeople } from '@/lib/portal/people'
 import { disableAutopay } from '@/lib/portal/payments'
 import { sendWeeklyUpdate } from '@/lib/portal/weekly'
@@ -283,7 +284,7 @@ async function inviteLink(email: string, code: string) {
 }
 
 async function sendContactInvite(name: string, email: string, code: string, link: string, owner: string) {
-  await sendEmail(
+  return sendEmail(
     email,
     'You have access to the client portal',
     `Hi ${first(name)},\n\n${owner} added you to their project portal with Felipe Cantu Jr. You can follow progress, review work, send messages and see invoices there.\n\nClick the button below. The first time, you'll create your own password, and after that you'll sign in at ${link.split('/portal')[0]}/portal with your email and password.\n\nIf the button doesn't work, go to the sign-in page and enter:\nEmail: ${email}\nOne-time code: ${code}`,
@@ -308,9 +309,12 @@ export async function addContactAction(clientId: string, _: CredentialState, for
   try {
     const { contact, code } = await createContact(clientId, { name, email, emailPrefs: PREF_PRESETS[str(form, 'emails')] })
     const link = await inviteLink(contact.email, code)
-    if (form.get('sendInvite') === 'on' && emailEnabled()) await sendContactInvite(contact.name, contact.email, code, link, client.name)
+    const note =
+      form.get('sendInvite') === 'on' && emailEnabled()
+        ? inviteNote(await sendContactInvite(contact.name, contact.email, code, link, client.name), contact.email)
+        : undefined
     revalidatePath(`/portal/admin/clients/${clientId}`)
-    return { email: contact.email, code, link }
+    return { email: contact.email, code, link, note }
   } catch (err) {
     return { error: (err as Error).message }
   }
@@ -323,8 +327,11 @@ export async function resetContactAction(contactId: string, _: CredentialState, 
   if (!existing || !client) return { error: 'Contact not found.' }
   const { contact, code } = await resetContactCode(contactId)
   const link = await inviteLink(contact.email, code)
-  if (form.get('sendInvite') === 'on' && emailEnabled()) await sendContactInvite(contact.name, contact.email, code, link, client.name)
-  return { email: contact.email, code, link }
+  const note =
+    form.get('sendInvite') === 'on' && emailEnabled()
+      ? inviteNote(await sendContactInvite(contact.name, contact.email, code, link, client.name), contact.email)
+      : undefined
+  return { email: contact.email, code, link, note }
 }
 
 export async function removeContactAction(contactId: string) {

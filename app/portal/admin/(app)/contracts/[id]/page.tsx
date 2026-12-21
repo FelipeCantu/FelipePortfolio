@@ -6,6 +6,7 @@ import ContractDocument from '@/components/portal/ContractDocument'
 import ContractEditor from '@/components/portal/admin/ContractEditor'
 import PrintButton from '@/components/portal/PrintButton'
 import { deleteContractAction, updateContractAction, voidContractAction } from '@/app/portal/admin/actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Agreement' }
 
@@ -30,7 +31,7 @@ export default async function AdminContractPage({ params }: { params: Promise<{ 
           )}
           {contract.status !== 'signed' && (
             <form action={deleteContractAction.bind(null, id)}>
-              <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+              <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
             </form>
           )}
           <PrintButton />

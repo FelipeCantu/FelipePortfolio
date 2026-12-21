@@ -24,9 +24,9 @@ export default async function ClientPortalLayout({ children }: { children: React
             { href: '/portal/invoices', label: 'Invoices', count: dueCount },
           ]}
         />
-        <div className="flex items-center gap-3">
-          <Link href="/portal/account" className="btn btn-ghost btn-sm" title="Account settings">
-            <FiUser aria-hidden="true" />
+        <div className="flex min-w-0 max-w-full items-center gap-1 sm:gap-3">
+          <Link href="/portal/account" className="btn btn-ghost btn-sm min-w-0" title="Account settings">
+            <FiUser className="flex-shrink-0" aria-hidden="true" />
             <span className="max-w-[12rem] truncate">{client.name}</span>
           </Link>
           <form action={logoutAction}>

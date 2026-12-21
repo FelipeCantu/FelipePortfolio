@@ -24,9 +24,10 @@ export function timeAgo(iso: string) {
   return fmtDate(iso)
 }
 
-export function isOverdue(date?: string) {
+/** True from the day after `date`, in Felipe's time zone (the server runs on UTC, where the day ends at 6pm Central). */
+export function isOverdue(date?: string, now = new Date()) {
   if (!date) return false
-  return new Date(`${date.slice(0, 10)}T23:59:59`).getTime() < Date.now()
+  return date.slice(0, 10) < now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })
 }
 
 export function fileSize(bytes?: number) {

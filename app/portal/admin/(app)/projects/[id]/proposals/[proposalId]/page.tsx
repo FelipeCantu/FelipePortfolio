@@ -8,6 +8,7 @@ import ProposalDocument from '@/components/portal/ProposalDocument'
 import ProposalEditor from '@/components/portal/admin/ProposalEditor'
 import PrintButton from '@/components/portal/PrintButton'
 import { deleteProposalAction, saveProposalAction, sendProposalAction, withdrawProposalAction } from '@/app/portal/admin/more-actions'
+import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Proposal' }
 
@@ -61,7 +62,7 @@ export default async function AdminProposalPage({ params }: { params: Promise<{ 
           />
         </div>
       ) : (
-        <ProposalDocument proposal={proposal} clientName={client.company ? `${client.name}, ${client.company}` : client.name} projectName={project.name} />
+        <ProposalDocument titleAs="h2" proposal={proposal} clientName={client.company ? `${client.name}, ${client.company}` : client.name} projectName={project.name} />
       )}
 
       <div className="flex flex-wrap gap-2 print:hidden">
@@ -77,7 +78,7 @@ export default async function AdminProposalPage({ params }: { params: Promise<{ 
         )}
         {proposal.status !== 'accepted' && (
           <form action={deleteProposalAction.bind(null, id, proposalId)}>
-            <button className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</button>
+            <ConfirmButton className="btn btn-ghost btn-sm hover:!text-danger"><FiTrash2 aria-hidden="true" /> Delete</ConfirmButton>
           </form>
         )}
       </div>
