@@ -41,7 +41,7 @@ class Boundary extends Component<{ children: React.ReactNode; pathname: string; 
         <h1 className="mt-3 text-h2 text-fg">Something went wrong</h1>
         <p className="mx-auto mt-3 max-w-md text-muted">
           This page didn&apos;t load properly. Try again, and if it keeps happening email{' '}
-          <a href="mailto:cantujr.felipe@gmail.com" className="text-accent-light">cantujr.felipe@gmail.com</a>.
+          <a href="mailto:felipe@felipecantujr.com" className="text-accent-light">felipe@felipecantujr.com</a>.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={this.retry} className="btn btn-primary">Try again</button>
