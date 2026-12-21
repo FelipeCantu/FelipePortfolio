@@ -13,7 +13,7 @@ export default function InvoiceDocument({ invoice, client, project }: { invoice:
         <div>
           <p className="font-display text-xl font-bold text-fg">Felipe Cantu Jr</p>
           <p className="text-small text-muted">Full Stack Web Developer · Oklahoma City, OK</p>
-          <p className="text-small text-muted">cantujr.felipe@gmail.com · felipecantujr.com</p>
+          <p className="text-small text-muted">felipe@felipecantujr.com · felipecantujr.com</p>
         </div>
         <div className="text-right">
           <p className="eyebrow">Invoice</p>

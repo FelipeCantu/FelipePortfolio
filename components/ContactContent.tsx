@@ -12,7 +12,7 @@ import ContactForm from './ContactForm'
 const contactInfo = [
   { icon: FaMapPin, label: 'Address', value: 'Oklahoma City, OK', href: null },
   { icon: FaPhoneAlt, label: 'Phone', value: '817-999-7951', href: 'tel:817-999-7951' },
-  { icon: MdEmail, label: 'Email', value: 'cantujr.felipe@gmail.com', href: 'mailto:cantujr.felipe@gmail.com' },
+  { icon: MdEmail, label: 'Email', value: 'felipe@felipecantujr.com', href: 'mailto:felipe@felipecantujr.com' },
 ]
 
 const socialLinks = [
