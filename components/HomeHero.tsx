@@ -11,7 +11,7 @@ import Typewriter from '@/components/ui/Typewriter'
 
 const socialLinks = [
   { href: 'https://github.com/FelipeCantu', icon: FaGithub, label: 'GitHub profile' },
-  { href: 'https://linkedin.com/in/felipe-cantu-jr', icon: FaLinkedin, label: 'LinkedIn profile' },
+  { href: 'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/', icon: FaLinkedin, label: 'LinkedIn profile' },
   { href: 'https://instagram.com/son_of_robot_', icon: FaInstagram, label: 'Instagram profile' },
   { href: 'https://facebook.com/profile.php?id=100064306140476', icon: FaFacebook, label: 'Facebook profile' },
 ]

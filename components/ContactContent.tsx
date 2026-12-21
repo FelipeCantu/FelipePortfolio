@@ -17,7 +17,7 @@ const contactInfo = [
 
 const socialLinks = [
   { href: 'https://github.com/FelipeCantu', icon: FaGithub, label: 'GitHub' },
-  { href: 'https://www.linkedin.com/in/felipe-cantu-jr/', icon: FaLinkedin, label: 'LinkedIn' },
+  { href: 'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/', icon: FaLinkedin, label: 'LinkedIn' },
   { href: 'https://www.instagram.com/son_of_robot_/', icon: FaInstagram, label: 'Instagram' },
   { href: 'https://www.facebook.com/profile.php?id=100064306140476', icon: FaFacebook, label: 'Facebook' },
 ]
