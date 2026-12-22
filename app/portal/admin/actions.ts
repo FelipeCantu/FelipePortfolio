@@ -13,7 +13,7 @@ import {
   getClientByEmail, getLead, saveLead, deleteLead, newAccessItem, createLead, newId,
 } from '@/lib/portal/db'
 import { EMPTY_INTAKE, PROJECT_TYPE_LABELS, milestonesFor } from '@/lib/portal/intake'
-import { FOUND_VIA, LEAD_STAGES, TOUCH_CHANNELS, addDays, today } from '@/lib/portal/outreach'
+import { DAYS_BEFORE_MESSAGE, DAYS_BEFORE_NUDGE, FOUND_VIA, LEAD_STAGES, TOUCH_CHANNELS, addDays, outreachStep, platformOf, today } from '@/lib/portal/outreach'
 import { ACCESS_BY_KEY, parseRecords, suggestAccess } from '@/lib/portal/access'
 import { sendInvoiceReminder } from '@/lib/portal/reminders'
 import { CARE_DEFAULT_INCLUDES, billCarePlan, firstBillingMonth } from '@/lib/portal/carePlans'
@@ -738,6 +738,73 @@ export async function logTouchAction(leadId: string, _: FormState, form: FormDat
   })
   refresh('/portal/admin', '/portal/admin/requests', `/portal/admin/requests/${leadId}`)
   return { ok: 'saved' }
+}
+
+const refreshLead = (id: string) => refresh('/portal/admin', '/portal/admin/requests', '/portal/admin/requests/today', `/portal/admin/requests/${id}`)
+
+/** Outreach step 1: followed them and commented. The first message comes up two days later. */
+export async function warmLeadAction(leadId: string) {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead || outreachStep(lead) !== 'warm') return
+  const at = new Date().toISOString()
+  await saveLead({
+    ...lead,
+    stage: 'to_contact',
+    warmedAt: at,
+    nextFollowUp: addDays(today(), DAYS_BEFORE_MESSAGE),
+    touches: [...(lead.touches ?? []), { id: newId(), at, channel: 'Other', text: `Followed and commented on ${platformOf(lead)}` }].slice(-100),
+  })
+  refreshLead(leadId)
+}
+
+/** Ticked step 1 by mistake: put them back on today's list */
+export async function undoWarmAction(leadId: string) {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead || outreachStep(lead) !== 'message') return
+  await saveLead({ ...lead, warmedAt: undefined, nextFollowUp: today(), touches: (lead.touches ?? []).filter((t) => t.at !== lead.warmedAt) })
+  refreshLead(leadId)
+}
+
+/** The message box: "Save draft" keeps the text, "I sent it" logs it and schedules a follow-up. Nothing is sent from here. */
+export async function outreachMessageAction(leadId: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead) return { error: 'Lead not found.' }
+  const text = str(form, 'text').slice(0, 2000)
+  if (str(form, 'intent') !== 'sent') {
+    await saveLead({ ...lead, draftMessage: text || undefined })
+    refreshLead(leadId)
+    return { ok: 'saved' }
+  }
+  if (!text) return { error: 'Write what you sent, so you can look back at it.' }
+  const channel = str(form, 'channel')
+  await saveLead({
+    ...lead,
+    draftMessage: undefined,
+    touches: [...(lead.touches ?? []), { id: newId(), at: new Date().toISOString(), channel: TOUCH_CHANNELS.includes(channel) ? channel : undefined, text }].slice(-100),
+    // Answering a reply puts them back to "waiting to hear back"; a booked call or sent proposal stays as it is
+    stage: !lead.stage || lead.stage === 'to_contact' || lead.stage === 'replied' ? 'contacted' : lead.stage,
+    nextFollowUp: addDays(today(), DAYS_BEFORE_NUDGE),
+  })
+  refreshLead(leadId)
+  return { ok: 'saved' }
+}
+
+/** They wrote back: goes to the top of today's list */
+export async function leadRepliedAction(leadId: string) {
+  await requireAdmin()
+  const lead = await getLead(leadId)
+  if (!lead || lead.status !== 'new') return
+  await saveLead({
+    ...lead,
+    stage: 'replied',
+    draftMessage: undefined,
+    nextFollowUp: today(),
+    touches: [...(lead.touches ?? []), { id: newId(), at: new Date().toISOString(), text: 'They replied' }].slice(-100),
+  })
+  refreshLead(leadId)
 }
 
 export async function deleteTouchAction(leadId: string, touchId: string) {

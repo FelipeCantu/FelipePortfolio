@@ -51,7 +51,7 @@ export async function runFollowUpDigest(origin: string, now = new Date()) {
   await notifyAdmin(
     `${due.length} follow-up${due.length > 1 ? 's' : ''} for today`,
     `Here's who to reach out to today. After you do, log it on their page and pick when to check back.\n\n${lines.join('\n\n')}`,
-    `${origin}/portal/admin/requests?show=followup`
+    `${origin}/portal/admin/requests/today`
   )
   return due.length
 }

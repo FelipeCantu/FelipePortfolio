@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiArrowRight, FiInbox, FiUserPlus } from 'react-icons/fi'
+import { FiArrowRight, FiCheckSquare, FiInbox, FiUserPlus } from 'react-icons/fi'
 import clsx from 'clsx'
 import { listLeads } from '@/lib/portal/db'
 import { PROJECT_TYPE_LABELS } from '@/lib/portal/intake'
@@ -35,7 +35,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       <PageHeader
         eyebrow="Portal admin"
         title="Leads"
-        action={<Link href="/portal/admin/requests/add" className="btn btn-primary btn-sm"><FiUserPlus aria-hidden="true" /> Add someone I reached out to</Link>}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Link href="/portal/admin/requests/today" className="btn btn-primary btn-sm"><FiCheckSquare aria-hidden="true" /> Today&apos;s outreach</Link>
+            <Link href="/portal/admin/requests/add" className="btn btn-secondary btn-sm"><FiUserPlus aria-hidden="true" /> Add someone I reached out to</Link>
+          </div>
+        }
       >
         Everyone who might become a client: requests from your Get Started and Anakupto forms, plus people you reach out to yourself. Set a follow-up date and they show up under &ldquo;Follow up today&rdquo; (and on your dashboard) when it&apos;s time. When they say yes, turn them into a client, which also sends their portal invite.
       </PageHeader>

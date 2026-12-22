@@ -8,10 +8,11 @@ import { emailEnabled } from '@/lib/portal/notify'
 import { Badge, PageHeader, Panel } from '@/components/portal/ui'
 import BriefView from '@/components/portal/BriefView'
 import CredentialForm from '@/components/portal/admin/CredentialForm'
+import OutreachCard from '@/components/portal/admin/OutreachCard'
 import LeadFollowUp from '@/components/portal/admin/LeadFollowUp'
 import StateForm from '@/components/portal/admin/StateForm'
 import { PROJECT_TYPES } from '@/lib/portal/intake'
-import { FOUND_VIA, LEAD_STAGES } from '@/lib/portal/outreach'
+import { FOUND_VIA, LEAD_STAGES, outreachStep } from '@/lib/portal/outreach'
 import { convertLeadAction, deleteLeadAction, setLeadStatusAction, updateLeadDetailsAction } from '@/app/portal/admin/actions'
 import ConfirmButton from '@/components/portal/ConfirmButton'
 
@@ -116,6 +117,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         )}
 
         <div className="grid content-start gap-6">
+          {outreachStep(lead) && <Panel title="Next step"><OutreachCard lead={lead} /></Panel>}
           <LeadFollowUp lead={lead} />
 
           <Panel title={lead.status === 'converted' ? 'Became a client' : outreach ? 'They said yes? Make them a client' : 'Start the project'}>
