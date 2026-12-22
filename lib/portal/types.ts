@@ -285,6 +285,10 @@ export interface Lead {
   /** outreach: where Felipe found them (Instagram, referral…) and a profile link */
   foundVia?: string
   profileUrl?: string
+  /** Social warm-up: when Felipe followed them and commented (step 1 done) */
+  warmedAt?: string
+  /** The message Felipe plans to send next, saved until it's sent */
+  draftMessage?: string
 }
 
 /* ───────────── proposals ───────────── */

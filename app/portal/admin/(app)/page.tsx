@@ -108,7 +108,7 @@ export default async function AdminHome() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-6">
-          <Panel title="Needs your attention">
+          <Panel title="Needs your attention" action={<Link href="/portal/admin/requests/today" className="btn btn-secondary btn-sm">Today&apos;s outreach</Link>}>
             {attention.length ? (
               <ul className="-my-2 divide-y divide-line/10">
                 {attention.map((a) => (

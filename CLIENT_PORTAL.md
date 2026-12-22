@@ -92,6 +92,17 @@ Code: `lib/portal/deals.ts` (accepting proposals, approving changes), `weekly.ts
 
 Code: `app/api/portal/leads/route.ts` (partial/final saves, the Anakupto key), `lib/portal/intake.ts` (`cleanIntake(…, { partial })`, `CONTACT_METHODS`, `MUSIC_NEEDS`), `lib/portal/unfinishedLeads.ts`, `components/ClientIntakeWizard.tsx`.
 
+## Today's outreach
+
+**Leads → Today's outreach** (`/portal/admin/requests/today`) is a daily to-do list for people you reach out to. The portal never follows, comments or messages anyone: you do that in the app, then tick it off here.
+
+1. **Follow and comment.** Leads whose profile link is on Instagram, Facebook, TikTok, LinkedIn or Bandcamp start here, at most 5 new people a day.
+2. **Send a first message**, 2 days later. Each card has a message to edit and copy. "Save draft" keeps your wording.
+3. **Follow up** if there's no answer after 5 days. Leads you already contacted (by email, for example) go straight here.
+4. **They replied** moves someone to the top of the list.
+
+A lead shows up when its follow-up date is today or earlier. The daily follow-up email links to this page. Code: `lib/portal/outreach.ts` (`outreachStep`, `outreachPlan`, limits and message templates), `components/portal/admin/OutreachCard.tsx`.
+
 ## Website stats for care-plan clients (Google Analytics)
 
 Care-plan clients see **"Your website, last 30 days"** on their project page: visitors (and the change from the 30 days before), pages viewed, the 5 most visited pages, how people found them, phone vs. computer, and the links visitors clicked (Spotify, tickets, Instagram…). It's read from their Google Analytics 4 property; Firebase Analytics projects are GA4 properties too. Numbers are cached for 6 hours. The card only shows while the care plan is active, and never shows an error to the client (you see problems on the admin project page).
