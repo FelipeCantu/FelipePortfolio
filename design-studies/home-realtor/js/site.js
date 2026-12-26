@@ -251,8 +251,8 @@ function setCompact(on){
 }
 if(G) ScrollTrigger.create({start:0,end:'max',onUpdate:self=>{
   const y=self.scroll();
-  if(isHome) setCompact(y>innerHeight*(MOTION?(innerWidth>=900?1.22:.88):.8));
-  const hide=compact&&self.direction===1&&y>(isHome?innerHeight*2.2:520)&&!(mm&&mm.classList.contains('open'))&&!document.querySelector('dialog[open]');
+  if(isHome) setCompact(y>(MOTION?HR.heroEnd:innerHeight*.8));
+  const hide=compact&&self.direction===1&&y>(isHome?HR.heroEnd+innerHeight:520)&&!(mm&&mm.classList.contains('open'))&&!document.querySelector('dialog[open]');
   if(MOTION&&hide!==hidden){hidden=hide;gsap.to(hdr,{yPercent:hide?-110:0,duration:.5,ease:EASE,overwrite:'auto'});}
 }});
 // keep the bar in view when keyboard focus lands in it
@@ -300,5 +300,5 @@ function reveal(){
 document.addEventListener('DOMContentLoaded',reveal);
 if(!MOTION) syncSaved();
 
-window.HR={D,$,$$,fmt,esc,MOTION,G,EASE,lenis,goTo,home,hood,agent,post,TYPE,baths,listed,payment,saved,tours,syncSaved,card,roll,calcHTML,initCalc,mapSVG,hoodMap,demoForm,DAYS,MONTHS,parseDay,isoDay,longDate};
+window.HR={heroEnd:innerHeight*3,D,$,$$,fmt,esc,MOTION,G,EASE,lenis,goTo,home,hood,agent,post,TYPE,baths,listed,payment,saved,tours,syncSaved,card,roll,calcHTML,initCalc,mapSVG,hoodMap,demoForm,DAYS,MONTHS,parseDay,isoDay,longDate};
 })();

@@ -33,6 +33,26 @@ Alternatives considered: (1) a blueprint that draws itself into the photo (fit 4
 too close to the old version), (2) a key that unlocks each section (fit 3, gimmicky). The threshold
 won because the split is literally the user's own design move.
 
+## The key (home page, December 2026)
+
+The headline says "Unlock", and the Figma split is a pair of doors. So the site now opens with a key.
+`js/key.js` (three.js) draws one brass house key, with the logo's house as its bow, in one fixed canvas.
+`js/key.bundle.js` is the built file the page loads; the build command is at the top of `js/key.js`.
+
+1. **Intro, about 6 seconds, once per session** (`/?intro` replays it): the white and lavender halves are two closed
+   doors. The logo draws itself across them with a keyhole in the middle, the key flies in, turns, the logo
+   lights up and the doors swing open onto the film. A tap, key or scroll speeds it up.
+2. **Scroll, pinned for 420% (340% on phones)**: the camera backs out of the room through a window, and the room turns
+   out to be the lit upstairs window of 118 Larkspur Lane. The Figma poster comes together, then the house crosses the
+   line into the featured home as before. The window's place in the photo is `GLASS` and `TRIM` in `js/home.js`.
+3. **The key travels on** through the empty parts of each section and behind the photos and the map, and ends in the
+   lock on the contact card, where it turns and light runs along the split. Its stops are in `plotKey()` in `js/home.js`,
+   tied to page elements, so they follow layout changes.
+
+Films: `video/film.mp4` (wide) and `video/film-m.mp4` (upright). Fallbacks: no WebGL slides the two halves apart and
+leaves the key out; data saver keeps the still; reduced motion or no JavaScript gets the Figma poster and loads no film.
+The mouse arrow stays normal.
+
 ## System
 
 Palette
