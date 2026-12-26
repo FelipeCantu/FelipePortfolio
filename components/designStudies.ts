@@ -16,14 +16,14 @@ export const DESIGN_STUDIES: ShowcaseProject[] = [
     status: 'designStudy',
     date: '2026',
     excerpt:
-      'A dress boutique built from my Figma frame: golden-hour photography, a crimson silk hem that sways as you scroll, and a dress rail you can filter. The brand is made up.',
-    techStack: ['HTML', 'CSS', 'GSAP', 'Lenis'],
+      'A dress boutique grown from my Figma frame: silk parts to reveal a golden-hour film, then a crimson ribbon follows you down the page to a dress rail you can filter. The brand is made up.',
+    techStack: ['HTML', 'CSS', 'GSAP', 'WebGL'],
     liveUrl: 'https://modesavvy-design.vercel.app',
     tone: '#c8913c',
     caseStudy: false,
     image: {
       url: '/images/design-studies/modesavvy.webp',
-      alt: 'ModeSavvy home page: a woman in a summer dress riding a bicycle through a golden field, under the headline Discover the perfect dress for every occasion and a crimson wave',
+      alt: 'ModeSavvy home page: a woman in a white dress walking through a golden wheat field, beside the line Step into a world of style and elegance, with a crimson silk ribbon across the bottom',
       width: 1600,
       height: 1000,
     },

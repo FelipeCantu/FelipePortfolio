@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { sanity, SHOWCASE_PROJECTS_QUERY } from '@/lib/sanity'
 import ProjectIndex, { type ShowcaseProject } from '@/components/ProjectIndex'
+import { CONCEPT_SITES } from '@/components/conceptSites'
 import { DESIGN_STUDIES } from '@/components/designStudies'
 import FinalCta from '@/components/FinalCta'
 
@@ -21,7 +22,7 @@ export const revalidate = 3600
 
 export default async function PortfolioPage() {
   const showcase: ShowcaseProject[] = await sanity.fetch(SHOWCASE_PROJECTS_QUERY)
-  const projects = [...showcase, ...DESIGN_STUDIES]
+  const projects = [...showcase, ...CONCEPT_SITES, ...DESIGN_STUDIES]
   return (
     <>
       <ProjectIndex projects={projects} />
