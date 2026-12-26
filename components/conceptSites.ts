@@ -4,7 +4,7 @@ import type { ShowcaseProject } from '@/components/ProjectIndex'
  * Self-started sites, each on its own Vercel project. They have no case study,
  * so their rows link straight to the live site. None is client work, and the
  * copy has to keep saying so: DROIDA is a real band that did not commission
- * its site, and the other businesses are made up.
+ * its site, and the other two are shown under made-up business names.
  */
 export const CONCEPT_SITES: ShowcaseProject[] = [
   {
@@ -35,14 +35,14 @@ export const CONCEPT_SITES: ShowcaseProject[] = [
     status: 'designStudy',
     date: '2026',
     excerpt:
-      'A pool care company site built around one idea: every visit ends with a reading card, so owners always know what was done. Sea-glass shapes, four plans named for the water and a booking page. The business is made up.',
-    techStack: ['HTML', 'CSS', 'JavaScript'],
+      'A pool service site that opens on the floor of a clean pool: light moves over the tiles, and your pointer or finger drops ripples in the water. Four services, a free quote form and a call or text button always in reach. The business name is made up.',
+    techStack: ['Next.js', 'React', 'TypeScript', 'WebGL', 'GSAP'],
     liveUrl: 'https://saltglass-pool-spa.vercel.app',
-    tone: '#2c8c7c',
+    tone: '#1667c2',
     caseStudy: false,
     image: {
       url: '/images/concept-sites/saltglass.webp',
-      alt: 'Saltglass Pool & Spa home page: the headline Pool care with a logbook on a sand background, beside a pebble-shaped window onto rippling green water',
+      alt: 'Saltglass Pool & Spa home page: the headline Clear water, every visit over deep blue pool water with bright ripples of light, and buttons to call or text',
       width: 1600,
       height: 1000,
     },
@@ -55,14 +55,14 @@ export const CONCEPT_SITES: ShowcaseProject[] = [
     status: 'designStudy',
     date: '2026',
     excerpt:
-      'An online vape store for adults 21 and over, with an age check at the door. Its four strengths are named for the moon, and picking one changes the phase in the night sky. The store is made up and sells nothing.',
-    techStack: ['HTML', 'CSS', 'JavaScript'],
+      'An online vape shop for adults 21 and over, wrapped in amber smoke that you push aside to see the range. An age check at the door, a full product catalog and a bag. The store name is made up and ordering is switched off.',
+    techStack: ['Next.js', 'React', 'TypeScript', 'Sanity', 'WebGL'],
     liveUrl: 'https://halfmoon-vapor.vercel.app',
-    tone: '#6f7fc4',
+    tone: '#f2a654',
     caseStudy: false,
     image: {
       url: '/images/concept-sites/halfmoon.webp',
-      alt: 'Halfmoon Vapor home page: the headline Pick your phase beside a large half moon in a cloudy night sky, with buttons for New, Crescent, Half and Full',
+      alt: 'Halfmoon Vapor home page: the name in large condensed white letters over amber smoke, beside a row of colorful disposable vapes',
       width: 1600,
       height: 1000,
     },
