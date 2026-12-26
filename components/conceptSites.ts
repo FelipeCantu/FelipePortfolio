@@ -1,10 +1,10 @@
 import type { ShowcaseProject } from '@/components/ProjectIndex'
 
 /*
- * Self-started 3D band sites, each on its own Vercel project. They have no
- * case study, so their rows link straight to the live site. Neither is client
- * work, and the copy has to keep saying so: DROIDA is a real band that did not
- * commission its site, and HADALUX is made up.
+ * Self-started sites, each on its own Vercel project. They have no case study,
+ * so their rows link straight to the live site. None is client work, and the
+ * copy has to keep saying so: DROIDA is a real band that did not commission
+ * its site, and the other businesses are made up.
  */
 export const CONCEPT_SITES: ShowcaseProject[] = [
   {
@@ -28,21 +28,41 @@ export const CONCEPT_SITES: ShowcaseProject[] = [
     },
   },
   {
-    _id: 'concept-hadalux',
-    title: 'HADALUX',
-    slug: 'hadalux',
-    role: 'Concept, design, 3D and sound',
-    status: 'concept',
+    _id: 'concept-saltglass',
+    title: 'Saltglass Pool & Spa',
+    slug: 'saltglass',
+    role: 'Design and front-end build',
+    status: 'designStudy',
     date: '2026',
     excerpt:
-      'A synth band from the bottom of the sea. Scrolling is the dive: the water darkens as the depth meter climbs, and all eight songs are synthesized live in the browser. The band is made up.',
-    techStack: ['Three.js', 'Web Audio', 'JavaScript', 'CSS'],
-    liveUrl: 'https://hadalux.vercel.app',
-    tone: '#2fa58a',
+      'A pool care company site built around one idea: every visit ends with a reading card, so owners always know what was done. Sea-glass shapes, four plans named for the water and a booking page. The business is made up.',
+    techStack: ['HTML', 'CSS', 'JavaScript'],
+    liveUrl: 'https://saltglass-pool-spa.vercel.app',
+    tone: '#2c8c7c',
     caseStudy: false,
     image: {
-      url: '/images/concept-sites/hadalux.webp',
-      alt: 'HADALUX home page: the band name in green and orange glass tubes floating just under a sunlit sea surface, with a depth meter reading 3 m',
+      url: '/images/concept-sites/saltglass.webp',
+      alt: 'Saltglass Pool & Spa home page: the headline Pool care with a logbook on a sand background, beside a pebble-shaped window onto rippling green water',
+      width: 1600,
+      height: 1000,
+    },
+  },
+  {
+    _id: 'concept-halfmoon',
+    title: 'Halfmoon Vapor',
+    slug: 'halfmoon',
+    role: 'Design and front-end build',
+    status: 'designStudy',
+    date: '2026',
+    excerpt:
+      'An online vape store for adults 21 and over, with an age check at the door. Its four strengths are named for the moon, and picking one changes the phase in the night sky. The store is made up and sells nothing.',
+    techStack: ['HTML', 'CSS', 'JavaScript'],
+    liveUrl: 'https://halfmoon-vapor.vercel.app',
+    tone: '#6f7fc4',
+    caseStudy: false,
+    image: {
+      url: '/images/concept-sites/halfmoon.webp',
+      alt: 'Halfmoon Vapor home page: the headline Pick your phase beside a large half moon in a cloudy night sky, with buttons for New, Crescent, Half and Full',
       width: 1600,
       height: 1000,
     },
