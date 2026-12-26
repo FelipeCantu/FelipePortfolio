@@ -25,7 +25,7 @@ export interface ShowcaseProject {
   image?: ProjectImage
   /** The screenshot's vibrant color (Sanity palette): the light this project throws on the page. */
   tone?: string
-  /** False for a design study with no case study page: its links go to the live site. */
+  /** False for a concept or design study with no case study page: its links go to the live site. */
   caseStudy?: boolean
 }
 
@@ -110,7 +110,7 @@ function AddressBar({
   )
 }
 
-/** Case studies open in the site with a morph; design studies open their live site in a new tab. */
+/** Case studies open in the site with a morph; concepts and design studies open their live site in a new tab. */
 function RowLink({ project, className, children }: { project: ShowcaseProject; className: string; children: React.ReactNode }) {
   if (hasCase(project)) {
     return (
