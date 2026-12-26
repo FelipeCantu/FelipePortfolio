@@ -35,14 +35,14 @@ export const CONCEPT_SITES: ShowcaseProject[] = [
     status: 'designStudy',
     date: '2026',
     excerpt:
-      'A pool service site that opens on the floor of a clean pool: light moves over the tiles, and your pointer or finger drops ripples in the water. Four services, a free quote form and a call or text button always in reach. The business name is made up.',
+      'A pool service site that follows one drop of water. It falls, splashes open a film of a backyard pool that ripples under your pointer, then rolls down the page and fills a pool at the end. A free quote form and a call or text button stay close by. The business name is made up.',
     techStack: ['Next.js', 'React', 'TypeScript', 'WebGL', 'GSAP'],
     liveUrl: 'https://saltglass-pool-spa.vercel.app',
     tone: '#1667c2',
     caseStudy: false,
     image: {
-      url: '/images/concept-sites/saltglass.webp',
-      alt: 'Saltglass Pool & Spa home page: the headline Clear water, every visit over deep blue pool water with bright ripples of light, and buttons to call or text',
+      url: '/images/concept-sites/saltglass-film.webp',
+      alt: 'Saltglass Pool & Spa home page: the headline Clear water, every visit over a backyard pool seen from above, with palm leaves, a swimmer and buttons to call or text',
       width: 1600,
       height: 1000,
     },
