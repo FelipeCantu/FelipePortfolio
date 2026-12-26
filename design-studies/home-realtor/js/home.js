@@ -34,11 +34,17 @@ const GLASS={x:1143.5/2400,y:428.5/1210,w:204/2400,h:183/1210}, TRIM={x:1118/240
 const wide=()=>innerWidth>=900;
 
 const V={w:1,h:1,vw:16,vh:9,base:null,p:0};
-function loadFilm(){
-  const m=innerHeight>innerWidth, c=navigator.connection;
-  V.vw=m?720:1920; V.vh=m?1280:1080;
+// sharp AV1 where the device decodes it in hardware, H.264 everywhere else
+async function loadFilm(){
+  const m=innerHeight>innerWidth, c=navigator.connection, name=m?'film-m':'film';
+  if(m){V.vw=1080;V.vh=1920;} else {V.vw=2560;V.vh=1440;}
   if(c&&c.saveData) return;
-  vid.src=m?'video/film-m.mp4':'video/film.mp4'; vid.load(); playFilm();
+  let av1=false;
+  try{
+    const i=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="av01.0.12M.08"',width:V.vw,height:V.vh,bitrate:8e6,framerate:30}});
+    av1=i.supported&&i.smooth&&i.powerEfficient;
+  }catch(e){}
+  vid.src=`video/${name}${av1?'-av1':''}.mp4`; vid.load(); playFilm();
 }
 const playFilm=()=>{const p=vid.src&&vid.play(); p&&p.catch(()=>{});};
 function sizeHero(){
@@ -112,12 +118,12 @@ function plotKey(){
   // fixed to a spot of the page: seen at height f of the screen when it gets there
   const spot=(docX,docY,f,len,rx,ry,rz,o)=>put(docY-f*sh,docX,f*sh,len,rx,ry,rz,o);
   if(d){
-    put(y0,vw*.795,sh*.52,sh*.62,.12,-.5,-.42,{shade:0});
-    put(y0+L*.17,vw*.8,sh*.56,sh*.5,.5,1.2,-1.1,{shade:0});
-    put(y0+L*.43,vw*.487,sh*.21,sh*.27,.05,6.05,.06);
-    put(y0+L*.55,vw*.487,sh*.22,sh*.27,.05,6.05,.06);
-    put(y0+L*.76,vw*.125,sh*.55,sh*.32,.1,6.75,.5);
-    put(y0+L,vw*.125,sh*.55,sh*.32,.1,6.9,.42);
+    put(y0,vw*.8,sh*.53,sh*.46,.12,-.5,-.42,{shade:0});
+    put(y0+L*.17,vw*.8,sh*.56,sh*.4,.5,1.2,-1.1,{shade:0});
+    put(y0+L*.43,vw*.487,sh*.24,sh*.25,.05,6.05,.06);
+    put(y0+L*.55,vw*.487,sh*.25,sh*.25,.05,6.05,.06);
+    put(y0+L*.76,vw*.125,sh*.55,sh*.28,.1,6.75,.5);
+    put(y0+L,vw*.125,sh*.55,sh*.28,.1,6.9,.42);
     const lh=box('.list-head'), hood=box('#hoods .h2'), map=box('.hood-grid .map'), ph=box('.about-photo'), mr=box('.about .more-row'), cg=box('.calc-grid'), bl=box('.blogs .sec-head'), q=box('.quotes'), cd=box('.cards');
     // it rests in the empty parts of the layout and slips behind the photos and the map in between
     spot(lh.x+lh.w*.51,lh.y+lh.h*.5,.42,sh*.22,.2,8.2,1.25);

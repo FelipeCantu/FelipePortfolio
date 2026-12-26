@@ -49,7 +49,13 @@ The headline says "Unlock", and the Figma split is a pair of doors. So the site 
    lock on the contact card, where it turns and light runs along the split. Its stops are in `plotKey()` in `js/home.js`,
    tied to page elements, so they follow layout changes.
 
-Films: `video/film.mp4` (wide) and `video/film-m.mp4` (upright). Fallbacks: no WebGL slides the two halves apart and
+Films, cut from the 4K originals: `video/film-av1.mp4` (2560x1440) and `video/film-m-av1.mp4` (1080x1920) where the device
+decodes AV1 in hardware, `video/film.mp4` (1080p) and `video/film-m.mp4` as H.264 everywhere else.
+
+Hero scale: from 900px up the hero is deliberately smaller than the Figma frame, and every size follows the window's
+height as well as its width (last desktop block in `css/home.css`), so it fits a laptop with browser bars.
+Checked at 1366x625, 1536x730 and 1920x945.
+ Fallbacks: no WebGL slides the two halves apart and
 leaves the key out; data saver keeps the still; reduced motion or no JavaScript gets the Figma poster and loads no film.
 The mouse arrow stays normal.
 
