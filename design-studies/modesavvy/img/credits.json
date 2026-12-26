@@ -1,6 +1,24 @@
 [
   {
     "files": [
+      "../video/film.mp4",
+      "film-poster.webp"
+    ],
+    "author": "olia danilevich",
+    "source": "https://www.pexels.com/video/woman-in-white-dress-walking-in-the-field-5120460/",
+    "license": "Pexels License"
+  },
+  {
+    "files": [
+      "../video/film-m.mp4",
+      "film-m-poster.webp"
+    ],
+    "author": "olia danilevich",
+    "source": "https://www.pexels.com/video/beautiful-woman-in-white-dress-walking-into-the-wheat-fields-5120828/",
+    "license": "Pexels License"
+  },
+  {
+    "files": [
       "hero-2000.webp",
       "hero-1000.webp",
       "hero-m.webp",

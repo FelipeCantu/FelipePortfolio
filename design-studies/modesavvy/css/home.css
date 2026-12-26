@@ -1,12 +1,54 @@
-/* ModeSavvy home page only: hero, welcome hem, wardrobe, pinned shop rail. */
-.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#1d140c;isolation:isolate}
-.hero-media{position:absolute;inset:0;z-index:-2}
-.hero-media img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:50% 60%}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
-  linear-gradient(180deg,rgba(18,8,6,.62) 0%,rgba(18,8,6,.38) 34%,rgba(18,8,6,.16) 58%,rgba(10,4,4,.5) 88%,rgba(10,4,4,.7) 100%)}
-.hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:clamp(130px,19vh,220px) var(--pad) 0;text-align:center}
-.hero h1{font-weight:200;font-size:clamp(28px,min(2.55vw,4.6vh),48px);line-height:1.2;letter-spacing:-.012em;max-width:19.5em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.25)}
-.hero-cta{display:flex;align-items:center;gap:clamp(18px,3vw,44px);margin-top:clamp(24px,4.4vh,48px)}
+/* ModeSavvy home page only: film hero and its scroll scene, welcome hem, wardrobe, pinned shop rail. */
+/* Layers in the page's own stacking order: section grounds and the film (0), silk canvas (1), copy and photos (2). */
+.silk{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;display:none}
+.act{position:relative}
+.film{position:absolute;left:0;right:0;top:0;height:100svh;min-height:640px;z-index:0;overflow:hidden}
+.film-clip,.film-move{position:absolute;inset:0}
+.film-clip{background:#e3dabd;overflow:hidden}
+.film-move{transform-origin:0 0}
+.film-move img,.film-move video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:36% 50%}
+.film-move video{opacity:0;transition:opacity .6s}
+.film-move video.on{opacity:1}
+.film-clip::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--scrim,1);background:
+  linear-gradient(180deg,rgba(44,12,10,.55) 0%,rgba(44,12,10,.2) 11%,rgba(44,12,10,0) 22%),
+  linear-gradient(270deg,rgba(44,12,10,.62) 0%,rgba(44,12,10,.5) 24%,rgba(44,12,10,.3) 44%,rgba(44,12,10,.1) 58%,rgba(44,12,10,0) 70%),
+  linear-gradient(0deg,rgba(24,6,6,.5) 0%,rgba(24,6,6,0) 34%)}
+.act-copy{position:relative}
+.hero{position:relative;z-index:2;height:100svh;min-height:640px}
+.hero-copy{position:absolute;left:54%;right:max(var(--pad),calc((100vw - var(--max))/2));top:0;bottom:12%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.hero h1{font-weight:300;font-size:clamp(28px,min(2.7vw,5vh),52px);line-height:1.17;letter-spacing:-.022em;max-width:15.5em;text-wrap:balance;text-shadow:0 1px 26px rgba(40,8,8,.45)}
+.hero-cta{display:flex;align-items:center;gap:clamp(18px,2.4vw,36px);margin-top:clamp(24px,4.4vh,44px)}
+.film-btn{position:absolute;left:max(var(--pad),calc((100vw - var(--max))/2));bottom:clamp(20px,4vh,40px);width:44px;height:44px;border-radius:50%;background:rgba(24,6,6,.45);display:grid;place-items:center;transition:background .3s}
+.film-btn[hidden]{display:none}
+.film-btn:hover{background:var(--crimson)}
+.film-btn i{width:10px;height:12px;border:solid #fff;border-width:0 3px}
+.film-btn.is-paused i{width:0;height:0;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
+
+/* the intro: silk over everything, the logotype drawn across the dress-shaped opening */
+.intro-mark{position:fixed;left:50%;top:50%;z-index:70;font-family:var(--script);font-size:clamp(96px,17vw,300px);line-height:1;white-space:nowrap;color:#fff;pointer-events:none;visibility:hidden;transform:translate(-50%,-50%);text-shadow:0 .02em .16em rgba(50,2,16,.6)}
+.intro-mark span{display:block;padding:.12em .2em .1em;margin:-.12em -.2em -.1em}
+.intro body{background:var(--crimson-d)}
+html.intro{overflow:hidden}
+.intro .film,.intro .film-btn{visibility:hidden}
+.intro.silk-on .film{visibility:visible}
+.intro .nav{opacity:0}
+
+/* the scene: film and copy each stick to the screen while the scroll turns one section into the next */
+.stage .silk{display:block}
+.stage .act{height:330svh}
+.stage .film,.stage .act-copy{position:sticky;top:0;height:100svh;min-height:0;overflow:clip}
+.stage .act-copy{z-index:2;margin-top:-100svh}
+.stage .hero,.stage .act .welcome{position:absolute;inset:0;height:auto;min-height:0;margin:0;background:none}
+.stage .act .welcome{visibility:hidden}
+.stage .act .hem,.stage .welcome-photo .frame img,.stage .welcome-photo .cap .cap-photo,html:not(.stage) .welcome-photo .cap .cap-film{display:none}
+.stage .welcome-photo .cap{color:#fff}
+.stage.at-top:not(.menu-open) .nav{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.stage .welcome-photo .frame{background:none}
+.stage .welcome-inner{height:100%;padding:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto auto;align-content:center;column-gap:24px;padding-top:40px}
+.stage .welcome-grid{display:contents}
+.stage .welcome h2{grid-column:1 / span 7;grid-row:1;align-self:end;max-width:none;text-wrap:balance}
+.stage .welcome-text{grid-column:1 / span 5;grid-row:2;margin-top:clamp(28px,5vh,56px);max-width:40ch}
+.stage .welcome-photo{grid-column:8 / span 5;grid-row:1 / span 2;margin:0;justify-self:end;width:min(100%,calc(70svh * 734 / 853))}
 
 .welcome{position:relative;z-index:2;margin-top:calc(var(--hem1) * -.56);background:linear-gradient(180deg,transparent 0,transparent calc(var(--hem1) - 2px),#000 calc(var(--hem1) - 2px))}
 .welcome .hem{top:0;height:var(--hem1)}
@@ -23,10 +65,10 @@
 .welcome-photo .cap a{display:inline-block;padding:3px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.4)}
 .welcome-photo .cap a:hover{text-decoration-color:#fff;color:#fff}
 
-.wardrobe{position:relative;z-index:3;background:var(--crimson);--top:clamp(60px,9vw,150px);padding-bottom:clamp(110px,12vw,200px)}
+.wardrobe{position:relative;background:var(--crimson);--top:clamp(60px,9vw,150px);padding-bottom:clamp(110px,12vw,200px)}
 .wardrobe::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 2px);background:#000}
 .wardrobe .hem{top:var(--top);height:var(--hem2)}
-.wardrobe-grid{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;align-items:start}
+.wardrobe-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;align-items:start}
 .wardrobe-photo{grid-column:2 / span 5;position:relative}
 .wardrobe-photo .frame{aspect-ratio:734/853;box-shadow:0 40px 80px -30px rgba(0,0,0,.55)}
 .inset{position:absolute;right:-14%;bottom:-12%;width:46%;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border:6px solid var(--crimson)}
@@ -40,9 +82,9 @@
 .facts b{display:block;color:#fff;font-size:clamp(22px,2vw,30px);font-weight:600;letter-spacing:-.02em}
 .curves{position:absolute;right:0;bottom:calc(var(--hem2) * -.4);width:min(70vw,980px);height:auto;z-index:4;pointer-events:none;overflow:visible}
 
-.match{position:relative;background:#000;overflow:hidden}
+.match{position:relative;z-index:2;overflow:hidden}
 .match-inner{min-height:100svh;display:flex;align-items:center;padding:clamp(88px,13svh,150px) 0 clamp(56px,8svh,110px)}
-.match-head{--lead:calc((100vw - min(100vw - var(--pad)*2, var(--max)))/2 + 1vw);position:relative;z-index:3;flex:0 0 calc(var(--lead) + clamp(320px,26vw,420px));align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-left:var(--lead);padding-right:32px;background:linear-gradient(90deg,#000 82%,rgba(0,0,0,0))}
+.match-head{--lead:calc((100vw - min(100vw - var(--pad)*2, var(--max)))/2 + 1vw);position:relative;z-index:3;flex:0 0 calc(var(--lead) + clamp(320px,26vw,420px));align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-left:var(--lead);padding-right:32px}
 .match-head h2{font-size:clamp(30px,min(2.7vw,5.4vh),48px);line-height:1.04;letter-spacing:-.035em;font-weight:700;max-width:8.5em}
 .match-head p{margin-top:18px;color:var(--muted);max-width:28ch;font-size:16px}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:28px}
@@ -51,6 +93,7 @@
 .progress{margin-top:22px;width:160px;height:1px;background:rgba(255,255,255,.2);overflow:hidden}
 .progress i{display:block;height:100%;background:var(--wheat);transform-origin:left;transform:scaleX(0)}
 .rail{flex:1;min-width:0;position:relative}
+@media (min-width:900px){.rail{padding-left:28px;margin-left:-28px;-webkit-mask:linear-gradient(90deg,transparent,#000 28px);mask:linear-gradient(90deg,transparent,#000 28px)}}
 .track{display:flex;gap:clamp(18px,2vw,32px);width:max-content;padding-right:var(--pad)}
 
 @media (max-width:899px){
@@ -73,11 +116,7 @@
   .match .card{width:min(72vw,320px);scroll-snap-align:start}
 }
 @media (max-width:560px){
-  .hero{min-height:600px}
-  .hero-copy{padding-top:clamp(110px,16vh,160px)}
-  .hero-media img{object-position:38% 50%}
-  .hero h1{font-size:clamp(24px,6.6vw,30px)}
-  .hero-cta{flex-direction:column;gap:10px}
+  .hero,.film{min-height:600px}
   .welcome{--hem1:440px;margin-top:-200px}
   .welcome-inner{padding-top:70px}
   .welcome-text{font-size:17px}
@@ -85,3 +124,30 @@
 @media (prefers-reduced-motion:reduce){
   .rail-scroll{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 }
+/* upright screens use the upright film: the copy sits under her, on the wheat */
+@media (max-aspect-ratio:1/1){
+  .film-move img,.film-move video{object-position:50% 30%}
+  .film-clip::after{background:linear-gradient(180deg,rgba(44,12,10,.5),rgba(44,12,10,0) 16%),linear-gradient(0deg,rgba(30,7,7,.88) 0%,rgba(30,7,7,.7) 34%,rgba(30,7,7,.34) 50%,rgba(30,7,7,0) 66%)}
+  .hero-copy{left:var(--pad);right:var(--pad);bottom:clamp(76px,12svh,120px);justify-content:flex-end}
+  .hero h1{font-size:clamp(25px,6.7vw,44px)}
+  .film-btn{left:auto;right:var(--pad);bottom:20px}
+  .intro-mark{font-size:clamp(84px,25vw,220px)}
+}
+@media (max-width:899px) and (max-aspect-ratio:1/1){
+  .stage .welcome-inner{display:flex;flex-direction:column;justify-content:center;padding-top:64px}
+  .stage .welcome-grid{display:contents}
+  .stage .welcome h2{align-self:flex-start}
+  .stage .welcome-photo{order:2;align-self:flex-end;width:min(66%,calc(40svh * 734 / 853));margin-top:22px}
+  .stage .welcome-text{order:3;font-size:16px;margin-top:20px;max-width:none}
+  .stage .welcome-text p+p{display:none}
+  .stage .welcome-text .textlink{margin-top:8px}
+}
+/* phones on their side: two columns, shorter copy */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  .stage .welcome h2{font-size:clamp(30px,10vh,44px)}
+  .stage .welcome-text{font-size:15px;margin-top:16px}
+  .stage .welcome-text p+p{display:none}
+  .stage .welcome-text .textlink{margin-top:6px}
+}
+/* without the scroll scene the crimson hem starts just under the film, so let the film run a little longer */
+html:not(.stage) .film{height:calc(100svh + 48px)}

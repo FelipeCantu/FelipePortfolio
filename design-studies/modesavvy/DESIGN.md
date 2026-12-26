@@ -36,6 +36,24 @@ Motion verb: "sway like silk": long eases, curves that overshoot gently, fills t
 Screenshot:  The cyclist in the wheat with the crimson hem cutting across, headline riding on it.
 ```
 
+## The filmed opening and scroll scene (home, December 2026)
+
+The hem became real cloth. `js/silk.js` draws crimson satin in one WebGL2 canvas that sits between the
+section grounds (layer 0) and the copy and photos (layer 2).
+
+1. **Intro, about 4 seconds, once per session** (`/?intro` replays it): satin covers the page, a dress-shaped cut
+   parts in the middle with the film playing inside, and the script logotype is written across it. The dress
+   then opens until the film fills the screen and the logotype flies to its place in the nav. A tap, key or
+   scroll speeds it up. The neckline of the dress draws the M.
+2. **Scroll, 330svh sticky act**: the hero copy leaves, the ribbon swells and sweeps the screen, and the film is
+   cut down behind it to the photo frame of "Discover the perfect dress", still playing.
+3. **The ribbon travels on**: it drapes down the wardrobe section and runs behind the shop rail. Its shapes are the
+   poses `WIDE` and `TALL` in `js/home.js`: nine points of x, y, half width, twist and depth, blended by scroll.
+
+Films: `video/film.mp4` (wide) and `video/film-m.mp4` (upright), looped with a one second dissolve and graded warm.
+Fallbacks: no WebGL2 gets the film with the SVG hems; reduced motion gets a still and the SVG hems, and never
+loads the video; no JavaScript gets the still.
+
 ## System
 
 Palette
