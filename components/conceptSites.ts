@@ -4,7 +4,7 @@ import type { ShowcaseProject } from '@/components/ProjectIndex'
  * Self-started sites, each on its own Vercel project. They have no case study,
  * so their rows link straight to the live site. None is client work, and the
  * copy has to keep saying so: DROIDA is a real band that did not commission
- * its site, and the other two are shown under made-up business names.
+ * its site, and Saltglass is shown under a made-up business name.
  */
 export const CONCEPT_SITES: ShowcaseProject[] = [
   {
@@ -43,26 +43,6 @@ export const CONCEPT_SITES: ShowcaseProject[] = [
     image: {
       url: '/images/concept-sites/saltglass.webp',
       alt: 'Saltglass Pool & Spa home page: the headline Clear water, every visit over deep blue pool water with bright ripples of light, and buttons to call or text',
-      width: 1600,
-      height: 1000,
-    },
-  },
-  {
-    _id: 'concept-halfmoon',
-    title: 'Halfmoon Vapor',
-    slug: 'halfmoon',
-    role: 'Design and front-end build',
-    status: 'designStudy',
-    date: '2026',
-    excerpt:
-      'An online vape shop for adults 21 and over, wrapped in amber smoke that you push aside to see the range. An age check at the door, a full product catalog and a bag. The store name is made up and ordering is switched off.',
-    techStack: ['Next.js', 'React', 'TypeScript', 'Sanity', 'WebGL'],
-    liveUrl: 'https://halfmoon-vapor.vercel.app',
-    tone: '#f2a654',
-    caseStudy: false,
-    image: {
-      url: '/images/concept-sites/halfmoon.webp',
-      alt: 'Halfmoon Vapor home page: the name in large condensed white letters over amber smoke, beside a row of colorful disposable vapes',
       width: 1600,
       height: 1000,
     },
