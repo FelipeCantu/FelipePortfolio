@@ -36,14 +36,14 @@ export const DESIGN_STUDIES: ShowcaseProject[] = [
     status: 'designStudy',
     date: '2026',
     excerpt:
-      'A real estate site built from my Figma frame: a house straddles the white and lavender split, then scrolling carries you across the line to the featured home. Live listing filters, a map and a payment calculator. The brand is made up.',
-    techStack: ['HTML', 'CSS', 'GSAP', 'Lenis'],
+      'A real estate site built from my Figma frame. A brass key unlocks two doors onto a film, scrolling backs you out through the lit window of the featured home, and the key travels down the page to one last lock. Live listing filters, a map and a payment calculator. The brand is made up.',
+    techStack: ['HTML', 'CSS', 'GSAP', 'Three.js'],
     liveUrl: 'https://home-realtor-design.vercel.app',
     tone: '#8b86ee',
     caseStudy: false,
     image: {
-      url: '/images/design-studies/home-realtor.webp',
-      alt: 'Home Realtor home page: the headline Unlock Your Dream Home with Home Realtor Realty beside a photo of a two-storey house crossing into a lavender panel',
+      url: '/images/design-studies/home-realtor-key.webp',
+      alt: 'Home Realtor home page: a large brass key with a house-shaped handle over a film of a warm dining room, beside the headline Unlock Your Dream Home with Home Realtor Realty',
       width: 1600,
       height: 1000,
     },
