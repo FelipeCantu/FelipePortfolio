@@ -168,16 +168,6 @@ if(!reduce){
     const ws=SplitText.create(word,{type:'chars'});
     gsap.from(ws.chars,{yPercent:60,rotate:()=>gsap.utils.random(-14,14),opacity:0,duration:1.6,stagger:.05,ease:'elastic.out(1,.6)',scrollTrigger:{trigger:'footer',start:'top 80%',once:true}});
   }
-
-  /* pointer ring (augments the native cursor) */
-  if(matchMedia('(pointer:fine)').matches){
-    const ring=$('#ring');
-    const xTo=gsap.quickTo(ring,'x',{duration:.45,ease:'power3'}), yTo=gsap.quickTo(ring,'y',{duration:.45,ease:'power3'});
-    let shown=false;
-    addEventListener('pointermove',e=>{xTo(e.clientX);yTo(e.clientY);if(!shown){shown=true;gsap.set(ring,{x:e.clientX,y:e.clientY});gsap.to(ring,{opacity:1,duration:.4});}},{passive:true});
-    document.addEventListener('pointerover',e=>{gsap.to(ring,{scale:e.target.closest('a,button,select,label,.card-media')?1.9:1,duration:.5,ease:'expo.out'});});
-    document.addEventListener('pointerleave',()=>gsap.to(ring,{opacity:0,duration:.3}));
-  }
 }
 addEventListener('load',()=>ScrollTrigger.refresh());
 })();
