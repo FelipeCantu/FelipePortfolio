@@ -47,7 +47,7 @@ function studio(renderer) {
   const sc = new Scene(), box = new BoxGeometry(1, 1, 1);
   const add = (c, k, x, y, z, w, h, d) => { const m = new Mesh(box, new MeshBasicMaterial({ color: new Color(c).multiplyScalar(k), side: DoubleSide })); m.position.set(x, y, z); m.scale.set(w, h, d); sc.add(m); };
   const room = new Mesh(box, new MeshBasicMaterial({ color: new Color(0x5c4c48), side: BackSide })); room.scale.setScalar(20); sc.add(room);
-  add(0xffffff, 9, -6, 5, 4, .2, 7, 2.2); add(0xffffff, 5, 1.5, 8, 2, 6, .2, 3); add(0xffc070, 7, 7, 1, 3, .2, 5, 3);
+  add(0xffdfae, 2.6, -6, 5, 4, .2, 7, 2.2); add(0xffffff, 5, 1.5, 8, 2, 6, .2, 3); add(0xffc070, 7, 7, 1, 3, .2, 5, 3);
   add(LAV, 2.2, -8, -1, -3, .2, 9, 8); add(0x4a3018, 1, 0, -8, 0, 18, .3, 18); add(0xffdca6, 1.1, 0, 1, 9.6, 18, 12, .2); add(0xffd698, 2.6, 3.4, 2, 9, 1.6, 9, .2); add(0xffe6bf, 2.4, -4.6, 3, 9, 2.6, 6, .2); add(0x120c10, 1, -.9, -1, 9, 1.3, 9, .2);
   const pm = new PMREMGenerator(renderer), t = pm.fromScene(sc, .025).texture; pm.dispose(); return t;
 }
@@ -68,7 +68,7 @@ export function create(canvas) {
   const brass = new MeshPhysicalMaterial({ color: 0xe9b45c, metalness: 1, roughness: .19, clearcoat: .5, clearcoatRoughness: .12 });
   const key = buildKey(brass); scene.add(key);
 
-  const sun = new DirectionalLight(0xfff1dc, 1.6); sun.position.set(-3, 5, 7); sun.castShadow = true;
+  const sun = new DirectionalLight(0xffe2b4, 1.1); sun.position.set(-3, 5, 7); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -.0008; scene.add(sun, sun.target);
   const wall = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ color: 0x1a1650, opacity: .22, depthWrite: false })); wall.receiveShadow = true; wall.position.z = -.5; scene.add(wall);
   // hides the part of the key that is inside the lock on the contact card
