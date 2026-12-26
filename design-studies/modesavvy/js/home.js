@@ -5,19 +5,23 @@ const MS=window.MS, {$,$$,D,reduce}=MS, html=document.documentElement;
 
 /* ---------- rail filter (deep-links into the shop) ---------- */
 const chips=$$('.match .chip'), cards=$$('#track .card'), countEl=$('#count'), more=$('#railMore');
-const total=cards.length;
+const total=cards.length, track=$('#track');
+let filterRun=0;
 function applyFilter(f){
   const state=MS.motion&&window.Flip&&!reduce?Flip.getState(cards):null;
+  const run=++filterRun, w=track.offsetWidth, h=track.offsetHeight;
   let shown=0;
   cards.forEach(c=>{const on=f==='all'||c.dataset.occ.split(' ').includes(f);c.classList.toggle('is-hidden',!on);if(on)shown++;});
   const occ=D.occasions.find(o=>o.id===f);
   countEl.textContent=f==='all'?`Showing all ${total} dresses`:`Showing ${shown} of ${total} dresses`;
   more.href=f==='all'?'/shop':'/shop?occasion='+f;
   more.querySelectorAll('.roll span').forEach(s=>s.textContent=f==='all'?'Shop all dresses':`Shop ${occ.name.toLowerCase()} dresses`);
-  if(state){Flip.from(state,{duration:.8,ease:'power3.inOut',scale:true,absolute:true,
+  /* Flip lifts the cards out of the flow while they move, so hold the rail open or it collapses and hides them */
+  if(state){track.style.minWidth=w+'px';track.style.minHeight=h+'px';
+    Flip.from(state,{duration:.8,ease:'power3.inOut',scale:true,absolute:true,
     onEnter:els=>gsap.fromTo(els,{opacity:0,scale:.9},{opacity:1,scale:1,duration:.7,ease:'power3.out'}),
     onLeave:els=>gsap.to(els,{opacity:0,scale:.9,duration:.4}),
-    onComplete:()=>ScrollTrigger.refresh()});}
+    onComplete:()=>{if(run!==filterRun)return;track.style.minWidth=track.style.minHeight='';ScrollTrigger.refresh();}});}
   else if(window.ScrollTrigger) ScrollTrigger.refresh();
 }
 chips.forEach(b=>b.addEventListener('click',()=>{
@@ -227,7 +231,7 @@ if(!reduce)$$('[data-draw]').forEach((p,i)=>{
 gsap.matchMedia().add({desk:'(min-width: 900px)',motion:'(prefers-reduced-motion: no-preference)'},ctx=>{
   const {desk,motion}=ctx.conditions;
   if(!desk||!motion)return;
-  const track=$('#track'), rail=$('#rail'), bar=$('#bar');
+  const rail=$('#rail'), bar=$('#bar');
   const dist=()=>Math.max(0,track.scrollWidth-rail.clientWidth);
   gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{id:'rail',trigger:'.match',start:'top top',end:()=>'+='+Math.max(dist(),innerHeight*.4),pin:true,scrub:1,invalidateOnRefresh:true,
     onUpdate:s=>gsap.set(bar,{scaleX:s.progress})}});
