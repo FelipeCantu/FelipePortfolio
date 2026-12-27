@@ -232,7 +232,7 @@ gsap.matchMedia().add({desk:'(min-width: 900px)',motion:'(prefers-reduced-motion
   const {desk,motion}=ctx.conditions;
   if(!desk||!motion)return;
   const rail=$('#rail'), bar=$('#bar');
-  const dist=()=>Math.max(0,track.scrollWidth-rail.clientWidth);
+  const dist=()=>Math.max(0,track.scrollWidth-(rail.clientWidth-parseFloat(getComputedStyle(rail).paddingLeft)));
   gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{id:'rail',trigger:'.match',start:'top top',end:()=>'+='+Math.max(dist(),innerHeight*.4),pin:true,scrub:1,invalidateOnRefresh:true,
     onUpdate:s=>gsap.set(bar,{scaleX:s.progress})}});
   gsap.from('#track .card',{x:120,opacity:0,duration:1.3,stagger:.07,scrollTrigger:{trigger:'.match',start:'top 70%',once:true}});

@@ -65,7 +65,7 @@ html.intro{overflow:hidden}
 .welcome-photo .cap a{display:inline-block;padding:3px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.4)}
 .welcome-photo .cap a:hover{text-decoration-color:#fff;color:#fff}
 
-.wardrobe{position:relative;background:var(--crimson);--top:clamp(60px,9vw,150px);padding-bottom:clamp(110px,12vw,200px)}
+.wardrobe{position:relative;overflow:clip;background:var(--crimson);--top:clamp(60px,9vw,150px);padding-bottom:clamp(110px,12vw,200px)}
 .wardrobe::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 2px);background:#000}
 .wardrobe .hem{top:var(--top);height:var(--hem2)}
 .wardrobe-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;align-items:start}
@@ -93,7 +93,8 @@ html.intro{overflow:hidden}
 .progress{margin-top:22px;width:160px;height:1px;background:rgba(255,255,255,.2);overflow:hidden}
 .progress i{display:block;height:100%;background:var(--wheat);transform-origin:left;transform:scaleX(0)}
 .rail{flex:1;min-width:0;position:relative}
-@media (min-width:900px){.rail{padding-left:28px;margin-left:-28px;-webkit-mask:linear-gradient(90deg,transparent,#000 28px);mask:linear-gradient(90deg,transparent,#000 28px)}}
+/* a long soft fade where the cards leave, so a name fades out instead of being cut mid-word */
+@media (min-width:900px){.rail{--fade:clamp(72px,7vw,112px);padding-left:var(--fade);margin-left:calc(var(--fade) * -.5);-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fade));mask:linear-gradient(90deg,transparent,#000 var(--fade))}}
 .track{display:flex;gap:clamp(18px,2vw,32px);width:max-content;padding-right:var(--pad)}
 
 @media (max-width:899px){
@@ -151,3 +152,6 @@ html.intro{overflow:hidden}
 }
 /* without the scroll scene the crimson hem starts just under the film, so let the film run a little longer */
 html:not(.stage) .film{height:calc(100svh + 48px)}
+/* without the scroll scene on upright screens, start the welcome heading below the hero buttons, not on top of them */
+@media (max-aspect-ratio:1/1){html:not(.stage) .welcome-inner{padding-top:calc(var(--hem1) * .56 + 20px)}}
+@media (max-width:560px) and (max-aspect-ratio:1/1){html:not(.stage) .welcome-inner{padding-top:220px}}
