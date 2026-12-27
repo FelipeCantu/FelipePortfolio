@@ -33,5 +33,61 @@
   "source": "https://unsplash.com/photos/three-juice-cups-9GyZ5Gamlag",
   "license": "Unsplash License",
   "embedded_from": "images.unsplash.com/photo-1566741028087-b8c687588d3d"
+ },
+ {
+  "slot": "dawn",
+  "author": "Cameron McPhee",
+  "source": "https://unsplash.com/photos/gray-and-white-gasoline-station-during-golden-hour-2Fli_d8TnVc",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1568103808562-de655e008baf"
+ },
+ {
+  "slot": "night",
+  "author": "Hans Eiskonen",
+  "source": "https://unsplash.com/photos/a-gas-station-at-night-with-no-people-around-OnmOFmwTlP0",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1695561324569-5e47c76dc0a3"
+ },
+ {
+  "slot": "chips",
+  "author": "Gabriel Dalton",
+  "source": "https://unsplash.com/photos/a-close-up-of-a-person-holding-a-bag-of-chips-PZcJYOCfocA",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1674747497867-6cb150b3cb84"
+ },
+ {
+  "slot": "basket",
+  "author": "American Jael",
+  "source": "https://unsplash.com/photos/a-basket-filled-with-three-tacos-covered-in-toppings-G8L9Hi2ZyXk",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1719948515819-71265e1abb0d"
+ },
+ {
+  "slot": "tray",
+  "author": "Stephen Han",
+  "source": "https://unsplash.com/photos/a-tray-of-food-sitting-on-top-of-a-table-e3ozPgnBvJ4",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1738717307104-6a6042efb83b"
+ },
+ {
+  "slot": "table",
+  "author": "Rebecca Peterson-Hall",
+  "source": "https://unsplash.com/photos/white-and-red-disposable-containers-6UvnhCnn0l4",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1569681075216-05d5047cd442"
+ },
+ {
+  "slot": "hot",
+  "author": "Jarritos Mexican Soda",
+  "source": "https://unsplash.com/photos/yellow-and-red-labeled-plastic-cup-egtAQVYK_VQ",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1613585269383-3e68182bdb23"
+ },
+ {
+  "slot": "sprinkle",
+  "author": "Kristi Johnson",
+  "source": "https://unsplash.com/photos/person-holding-brown-box-with-vegetable-salad-2gUUV_-n4i8",
+  "license": "Unsplash License",
+  "embedded_from": "images.unsplash.com/photo-1619562332878-45a01650f89a"
  }
 ]

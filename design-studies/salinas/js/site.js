@@ -60,7 +60,7 @@
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && top.classList.contains('nav-open')) { menu(false); burger.focus() } })
   const strip = $('.concept'); new ResizeObserver(() => h.style.setProperty('--strip', strip.offsetHeight + 'px')).observe(strip)
   let ly = scrollY
-  const act = $('.act')
+  const act = $('.beat')
   const onScroll = () => {
     const y = scrollY, end = act ? act.offsetTop + act.offsetHeight - 80 : 0
     top.classList.toggle('solid', !act || y > end)
@@ -80,7 +80,7 @@
     const lenis = (S.lenis = new Lenis({ lerp: 0.12, anchors: true }))
     lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0)
   }
-  /* headings come up like a price panel sliding into its frame */
+  /* headings lift into place */
   const rises = []
   function lines(el) {
     const words = []; el.dataset.txt = el.innerHTML

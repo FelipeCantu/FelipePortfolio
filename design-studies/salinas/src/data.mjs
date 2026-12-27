@@ -26,13 +26,13 @@ export const MENU = [
     I('birria-ball', 'Birria Ball', 'Birria Ball', 5, 'Birria, rice and cheese, rolled in Hot Cheetos, with cheese sauce.', 'Birria, arroz y queso, empanizada en Hot Cheetos, con salsa de queso.'),
     I('wings', 'Wings', 'Alitas', 12, 'Birria, lemon, hot or BBQ.', 'Birria, limón, picante o BBQ.', true),
   ] },
-  { id: 'build', en: 'Build your own', es: 'Arma el tuyo', items: [
+  { id: 'build', photo: 'chips', en: 'Build your own', es: 'Arma el tuyo', items: [
     I('walking-5', '$5 Walking Taco', 'Walking Taco de $5', 5, 'Pick your chips and we fill the bag.', 'Escoge tus papitas y te llenamos la bolsa.'),
     I('walking-10', '$10 Walking Taco', 'Walking Taco de $10', 10, 'The same idea in the bigger size.', 'La misma idea, en tamaño grande.'),
     I('byo-burrito', 'Burrito', 'Burrito', 14.41), I('byo-bowl', 'Burrito Bowl', 'Burrito bowl', 14.41), I('byo-nachos', 'Nachos', 'Nachos', 14.41),
     I('byo-quesadilla', 'Quesadilla', 'Quesadilla', 14.41), I('byo-fries', 'Loaded Fries', 'Papas cargadas', 14.41),
   ] },
-  { id: 'hot', en: 'Hot Cheetos menu', es: 'Menú Hot Cheetos', items: [
+  { id: 'hot', photo: 'sprinkle', en: 'Hot Cheetos menu', es: 'Menú Hot Cheetos', items: [
     I('hc-burrito', 'Hot Cheetos Burrito', 'Burrito Hot Cheetos', 15.7, 'Meat, melted cheese and Flamin’ Hot Cheetos.', 'Carne, queso fundido y Flamin’ Hot Cheetos.'),
     I('hc-quesadilla', 'Hot Cheetos Quesadilla', 'Quesadilla Hot Cheetos', 15.7, 'A cheese quesadilla dusted red.', 'Quesadilla de queso espolvoreada de rojo.'),
     I('hc-nachos', 'Hot Cheetos Nachos', 'Nachos Hot Cheetos', 15.7, 'Topped with meat, cheese and crema.', 'Con carne, queso y crema.'),
@@ -63,4 +63,12 @@ export const PHOTOS = {
   burrito: { id: 'photo-1662146469183-c4fb7ec31345', by: 'Brian Wangenheim', url: 'https://unsplash.com/photos/a-plate-of-food-4G4WZ0IsmZc', en: 'A breakfast burrito cut open to show egg and bacon, with a cup of salsa', es: 'Un burrito de desayuno abierto, con huevo y tocino, y un vasito de salsa' },
   chilaquiles: { id: 'photo-1633372363856-f2fe2669a26e', by: 'Alexandra Mendívil', url: 'https://unsplash.com/photos/a-pan-filled-with-food-next-to-two-cups-of-coffee-5sD2TgDZOxA', en: 'Chilaquiles in a black pan with a fried egg, avocado and cilantro', es: 'Chilaquiles en un sartén negro con huevo estrellado, aguacate y cilantro' },
   aguas: { id: 'photo-1566741028087-b8c687588d3d', by: 'Creative Headline', url: 'https://unsplash.com/photos/three-juice-cups-9GyZ5Gamlag', en: 'Three aguas frescas in to-go cups on a wooden counter', es: 'Tres aguas frescas en vasos para llevar sobre un mostrador de madera' },
+  dawn: { place: true, id: 'photo-1568103808562-de655e008baf', by: 'Cameron McPhee', url: 'https://unsplash.com/photos/gray-and-white-gasoline-station-during-golden-hour-2Fli_d8TnVc', en: 'Fuel pumps under a small lit canopy, with a red and orange sky behind them', es: 'Bombas de gasolina bajo un techo iluminado, con el cielo rojo y naranja detrás' },
+  night: { place: true, id: 'photo-1695561324569-5e47c76dc0a3', by: 'Hans Eiskonen', url: 'https://unsplash.com/photos/a-gas-station-at-night-with-no-people-around-OnmOFmwTlP0', en: 'A gas station at night, its orange canopy lit over empty pumps', es: 'Una gasolinera de noche, con el techo naranja iluminado sobre las bombas vacías' },
+  chips: { crop: 'crop=focalpoint&amp;fp-x=.56&amp;fp-y=.5', id: 'photo-1674747497867-6cb150b3cb84', by: 'Gabriel Dalton', url: 'https://unsplash.com/photos/a-close-up-of-a-person-holding-a-bag-of-chips-PZcJYOCfocA', en: 'Looking down into an open bag of seasoned chips', es: 'Una bolsa abierta de papitas enchiladas, vista desde arriba' },
+  basket: { crop: 'crop=focalpoint&amp;fp-x=.5&amp;fp-y=.5', id: 'photo-1719948515819-71265e1abb0d', by: 'American Jael', url: 'https://unsplash.com/photos/a-basket-filled-with-three-tacos-covered-in-toppings-G8L9Hi2ZyXk', en: 'Three street tacos with onion, cilantro and lime in a basket lined with red checked paper', es: 'Tres tacos con cebolla, cilantro y limón en una canasta con papel de cuadros rojos' },
+  tray: { crop: 'crop=focalpoint&amp;fp-x=.48&amp;fp-y=.52', id: 'photo-1738717307104-6a6042efb83b', by: 'Stephen Han', url: 'https://unsplash.com/photos/a-tray-of-food-sitting-on-top-of-a-table-e3ozPgnBvJ4', en: 'A foil tray packed with street tacos, cucumber and bags of salsa', es: 'Una charola llena de tacos, pepino y bolsitas de salsa' },
+  table: { crop: 'crop=focalpoint&amp;fp-x=.42&amp;fp-y=.7', id: 'photo-1569681075216-05d5047cd442', by: 'Rebecca Peterson-Hall', url: 'https://unsplash.com/photos/white-and-red-disposable-containers-6UvnhCnn0l4', en: 'Tacos on red tortillas in checked paper trays on a red table', es: 'Tacos en tortilla roja, en charolitas de papel sobre una mesa roja' },
+  hot: { crop: 'crop=focalpoint&amp;fp-x=.56&amp;fp-y=.66', id: 'photo-1613585269383-3e68182bdb23', by: 'Jarritos Mexican Soda', url: 'https://unsplash.com/photos/yellow-and-red-labeled-plastic-cup-egtAQVYK_VQ', en: 'A cup of corn over a plate of red crunchy cheese snacks, covered in cheese sauce and crema', es: 'Un vaso de elote sobre un plato de frituras rojas de queso, con salsa de queso y crema' },
+  sprinkle: { tall: true, crop: 'crop=focalpoint&amp;fp-x=.5&amp;fp-y=.6', id: 'photo-1619562332878-45a01650f89a', by: 'Kristi Johnson', url: 'https://unsplash.com/photos/person-holding-brown-box-with-vegetable-salad-2gUUV_-n4i8', en: 'A hand crumbling red hot chips over a box of corn, cheese and cilantro', es: 'Una mano desmorona frituras picantes sobre una caja con elote, queso y cilantro' },
 }
