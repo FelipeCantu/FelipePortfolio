@@ -247,7 +247,7 @@ export function createScene(canvas, opts = {}) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
   const small = Math.min(innerWidth, innerHeight) < 700
   const scene = new Scene(); scene.fog = new Fog('#000', 22, 95)
-  const cam = new PerspectiveCamera(38, 1, 0.1, 400)
+  const cam = new PerspectiveCamera(38, 1, 0.3, 400)
   const glow = glowTexture()
   const sky = { top: new Color(), mid: new Color(), hor: new Color(), sun: new Color(), night: 1 }
 
@@ -346,18 +346,18 @@ export function createScene(canvas, opts = {}) {
   const sign = new Group(); scene.add(sign)
   const W = 3.62, H = W * (SH / SW), Y0 = 1.75
   const steel = new MeshStandardMaterial({ color: '#dcd3bd', roughness: 0.45, metalness: 0.3 })
-  for (const x of [-1.05, 1.05]) { const p = new Mesh(new BoxGeometry(0.3, 6.4, 0.3), steel); p.position.set(x, 3.2, -0.06); p.castShadow = true; sign.add(p) }
+  for (const x of [-1.05, 1.05]) { const p = new Mesh(new BoxGeometry(0.3, 1.78, 0.3), steel); p.position.set(x, 0.89, -0.06); p.castShadow = true; sign.add(p) }
   const plinth = new Mesh(new BoxGeometry(3.7, 0.55, 1.3), new MeshStandardMaterial({ color: '#8e3324', roughness: 0.95 })); plinth.position.y = 0.27; plinth.castShadow = true; sign.add(plinth)
   const rrShape = (w, h, r) => { const s = new Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s }
   const cab = new Mesh(new ExtrudeGeometry(rrShape(W, H, 0.27), { depth: 0.5, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }), new MeshStandardMaterial({ color: '#9c1f15', roughness: 0.5 }))
   cab.position.set(0, Y0 + H / 2, -0.31); cab.castShadow = true; sign.add(cab)
   const faceC = canvas2d(SW, SH), fg = faceC.getContext('2d'), faceT = texture(faceC, renderer.capabilities.getMaxAnisotropy())
   const faceM = new MeshBasicMaterial({ map: faceT, transparent: true, toneMapped: false })
-  const face = new Mesh(new PlaneGeometry(W, H), faceM); face.position.set(0, Y0 + H / 2, 0.245); sign.add(face)
+  const face = new Mesh(new PlaneGeometry(W, H), faceM); face.position.set(0, Y0 + H / 2, 0.265); sign.add(face)
   /* clock under the cabinet */
   const CW = 2.3, CH = 0.74, clkC = canvas2d(690, 222), cg = clkC.getContext('2d'), clkT = texture(clkC, 16)
   const clkBox = new Mesh(new BoxGeometry(CW + 0.16, CH + 0.16, 0.46), new MeshStandardMaterial({ color: C.blue, roughness: 0.5 })); clkBox.position.set(0, 1.18, -0.02); clkBox.castShadow = true; sign.add(clkBox)
-  const clk = new Mesh(new PlaneGeometry(CW, CH), new MeshBasicMaterial({ map: clkT, toneMapped: false })); clk.position.set(0, 1.18, 0.22); sign.add(clk)
+  const clk = new Mesh(new PlaneGeometry(CW, CH), new MeshBasicMaterial({ map: clkT, toneMapped: false })); clk.position.set(0, 1.18, 0.235); sign.add(clk)
   /* arrow with chasing bulbs, sweeping down to the shop */
   const curve = (t) => { const a = lerp(0.42, 2.55, t); return new Vector2(Math.cos(a) * 2.35 - 0.35, Y0 + H - 0.35 + Math.sin(a) * 1.62) }
   const N = 40, L = [], Rr = []
