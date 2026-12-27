@@ -20,17 +20,19 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600
 
-/** Slugs that lead the list, in this order. Everything else keeps its usual place below them. */
+/** Slugs that lead and close the list, each in this order. Everything else keeps its usual place between them. */
 const LEAD_SLUGS = ['modesavvy', 'saltglass', 'home-realtor']
+const LAST_SLUGS = ['anakupto', 'new-meridian']
 
-function leadFirst(projects: ShowcaseProject[]) {
-  const lead = LEAD_SLUGS.flatMap((slug) => projects.filter((p) => p.slug === slug))
-  return [...lead, ...projects.filter((p) => !LEAD_SLUGS.includes(p.slug))]
+function arrange(projects: ShowcaseProject[]) {
+  const pick = (slugs: string[]) => slugs.flatMap((slug) => projects.filter((p) => p.slug === slug))
+  const rest = projects.filter((p) => !LEAD_SLUGS.includes(p.slug) && !LAST_SLUGS.includes(p.slug))
+  return [...pick(LEAD_SLUGS), ...rest, ...pick(LAST_SLUGS)]
 }
 
 export default async function PortfolioPage() {
   const showcase: ShowcaseProject[] = await sanity.fetch(SHOWCASE_PROJECTS_QUERY)
-  const projects = leadFirst([...showcase, ...CONCEPT_SITES, ...DESIGN_STUDIES])
+  const projects = arrange([...showcase, ...CONCEPT_SITES, ...DESIGN_STUDIES])
   return (
     <>
       <ProjectIndex projects={projects} />
