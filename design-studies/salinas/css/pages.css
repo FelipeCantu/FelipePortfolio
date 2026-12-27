@@ -6,7 +6,7 @@
 .find{margin-top:30px;max-width:560px}.find input{width:100%;height:62px;border:0;border-radius:16px;background:#fff;color:var(--ink);padding:0 22px;font-size:19px;font-weight:500}.find input::placeholder{color:#6d614e}.find-n{min-height:26px;margin-top:8px;font-weight:600;font-size:15px}
 .cats{position:sticky;top:0;z-index:30;background:var(--yellow);transition:top .4s var(--ease)}
 .top:not(.away)~main .cats{top:76px}
-.cats-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px max(calc(var(--pad) - 14px),calc((100vw - 1480px)/2 + var(--pad) - 14px))}
+.cats-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px max(calc(var(--pad) - 14px),calc(50% - 740px + var(--pad) - 14px))}
 .cats a{flex:none;font-weight:700;text-decoration:none;padding:12px 14px;border-radius:11px;transition:background-color .2s}.cats a:hover{background:#14110d14}.cats a.on{background:var(--ink);color:#fff}
 .menu-l{padding-block:clamp(20px,3vw,48px) clamp(64px,8vw,130px)}
 .cat{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:20px clamp(28px,5vw,90px);padding-block:clamp(36px,4.4vw,72px);border-bottom:3px solid #14110d1c;scroll-margin-top:0}

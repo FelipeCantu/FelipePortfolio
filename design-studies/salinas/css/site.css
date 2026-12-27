@@ -46,7 +46,7 @@ h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}
 /* concept strip and header */
 .concept{background:var(--ink);color:#f3e9d3;font-size:14px;line-height:1.35;position:relative;z-index:41}
 .concept p{padding:9px var(--pad);max-width:1480px;margin:auto}.concept b{color:var(--yellow);font-weight:700}.concept a{text-underline-offset:3px;padding:4px 0}
-.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:clamp(16px,2.6vw,44px);padding:12px max(var(--pad),calc((100vw - 1480px)/2 + var(--pad)));background:var(--blue);color:#fff;transition:background-color .35s,transform .4s var(--ease)}
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:clamp(16px,2.6vw,44px);padding:12px max(var(--pad),calc(50% - 740px + var(--pad)));background:var(--blue);color:#fff;transition:background-color .35s,transform .4s var(--ease)}
 .home .top{margin-bottom:-76px;height:76px}.home .top:not(.solid){background:transparent}
 .top.away{transform:translateY(-102%)}
 .logo{display:inline-flex;align-items:baseline;gap:.16em;text-decoration:none;font-size:27px;line-height:1;white-space:nowrap}

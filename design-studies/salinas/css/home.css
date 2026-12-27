@@ -7,7 +7,7 @@
 #scene{opacity:0;transition:opacity .7s}.gl #scene{opacity:1}
 .poster{display:none}.poster img{object-fit:cover;object-position:62% 100%}
 .scrim{position:absolute;inset:0;background:linear-gradient(90deg,#071238c4,#07123880 28%,#07123814 48%,transparent 56%);mask-image:linear-gradient(#000 38%,transparent 62%);pointer-events:none}
-.beats{position:absolute;left:max(var(--pad),calc((100vw - 1480px)/2 + var(--pad)));top:max(calc(var(--strip) + 92px),14.5svh);width:min(50vw,790px)}
+.beats{position:absolute;left:max(var(--pad),calc(50% - 740px + var(--pad)));top:max(calc(var(--strip) + 92px),14.5svh);width:min(50vw,790px)}
 .beat{position:absolute;inset:0 0 auto 0;opacity:0;visibility:hidden}
 .beat.on{opacity:1;visibility:visible}
 .beat .dsp{font-size:clamp(44px,min(5.3vw,10svh),100px);color:var(--masa);line-height:.96}
@@ -15,17 +15,17 @@
 .beat .lead{margin-top:18px;max-width:29em;font-weight:500}
 .hour{display:none;font-weight:700;align-items:baseline;gap:8px;margin-bottom:12px;font-size:20px}.hour .led{font-size:26px}
 .beat-list{display:none}
-.stage .ctas{position:absolute;left:max(var(--pad),calc((100vw - 1480px)/2 + var(--pad)));bottom:clamp(26px,5svh,52px);display:flex;gap:14px}
+.stage .ctas{position:absolute;left:max(var(--pad),calc(50% - 740px + var(--pad)));bottom:clamp(26px,5svh,52px);display:flex;gap:14px}
 .stage .btn.line{background:#0a103399}
-.cue{position:absolute;right:max(var(--pad),calc((100vw - 1480px)/2 + var(--pad)));bottom:clamp(26px,5svh,52px);font-weight:600;font-size:15px;line-height:52px;transition:opacity .4s}
+.cue{position:absolute;right:max(var(--pad),calc(50% - 740px + var(--pad)));bottom:clamp(26px,5svh,52px);font-weight:600;font-size:15px;line-height:52px;transition:opacity .4s}
 .past .cue{opacity:0}
 .dial{position:absolute;right:18px;top:50%;translate:0 -50%;display:grid;gap:14px;font-weight:700;font-size:13px}
 .dial li{display:flex;justify-content:flex-end;align-items:center;gap:8px;opacity:.6;transition:opacity .3s}.dial li::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff;transition:background-color .3s,scale .3s}.dial li span{opacity:0;transition:opacity .3s}.dial li.on{opacity:1}.dial li.on span{opacity:0}.dial li.on::after{background:var(--yellow);scale:1.5}
 
 /* fill the bag */
 .fill{scroll-margin-top:-112px;background:var(--yellow);position:relative}
-.fill-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,90px);align-items:center;padding-block:clamp(64px,7vw,120px)}
-.fill h2{font-size:clamp(37px,min(4.05vw,8.6svh),78px);color:var(--blue)}
+.fill-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:clamp(24px,5vw,90px);align-items:center;padding-block:clamp(64px,7vw,120px)}
+.fill h2{font-size:clamp(37px,min(4.2vw,8.6svh),66px);color:var(--blue)}
 .fill .lead{margin-top:18px}
 .pump{margin-top:30px;max-width:560px;background:var(--red);color:#fff;border-radius:26px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;box-shadow:0 10px 0 var(--red-d)}
 .pump-head{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:15px}
