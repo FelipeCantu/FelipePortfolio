@@ -77,7 +77,7 @@
   if (still || !window.gsap) return
   gsap.registerPlugin(ScrollTrigger)
   if (window.Lenis) {
-    const lenis = (S.lenis = new Lenis({ lerp: 0.12, anchors: { offset: -70 } }))
+    const lenis = (S.lenis = new Lenis({ lerp: 0.12, anchors: true }))
     lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0)
   }
   /* headings come up like a price panel sliding into its frame */

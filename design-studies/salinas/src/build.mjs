@@ -7,7 +7,7 @@ const T = (en, es, tag = 'span', attr = '') => `<${tag}${attr ? ' ' + attr : ''}
 const money = (n) => n.toFixed(2)
 const ALL = Object.fromEntries(MENU.flatMap((c) => c.items).map((i) => [i.id, i]))
 
-const src = (p, w, h, q = 78) => `https://images.unsplash.com/${PHOTOS[p].id}?auto=format&amp;fit=crop&amp;crop=entropy&amp;w=${w}&amp;h=${h}&amp;q=${q}`
+const src = (p, w, h, q = 78) => `https://images.unsplash.com/${PHOTOS[p].id}?auto=format&amp;fit=crop&amp;${PHOTOS[p].crop || 'crop=entropy'}&amp;w=${w}&amp;h=${h}&amp;q=${q}`
 function photo(p, ratio, sizes, { eager = false, cls = '' } = {}) {
   const f = PHOTOS[p], ws = [480, 800, 1200, 1800, 2400]
   return `<div class="ph ${cls}" style="--r:${ratio}"><img src="${src(p, 1200, Math.round(1200 / ratio))}" srcset="${ws.map((w) => `${src(p, w, Math.round(w / ratio), w > 1500 ? 70 : 78)} ${w}w`).join(', ')}" sizes="${sizes}" width="1200" height="${Math.round(1200 / ratio)}" alt="${esc(f.en)}" data-es-alt="${esc(f.es)}" ${eager ? '' : 'loading="lazy" '}decoding="async" referrerpolicy="strict-origin-when-cross-origin">${T('Sample photo', 'Foto de muestra', 'span', 'class="tag"')}</div>`
@@ -212,7 +212,7 @@ ${BEATS.map((b, i) => `      <div class="beat${i ? '' : ' on'}" data-beat="${i}"
       <h2 class="dsp" data-rise data-es="Busca el Exxon. Estamos adentro.">Look for the Exxon. We’re inside.</h2>
       <p class="open" data-open></p>
       <p class="addr">3401 W Division St, Suite 101<br>Arlington, TX 76012</p>
-      <div class="row"><a class="btn blue" href="${MAPS}" target="_blank" rel="noopener">${T('Get directions', 'Cómo llegar')}${arrow}</a><a class="btn line ink" href="visit" data-es="Horario y mapa">Hours and map</a></div>
+      <div class="row"><a class="btn blue" href="${MAPS}" target="_blank" rel="noopener">${T('Get directions', 'Cómo llegar')}${arrow}</a><a class="btn line ink" href="visit" data-es="Ver horario">See the hours</a></div>
     </div>
     <div class="shirt">
       <svg viewBox="0 0 320 300" role="img" aria-label="A white Salinas Taqueria shirt, drawn" data-es-aria-label="Dibujo de una playera blanca de Salinas Taqueria"><path d="M104 18 52 42 10 108l52 32 18-22v164h160V118l18 22 52-32-42-66-52-24c-8 24-28 36-56 36s-48-12-56-36z" fill="#fffdf6" stroke="#14110d" stroke-width="7" stroke-linejoin="round"/><path d="M104 18c8 24 28 36 56 36s48-12 56-36" fill="none" stroke="#C8281B" stroke-width="7"/><text x="160" y="150" text-anchor="middle" font-family="Bowlby" font-size="29" fill="#1B3A8C">Salinas</text><text x="162" y="180" text-anchor="middle" font-family="Yellowtail" font-size="33" fill="#C8281B" transform="rotate(-4 160 184)">Taqueria</text></svg>
@@ -231,7 +231,7 @@ page('menu.html', { title: 'Menu: Salinas Taqueria (unofficial concept)', desc: 
 <nav class="cats" aria-label="Menu sections" data-es-aria-label="Secciones del menú"><div class="cats-in">${MENU.map((c) => `<a href="#${c.id}" data-es="${esc(c.es)}">${esc(c.en)}</a>`).join('')}</div></nav>
 <div class="wrap menu-l">
 ${MENU.map((c) => `<section class="cat${c.photo ? ' has-ph' : ''}" id="${c.id}">
-  <div class="cat-h"><h2 class="dsp" data-es="${esc(c.es)}">${esc(c.en)}</h2>${c.photo ? photo(c.photo, 1.25, '(max-width: 860px) 92vw, 30vw') : ''}</div>
+  <div class="cat-h"><h2 class="dsp" data-es="${esc(c.es)}">${esc(c.en)}</h2>${c.photo ? photo(c.photo, PHOTOS[c.photo].tall ? 0.95 : 1.25, '(max-width: 860px) 92vw, 30vw') : ''}</div>
   <ul class="items">
 ${c.items.map((i) => `    <li data-s="${esc((i.en + ' ' + i.es + ' ' + i.den + ' ' + i.des + ' ' + c.en + ' ' + c.es).toLowerCase())}"><div class="it"><h3 data-es="${esc(i.es)}">${esc(i.en)}</h3>${i.den ? T(i.den, i.des, 'p') : ''}</div><b class="pr">$${money(i.price)}${i.plus ? '+' : ''}</b>${add(i.id)}</li>`).join('\n')}
   </ul>
@@ -242,7 +242,7 @@ ${c.items.map((i) => `    <li data-s="${esc((i.en + ' ' + i.es + ' ' + i.den + '
 
 /* ── Visit ──────────────────────────────────────────────────────────────── */
 const DAYS = [['Monday', 'Lunes'], ['Tuesday', 'Martes'], ['Wednesday', 'Miércoles'], ['Thursday', 'Jueves'], ['Friday', 'Viernes'], ['Saturday', 'Sábado'], ['Sunday', 'Domingo']]
-page('visit.html', { title: 'Visit: Salinas Taqueria (unofficial concept)', desc: 'Hours, map and phone for Salinas Taqueria, inside the Exxon at 3401 W Division St, Arlington. Unofficial concept by Felipe Cantu Jr.', css: ['pages'], js: [], body: 'inner', page: 'visit' }, `
+page('visit.html', { title: 'Visit: Salinas Taqueria (unofficial concept)', desc: 'Hours, address and phone for Salinas Taqueria, inside the Exxon at 3401 W Division St, Arlington. Unofficial concept by Felipe Cantu Jr.', css: ['pages'], js: [], body: 'inner', page: 'visit' }, `
 <section class="phead">
   <div class="wrap"><h1 class="dsp" data-es="Pásale. Estamos dentro del Exxon.">Pull in. We’re inside the Exxon.</h1><p class="open" data-open></p></div>
   <div class="stripes" aria-hidden="true"></div>
@@ -256,7 +256,7 @@ page('visit.html', { title: 'Visit: Salinas Taqueria (unofficial concept)', desc
     <p class="addr">3401 W Division St, Suite 101<br>Arlington, TX 76012</p>
     ${T('Park in the gas station’s lot and walk in.', 'Estaciónate en la gasolinera y entra.', 'p')}
     <div class="row"><a class="btn blue" href="${MAPS}" target="_blank" rel="noopener">${T('Get directions', 'Cómo llegar')}${arrow}</a><a class="btn line ink" href="tel:+12147690038">(214) 769-0038</a></div>
-    <div class="map"><iframe title="Map of 3401 W Division St, Arlington" data-es-title="Mapa de 3401 W Division St, Arlington" src="https://www.openstreetmap.org/export/embed.html?bbox=-97.1737%2C32.7291%2C-97.1577%2C32.7384&amp;layer=mapnik&amp;marker=32.73376%2C-97.16576" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <figure class="road">${photo('aguas', 1.6, '(max-width: 860px) 92vw, 44vw')}<figcaption><h3 data-es="Un agua fresca para el camino">An agua fresca for the road</h3><b class="pr">$5.00</b>${add('horchata')}</figcaption></figure>
   </section>
 </div>`)
 

@@ -28,7 +28,7 @@ export const MENU = [
   ] },
   { id: 'build', en: 'Build your own', es: 'Arma el tuyo', items: [
     I('walking-5', '$5 Walking Taco', 'Walking Taco de $5', 5, 'Pick your chips and we fill the bag.', 'Escoge tus papitas y te llenamos la bolsa.'),
-    I('walking-10', '$10 Walking Taco', 'Walking Taco de $10', 10, 'The same idea, twice the bag.', 'La misma idea, el doble de bolsa.'),
+    I('walking-10', '$10 Walking Taco', 'Walking Taco de $10', 10, 'The same idea in the bigger size.', 'La misma idea, en tamaño grande.'),
     I('byo-burrito', 'Burrito', 'Burrito', 14.41), I('byo-bowl', 'Burrito Bowl', 'Burrito bowl', 14.41), I('byo-nachos', 'Nachos', 'Nachos', 14.41),
     I('byo-quesadilla', 'Quesadilla', 'Quesadilla', 14.41), I('byo-fries', 'Loaded Fries', 'Papas cargadas', 14.41),
   ] },
@@ -58,10 +58,9 @@ export const MENU = [
 ]
 /* Free photos under the Unsplash License. None shows this restaurant's food. */
 export const PHOTOS = {
-  birria: { id: 'photo-1606350383072-4b031d6bd834', by: 'Jesse Cortez', url: 'https://unsplash.com/photos/person-holding-white-ceramic-mug-with-brown-liquid-DESJBCkFkF8', en: 'A birria taco lifted out of a cup of consomé, dripping', es: 'Un taco de birria saliendo de un vaso de consomé' },
-  street: { id: 'photo-1585803518902-58a3ef005b51', by: 'Diego Lozano', url: 'https://unsplash.com/photos/cooked-food-on-white-ceramic-plate-BpmEx2YgqWM', en: 'Street tacos with onion and cilantro on a blue plate, beside a bowl of consomé', es: 'Tacos con cebolla y cilantro en un plato azul, junto a un tazón de consomé' },
+  birria: { tall: true, crop: 'crop=focalpoint&amp;fp-x=.52&amp;fp-y=.5', id: 'photo-1606350383072-4b031d6bd834', by: 'Jesse Cortez', url: 'https://unsplash.com/photos/person-holding-white-ceramic-mug-with-brown-liquid-DESJBCkFkF8', en: 'A birria taco lifted out of a cup of consomé, dripping', es: 'Un taco de birria saliendo de un vaso de consomé' },
+  street: { tall: true, crop: 'crop=focalpoint&amp;fp-x=.5&amp;fp-y=.6', id: 'photo-1585803518902-58a3ef005b51', by: 'Diego Lozano', url: 'https://unsplash.com/photos/cooked-food-on-white-ceramic-plate-BpmEx2YgqWM', en: 'Street tacos with onion and cilantro on a blue plate, beside a bowl of consomé', es: 'Tacos con cebolla y cilantro en un plato azul, junto a un tazón de consomé' },
   burrito: { id: 'photo-1662146469183-c4fb7ec31345', by: 'Brian Wangenheim', url: 'https://unsplash.com/photos/a-plate-of-food-4G4WZ0IsmZc', en: 'A breakfast burrito cut open to show egg and bacon, with a cup of salsa', es: 'Un burrito de desayuno abierto, con huevo y tocino, y un vasito de salsa' },
   chilaquiles: { id: 'photo-1633372363856-f2fe2669a26e', by: 'Alexandra Mendívil', url: 'https://unsplash.com/photos/a-pan-filled-with-food-next-to-two-cups-of-coffee-5sD2TgDZOxA', en: 'Chilaquiles in a black pan with a fried egg, avocado and cilantro', es: 'Chilaquiles en un sartén negro con huevo estrellado, aguacate y cilantro' },
-  churros: { id: 'photo-1669867405064-f31e8707216e', by: 'Camara Negra', url: 'https://unsplash.com/photos/a-person-chopping-up-some-food-H7E7SyNqiiQ', en: 'A churro dipped in chocolate', es: 'Un churro con chocolate' },
   aguas: { id: 'photo-1566741028087-b8c687588d3d', by: 'Creative Headline', url: 'https://unsplash.com/photos/three-juice-cups-9GyZ5Gamlag', en: 'Three aguas frescas in to-go cups on a wooden counter', es: 'Tres aguas frescas en vasos para llevar sobre un mostrador de madera' },
 }

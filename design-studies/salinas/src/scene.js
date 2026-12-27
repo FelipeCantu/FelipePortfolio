@@ -453,6 +453,7 @@ export function createScene(canvas, opts = {}) {
     a3.fromArray(K[i][0]); b3.fromArray(K[i + 1][0]); cam.position.lerpVectors(a3, b3, f)
     look.fromArray(K[i][1]); look2.fromArray(K[i + 1][1]); look.lerp(look2, f)
     if (layout === desktop && cam.aspect < 1.5) { cam.position.z += (1.5 - cam.aspect) * 9 }
+    if (layout === desktop && (H2 < 780 || cam.aspect > 1.75)) look.y += clamp((780 - H2) / 160, cam.aspect > 1.75 ? 0.25 : 0, 1.25)
     cam.position.x += sx * 0.55; cam.position.y += -sy * 0.22; cam.lookAt(look)
     dome.position.copy(cam.position)
     renderer.render(scene, cam)
