@@ -92,7 +92,7 @@
   .board{width:100%}
   .wide{min-height:max(100svh,700px)}.wide .shot .full{width:100%;object-position:50% 50%!important}
   .wide .shot::after{background:linear-gradient(#120d0bcc,#120d0b73 38%,#120d0b00 56%)}
-  .wide .shot .tag{bottom:auto;top:calc(100% - 300px);display:none}
+  .wide .shot .tag{right:var(--pad);bottom:284px}
   .split .shot{position:relative;inset:auto;height:min(112vw,58svh);flex:none}.split .beat-in{padding:28px var(--pad) 40px;flex:none}
   .beat+.wide .beat-in{padding-top:44px}
 }
