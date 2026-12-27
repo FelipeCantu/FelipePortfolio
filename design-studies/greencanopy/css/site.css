@@ -669,3 +669,60 @@ html.menu-open{overflow:hidden}
 }
 
 @media (max-width:760px){.nav-links a.menu-btn{display:inline-flex}}
+
+/* ---------- home: the vine grows into the logo ---------- */
+.yours{position:relative;background:var(--mist);color:var(--ink);min-height:clamp(560px,104svh,1020px);display:grid;place-items:center;overflow:hidden;text-align:center;padding:60px var(--pad) 110px}
+.yours-in{position:relative;z-index:2;width:min(86vw,30em);font-size:clamp(16px,1.15vw,20px)}
+.yours h2{font-weight:700;font-size:clamp(38px,min(4.6vw,8.4vh),84px);line-height:.98;letter-spacing:-.05em;text-wrap:balance}
+.yours p{margin:clamp(14px,2vh,22px) auto 0;max-width:27ch;font-weight:300;font-size:clamp(17px,1.35vw,24px);line-height:1.35}
+.yours .btn{margin-top:clamp(20px,3.4vh,36px)}
+.yours-ring{position:absolute;left:50%;top:0;height:100%;translate:-50% 0;color:var(--canopy)}
+
+/* ---------- home: the filmed opening (html.film is set only when motion and WebGL2 are there) ---------- */
+#canopy,.seed{display:none}
+.hero-photo picture{display:contents}
+.hero-photo video,.adventure-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+.hero-photo video.on,.adventure-bg video.on{opacity:1}
+.adventure-bg::after{background:linear-gradient(180deg,rgba(2,38,6,.74),rgba(2,44,8,.6) 45%,rgba(2,34,6,.78));mix-blend-mode:normal;opacity:1}
+.film #canopy{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:1;pointer-events:none}
+.film.canopy-top #canopy{z-index:50}
+.film.canopy-top .nav::before{background:linear-gradient(180deg,rgba(0,14,3,.72),rgba(0,14,3,0));backdrop-filter:none;-webkit-backdrop-filter:none;bottom:-40px}
+.film .act{height:calc(100svh + 230vh)}
+.film .hero{position:sticky;top:0;height:100svh;min-height:0;max-height:none;z-index:5;background:#0b1a0c}
+.film .hero-photo{inset:0;height:auto}
+.film .hero-photo img{scale:1;object-position:50% 50%}
+.film .hero-photo::after{background:linear-gradient(75deg,rgba(2,18,6,.72),rgba(2,18,6,.28) 42%,transparent 62%),linear-gradient(180deg,rgba(2,14,6,.42),transparent 24%)}
+.film .hero-panel,.film .leaf,.film .dusk-line,.film .yours-ring{display:none}
+.film .hero-inner{justify-content:flex-end;padding:96px var(--pad) clamp(44px,9vh,96px)}
+.film .hero h1{font-size:clamp(60px,min(7.6vw,14.5vh),146px)}
+.film .hero-copy{margin-left:.3vw;max-width:min(37vw,520px);margin-top:clamp(14px,2.4vh,26px)}
+.film .hero-copy p{font-size:clamp(17px,min(1.35vw,2.6vh),25px)}
+.film .hero-copy .btn{margin-left:0;margin-top:clamp(20px,3.4vh,36px)}
+.film .act2{position:relative;margin-top:-100svh}
+.film .hold{height:95vh}
+.film .adventure{position:sticky;top:0}
+.film .adventure-inner{z-index:2}
+.film .creators,.film .vision{z-index:auto}
+.film .creators h2,.film .team,.film .team-cta{position:relative;z-index:2}
+.film .hero.gone{visibility:hidden}
+.film .seed{position:fixed;left:50%;top:50%;z-index:120;translate:-50% -50%;flex-direction:column;align-items:center;gap:20px;color:#fff;pointer-events:none;filter:drop-shadow(0 2px 14px rgba(0,20,4,.55))}
+.film.intro .seed{display:flex;visibility:hidden}
+.film.intro.growing .seed{visibility:visible}
+.seed svg{width:clamp(120px,20vh,190px);overflow:visible}
+.seed b{font-weight:800;font-size:clamp(26px,4.4vh,42px);letter-spacing:-.04em;line-height:1.1}
+.film.intro body{background:#021006}
+.film.intro body::before{content:"";position:fixed;inset:0;z-index:49;background:#021006}
+.film.intro.growing body::before{display:none}
+.film.intro .nav{opacity:0}
+@media (max-width:760px){
+  .film .hero{min-height:0}
+  .film .hero-inner{padding:90px 22px 104px}
+  .film .hero h1{font-size:clamp(54px,min(17vw,11vh),84px)}
+  .film .hero-copy{max-width:none;margin-left:0}
+  .film .hero-copy p{font-size:17px;max-width:32ch}
+  .film .hero-photo::after{background:linear-gradient(0deg,rgba(2,18,6,.82),rgba(2,18,6,.4) 45%,transparent 70%),linear-gradient(180deg,rgba(2,14,6,.4),transparent 20%)}
+  .film .tally{left:22px;bottom:26px}
+  .yours{min-height:clamp(560px,96svh,780px);padding:40px 22px 90px}
+  .yours-in{width:64vw}
+  .yours h2{font-size:clamp(32px,9.4vw,46px)}
+}

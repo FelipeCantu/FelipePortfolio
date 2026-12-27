@@ -4,7 +4,7 @@
       "hero-2000.webp",
       "hero-1000.webp"
     ],
-    "slot": "Hero landscape",
+    "slot": "Inner pages landscape",
     "author": "Daniil Silantev",
     "username": "betagamma",
     "source": "https://unsplash.com/photos/OcRjRWq70hI",
@@ -125,5 +125,34 @@
     "username": "kampie",
     "source": "https://unsplash.com/photos/BLnlzRWHxgM",
     "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "leaf-map.webp",
+      "leaf-map-700.webp"
+    ],
+    "slot": "The monstera leaf in js/canopy.js",
+    "author": "Valentin",
+    "source": "https://images.unsplash.com/photo-1775149723915-94270cef3d66",
+    "license": "Unsplash License"
+  },
+  {
+    "files": [
+      "hills.webp",
+      "hills-m.webp",
+      "../video/hills*.mp4"
+    ],
+    "slot": "Home film",
+    "source": "https://www.pexels.com/video/drone-footage-of-foggy-green-hills-at-sunrise-16607105/",
+    "license": "Pexels License"
+  },
+  {
+    "files": [
+      "forest-top.webp",
+      "../video/forest.mp4"
+    ],
+    "slot": "Site finder film",
+    "source": "https://www.pexels.com/video/directly-above-view-of-green-forest-10883694/",
+    "license": "Pexels License"
   }
 ]

@@ -19,11 +19,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23066306'/%3E%3Ccircle cx='32' cy='26' r='13' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 54V28M32 36l-6-8M32 32l7-9' stroke='%23fff' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-var.woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="image" href="img/hero-2000.webp" imagesrcset="img/hero-1000.webp 1000w, img/hero-2000.webp 2000w" imagesizes="(max-width: 760px) 100vw, 70vw" fetchpriority="high">
+<link rel="preload" as="image" href="img/hills.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="img/hills-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="script" href="js/canopy.js">
 <script>
   document.documentElement.classList.add('js');
+  // The filmed opening needs motion and WebGL2. Everyone else gets the still page.
+  (function(d){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || !window.WebGL2RenderingContext) return;
+    d.add('film');
+    var seen; try{ seen=sessionStorage.getItem('gc-intro'); }catch(e){}
+    if((!seen && !location.hash) || /[?&]intro/.test(location.search)) d.add('intro');
+  })(document.documentElement.classList);
   // Safety net: if the motion scripts never arrive, show everything.
-  setTimeout(function(){ if(!window.__gcReady) document.documentElement.classList.add('ready'); }, 3000);
+  setTimeout(function(){ if(!window.__gcReady){ var d=document.documentElement.classList; d.remove('film','intro'); d.add('ready'); } }, 4000);
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"NGO","name":"GreenCanopy Reforestation Foundation","description":"A made-up reforestation nonprofit (design study) that plants native trees with local communities and cares for them for ten years.","url":"https://greencanopy-design.vercel.app/","logo":"https://greencanopy-design.vercel.app/img/og.jpg","founder":{"@type":"Person","name":"Edward Miles Jr."}}
@@ -60,12 +69,20 @@
   <a class="btn btn--lg" href="plant">Plant a tree</a>
 </nav>
 
+<canvas id="canopy" aria-hidden="true"></canvas>
+<div class="seed" id="seed" aria-hidden="true">
+  <svg viewBox="0 0 58 58" fill="none"><g stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path data-trunk d="M29 56V24"/><path data-twig d="M29 34l-7-10"/><path data-twig d="M29 30l8-11"/><path data-ring d="M29 39a17 17 0 1 1 .01 0"/></g><circle data-dot cx="29" cy="56" r="2.6" fill="#fff200"/></svg>
+  <b>GreenCanopy</b>
+</div>
+
 <main id="main" tabindex="-1">
 <span id="top"></span>
 <!-- 1. HELLO -->
+<div class="act" id="act">
 <section class="hero" aria-labelledby="hello">
   <div class="hero-photo" data-hero-photo>
-    <img src="img/hero-2000.webp" srcset="img/hero-1000.webp 1000w, img/hero-2000.webp 2000w" sizes="(max-width: 760px) 100vw, 72vw" width="2000" height="1326" alt="Rolling green hills and forested ridges under a soft overcast sky" fetchpriority="high" decoding="async">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="img/hills-m.webp" width="1080" height="1920"><img src="img/hills.webp" width="2560" height="1440" alt="Green hills at sunrise with mist lying in the valleys between them" fetchpriority="high" decoding="async"></picture>
+    <video id="hills" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
   </div>
   <div class="hero-panel" data-hero-panel aria-hidden="true"></div>
   <div class="hero-inner">
@@ -77,11 +94,14 @@
   </div>
   <p class="tally" data-intro aria-live="off"><span class="pulse" aria-hidden="true"></span><span><b id="tally">2,417,306</b>trees in the ground with our partners</span></p>
 </section>
+</div>
 
 <!-- 2. ADVENTURE OF THE WORLD: site finder -->
+<div class="act2" id="act2">
 <section class="adventure" id="sites" aria-labelledby="adv-h">
   <div class="adventure-bg" data-adv-bg aria-hidden="true">
-    <img src="img/desk-2000.webp" srcset="img/desk-900.webp 900w, img/desk-2000.webp 2000w" sizes="100vw" width="2000" height="1125" alt="" loading="lazy" decoding="async">
+    <img src="img/forest-top.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+    <video id="forest" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video>
   </div>
   <div class="adventure-inner">
     <h2 id="adv-h" data-split>Adventure of the world</h2>
@@ -96,6 +116,9 @@
     </form>
   </div>
 </section>
+
+<div class="hold" aria-hidden="true"></div>
+</div>
 
 <!-- 3. CREATORS -->
 <section class="creators" id="team" aria-labelledby="team-h">
@@ -163,7 +186,17 @@
     </div>
   </section>
 
-  <!-- 7. FOOTER -->
+  <!-- 7. YOURS: the vine grows into the logo -->
+  <section class="yours on-light" id="yours" aria-labelledby="yours-h">
+    <svg class="yours-ring" viewBox="0 0 58 58" fill="none" aria-hidden="true"><circle cx="29" cy="24" r="22" stroke="currentColor" stroke-width="1"/><path d="M29 46V58" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+    <div class="yours-in">
+      <h2 id="yours-h" data-split>The next one is yours.</h2>
+      <p data-reveal>Pick a site, put a name on a sapling, and we look after it for ten years.</p>
+      <a class="btn btn--lg" href="plant" data-reveal>Plant a tree</a>
+    </div>
+  </section>
+
+  <!-- 8. FOOTER -->
   <footer id="site-footer">
     <div class="foot">
       <div class="foot-brand" data-reveal>
@@ -206,7 +239,7 @@
       <a class="up" href="#top">Back to top ↑</a>
     </div>
     <p class="colophon" id="colophon">Design study: GreenCanopy is a made-up foundation. The people, sites, numbers and posts are invented, every form is a demo, and no money or email addresses are collected.
-      Photos from Unsplash by <a href="https://unsplash.com/photos/OcRjRWq70hI" target="_blank" rel="noopener">Daniil Silantev</a>, <a href="https://unsplash.com/photos/tnrTsVU8YFc" target="_blank" rel="noopener">Justin Morgan</a>, <a href="https://unsplash.com/photos/VVEwJJRRHgk" target="_blank" rel="noopener">Warren</a>, <a href="https://unsplash.com/photos/peBgZYi8GRs" target="_blank" rel="noopener">Michael Soto</a>, <a href="https://unsplash.com/photos/wm4DuvIpLj8" target="_blank" rel="noopener">Jamie Brown</a>, <a href="https://unsplash.com/photos/TV5xD50MZJo" target="_blank" rel="noopener">Aarón González</a>, <a href="https://unsplash.com/photos/kKgyk2VRqcw" target="_blank" rel="noopener">Anthony</a> and <a href="https://unsplash.com/photos/BLnlzRWHxgM" target="_blank" rel="noopener">Kim Ampie</a>. Site and post photos are crops of the same images.</p>
+      Photos from Unsplash by <a href="https://unsplash.com/photos/OcRjRWq70hI" target="_blank" rel="noopener">Daniil Silantev</a>, <a href="https://unsplash.com/photos/tnrTsVU8YFc" target="_blank" rel="noopener">Justin Morgan</a>, <a href="https://unsplash.com/photos/VVEwJJRRHgk" target="_blank" rel="noopener">Warren</a>, <a href="https://unsplash.com/photos/peBgZYi8GRs" target="_blank" rel="noopener">Michael Soto</a>, <a href="https://unsplash.com/photos/wm4DuvIpLj8" target="_blank" rel="noopener">Jamie Brown</a>, <a href="https://unsplash.com/photos/TV5xD50MZJo" target="_blank" rel="noopener">Aarón González</a>, <a href="https://unsplash.com/photos/kKgyk2VRqcw" target="_blank" rel="noopener">Anthony</a> and <a href="https://unsplash.com/photos/BLnlzRWHxgM" target="_blank" rel="noopener">Kim Ampie</a>. The leaf is a photo by <a href="https://unsplash.com/s/photos/monstera-leaf" target="_blank" rel="noopener">Valentin</a>. Site and post photos are crops of the same images. Films from Pexels: <a href="https://www.pexels.com/video/drone-footage-of-foggy-green-hills-at-sunrise-16607105/" target="_blank" rel="noopener">hills at sunrise</a> and <a href="https://www.pexels.com/video/directly-above-view-of-green-forest-10883694/" target="_blank" rel="noopener">forest from above</a>.</p>
   </footer>
 </div>
 </main>
@@ -218,6 +251,8 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
 <script src="js/data.js" defer></script>
 <script src="js/site.js" defer></script>
+<script src="js/canopy.js" defer></script>
+<script src="js/film.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

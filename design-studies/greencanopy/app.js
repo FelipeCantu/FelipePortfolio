@@ -8,6 +8,8 @@
   const fine = matchMedia('(pointer: fine)').matches;
   const G = window.gsap;
 
+  const isPhone = matchMedia('(max-width: 760px)').matches;
+
   /* ---------------- quick site finder (full search lives on the sites page) ---------------- */
   const results = $('#results');
   const q = $('#q');
@@ -49,12 +51,13 @@
   if (reduce) return;
 
   const hasSplit = !!window.SplitText;
+  const film = window.GCFilm ? GCFilm.start() : false;
 
   /* ---------------- hero intro: the canopy opens ---------------- */
+  if (!film) {
   const panel = $('[data-hero-panel]');
   const photo = $('[data-hero-photo]');
   const h1Lines = $$('#hello .line');
-  const isPhone = matchMedia('(max-width: 760px)').matches;
   const panelFrom = isPhone ? 'polygon(0% 0%,100% 0%,100% 0%,0% 0%)' : 'polygon(0% 0%,0% 0%,0% 68%,0% 100%,0% 100%)';
   const panelTo = isPhone ? 'polygon(0% 0%,100% 0%,100% 82%,0% 100%)' : 'polygon(0% 0%,75.4% 0%,75.4% 68%,100% 100%,0% 100%)';
 
@@ -73,22 +76,23 @@
       const o = { v: tally - 4200 };
       G.to(o, { v: tally, duration: 2, ease: 'expo.out', onUpdate: () => showTally(o.v) });
     }, 1.2);
+  }
   let heroVisible = true;
   // The tally keeps ticking on the same clock while the hero is on screen.
   (function tick() {
     G.delayedCall(1.4 + Math.random(), () => { if (heroVisible) { tally += 1 + Math.floor(Math.random() * 3); showTally(tally); } tick(); });
   })();
   // Idle: the hills breathe, a slow drift of the whole photo.
-  const drift = G.to(photo, { scale: 1.05, xPercent: -1.5, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
-  ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: (s) => { heroVisible = s.isActive; drift[s.isActive ? 'resume' : 'pause'](); } });
+  const drift = film ? null : G.to($('[data-hero-photo]'), { scale: 1.05, xPercent: -1.5, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
+  ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: (s) => { heroVisible = s.isActive; if (drift) drift[s.isActive ? 'resume' : 'pause'](); } });
 
   // Hero scroll: the photo sinks, the greeting drifts out of frame.
-  G.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-    .to($('img', photo), { yPercent: 14, ease: 'none' }, 0)
+  if (!film) G.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+    .to('[data-hero-photo] img', { yPercent: 14, ease: 'none' }, 0)
     .to('#hello', { xPercent: -8, ease: 'none' }, 0)
     .to('.hero-copy', { yPercent: -30, opacity: 0.2, ease: 'none' }, 0);
 
-  G.fromTo('[data-adv-bg] img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.adventure', start: 'top bottom', end: 'bottom top', scrub: true } });
+  if (!film) G.fromTo('[data-adv-bg] img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.adventure', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   // Creator cards unfurl in sequence from their lower corner.
   G.from('[data-card]', { y: 90, rotate: 7, transformOrigin: '0% 100%', opacity: 0, duration: 1.4, stagger: 0.12, scrollTrigger: { trigger: '.team', start: 'top 82%' } });
@@ -103,7 +107,7 @@
   const sig = G.timeline({
     scrollTrigger: { trigger: '.vision', start: 'top 95%', end: isPhone ? 'top 5%' : 'top 15%', scrub: 1.2 }
   });
-  sig.fromTo(leaf, { rotate: -42, scale: 0.5, xPercent: -26, yPercent: 18 }, { rotate: 0, scale: 1, xPercent: 0, yPercent: 0, ease: 'none', duration: 1 }, 0);
+  if (!film) sig.fromTo(leaf, { rotate: -42, scale: 0.5, xPercent: -26, yPercent: 18 }, { rotate: 0, scale: 1, xPercent: 0, yPercent: 0, ease: 'none', duration: 1 }, 0);
   if (words.length) sig.fromTo(words, { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.06, duration: 0.3 }, 0.25);
   sig.fromTo('.quote figcaption', { opacity: 0, x: 30 }, { opacity: 1, x: 0, ease: 'none', duration: 0.2 }, 0.8);
 
@@ -113,7 +117,7 @@
   if (fine) addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - 0.5; }, { passive: true });
   const setRot = G.quickSetter(leafImg, 'rotate', 'deg');
   const setSkew = G.quickSetter(leafImg, 'skewY', 'deg');
-  G.ticker.add((time) => {
+  if (!film) G.ticker.add((time) => {
     if (!leafOn) return;
     lean += (px * 5 - lean) * 0.04;
     const wind = Math.sin(time * 0.9) * 1.8 + Math.sin(time * 2.3) * 0.6;
@@ -122,9 +126,10 @@
   });
 
   /* ---------------- dusk: the white line draws itself across nonprofit + footer ---------------- */
+  G.fromTo('.np-cut', { rotate: -60, xPercent: -20 }, { rotate: -44.18, xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.nonprofit', start: 'top bottom', end: 'center center', scrub: true } });
+  if (film) return; // the vine takes the line's place
   const line = $('[data-line]');
   const len = line.getTotalLength();
   G.set(line, { strokeDasharray: len, strokeDashoffset: len });
   G.to(line, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.dusk', start: 'top 70%', end: 'center 40%', scrub: true } });
-  G.fromTo('.np-cut', { rotate: -60, xPercent: -20 }, { rotate: -44.18, xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.nonprofit', start: 'top bottom', end: 'center center', scrub: true } });
 })();

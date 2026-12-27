@@ -31,6 +31,25 @@ Motion verb: Unfurl: things rise from their lower edge with a slight rotation, f
 Screenshot:  The leaf fully open over the grey quote, overlapping the green Creators section.
 ```
 
+## The canopy (home page, December 2026)
+The name became the opening. Real monstera leaves (one photograph, bent and lit in WebGL2) close over the screen and part.
+`js/canopy.js` draws the leaves and the vine, `js/film.js` directs them. No library beyond GSAP and Lenis, no build step.
+
+1. **Intro, about 5 seconds, once per session** (`/?intro` replays it): a dark canopy fills the page, a yellow seed drops and
+   grows into the tree logo, sunlight comes through the leaves, and they part onto misty hills at sunrise while the logo flies
+   to the nav. A tap, key or scroll speeds it up.
+2. **Scroll, 230vh sticky act**: the canopy closes over the bare hills, then opens on a living forest from above with the site
+   finder in it. The finder is sticky for another 95vh (`.hold`) while the leaves part.
+3. **The vine** grows down the page with the scroll and unfurls leaves behind its tip. It runs behind the cards and the words, takes the place
+   of the photo leaf and the white dusk line, and ends as the logo: a ring round "The next one is yours." and a trunk into the
+   footer. Its stops are in `plot()` in `js/film.js`, tied to page elements, with separate lists for desktop and phone.
+
+Films: Pexels 16607105 from the 4K original (`video/hills-av1.mp4` 2560x1440, `hills-m-av1.mp4` 1080x1920, H.264 at 1080p elsewhere)
+and 10883694 (`video/forest.mp4`, 1080p). `img/leaf-map.webp` holds the leaf's veins in grey and its outline in alpha.
+Hero type is smaller than before (`min(7.6vw, 14.5vh)`, max 146px) so the film shows and it fits laptop screens.
+Fallbacks: reduced motion, no JavaScript or no WebGL2 get the Figma split panel, the photo leaf and a drawn ring, and load no film;
+data saver keeps the stills. The mouse arrow stays normal.
+
 ## Palette (from Figma)
 | Role | Hex | Use |
 |---|---|---|
