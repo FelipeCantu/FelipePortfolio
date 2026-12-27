@@ -609,3 +609,5 @@ footer{border-top:1px solid var(--line);padding:48px 0 32px;font-size:14px}
 .blog-grid.more>.post:first-child{grid-column:auto;display:block}
 .blog-grid.more>.post:first-child .post-media{aspect-ratio:4/3}
 html:not(.js) .heart,html:not(.js) .hdr-actions .saved-link{display:none}
+/* line masks from the heading reveal: give each line room below so letters like g, p and y keep their tails */
+[data-split]>div{padding-bottom:.16em;margin-bottom:-.16em}
