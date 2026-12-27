@@ -127,7 +127,7 @@ const cap = (id, extra = '') => { const i = ALL[id]; return `<figcaption><div><h
 page('index.html', { title: 'Salinas Taqueria: tacos from 5 am (unofficial concept)', desc: DESC, css: ['home'], js: ['home'], body: 'home', theme: '#120d0b' }, `
 <div class="day" id="top">
 ${BEATS.map((b, i) => `<section class="beat ${b.kind}" ${b.top ? '' : `aria-label="${clock(b.h)}"`}>
-  <div class="shot">${full(b.photo, b.kind === 'wide' ? '(max-aspect-ratio: 95/100) 160vw, 136vw' : '(max-aspect-ratio: 95/100) 100vw, 60vw', { eager: !i, pos: b.pos })}${TAG}</div>
+  <div class="shot">${full(b.photo, b.kind === 'wide' ? '(max-aspect-ratio: 95/100) 150vh, max(136vw, 150vh)' : b.photo === 'birria' ? '(max-aspect-ratio: 95/100) 100vw, 60vw' : b.top ? '(max-aspect-ratio: 95/100) 110vh, max(70vw, 190vh)' : '(max-aspect-ratio: 95/100) 90vh, max(60vw, 150vh)', { eager: !i, pos: b.pos })}${TAG}</div>
   <div class="beat-in"><div class="beat-c">
     <h${i ? 2 : 1} class="dsp" data-es="${esc(b.es).replace(/</g, '&lt;')}">${b.en}</h${i ? 2 : 1}>
     ${T(b.p, b.ps, 'p', 'class="lead"')}
