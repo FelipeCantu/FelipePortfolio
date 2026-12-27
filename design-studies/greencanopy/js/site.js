@@ -140,6 +140,17 @@
     onLeaveBack: () => nav.classList.remove('is-solid', 'is-hidden')
   });
 
+  /* ---------- tree counter: without the film it fades out as the hero leaves, so it never slides under the nav ---------- */
+  const tally = $('.tally'), heroEl = $('.hero');
+  if (tally && heroEl) ScrollTrigger.create({
+    trigger: heroEl, start: 'top top', end: '45% top',
+    onUpdate: (s) => {
+      if (root.classList.contains('film')) return;
+      tally.style.opacity = 1 - s.progress;
+      tally.style.visibility = s.progress > 0.99 ? 'hidden' : '';
+    }
+  });
+
   // Page scripts render their content before DOMContentLoaded, so bind motion after them.
   document.addEventListener('DOMContentLoaded', () => {
     if (location.hash && $(location.hash)) setTimeout(() => glide($(location.hash), $(location.hash).matches('input,select,textarea') ? $(location.hash) : null), 400);
