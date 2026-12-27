@@ -56,14 +56,14 @@ export const DESIGN_STUDIES: ShowcaseProject[] = [
     status: 'designStudy',
     date: '2026',
     excerpt:
-      'A reforestation nonprofit built from my Figma file: green hills photography, a monstera leaf that unfurls across the page as you scroll, and a planting-site finder. The foundation is made up.',
-    techStack: ['HTML', 'CSS', 'GSAP', 'Lenis'],
+      'A reforestation nonprofit grown from my Figma file. Monstera leaves part onto a film of misty hills, close as you scroll and open on a living forest, then a vine grows down the page and curls into the logo. The foundation is made up.',
+    techStack: ['HTML', 'CSS', 'GSAP', 'WebGL'],
     liveUrl: 'https://greencanopy-design.vercel.app',
     tone: '#4bb170',
     caseStudy: false,
     image: {
-      url: '/images/design-studies/greencanopy.webp',
-      alt: 'GreenCanopy home page: the headline Hello, there. on a green panel beside a photo of tree-dotted green hills, with a Plant a tree button and a count of trees planted',
+      url: '/images/design-studies/greencanopy-canopy.webp',
+      alt: 'GreenCanopy home page: the headline Hello, there. over a film of green hills at sunrise with mist in the valleys, framed by large monstera leaves',
       width: 1600,
       height: 1000,
     },
