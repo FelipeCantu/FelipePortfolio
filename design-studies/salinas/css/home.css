@@ -25,7 +25,7 @@
 /* fill the bag */
 .fill{scroll-margin-top:-112px;background:var(--yellow);position:relative}
 .fill-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:clamp(24px,5vw,90px);align-items:center;padding-block:clamp(64px,7vw,120px)}
-.fill h2{font-size:clamp(37px,min(4.2vw,8.6svh),66px);color:var(--blue)}
+.fill h2{font-size:clamp(37px,min(4.2vw,8.6svh),61px);color:var(--blue)}
 .fill .lead{margin-top:18px}
 .pump{margin-top:30px;max-width:560px;background:var(--red);color:#fff;border-radius:26px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;box-shadow:0 10px 0 var(--red-d)}
 .pump-head{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:15px}
