@@ -111,8 +111,9 @@ const DESC = 'An unofficial concept site for Salinas Taqueria Tacos y Más in Ar
 
 /* ── Home ───────────────────────────────────────────────────────────────── */
 const BEATS = [
-  { h: 5, kind: 'wide', photo: 'dawn', pos: '0 46%',  en: 'Tacos from<br>5 am.', es: 'Tacos desde<br>las 5 am.', p: 'A taqueria inside a gas station in Arlington, Texas: breakfast, birria, walking tacos and a Hot Cheetos menu.', ps: 'Una taquería dentro de una gasolinera en Arlington, Texas: desayuno, birria, walking tacos y un menú Hot Cheetos.',
-    rows: [['Breakfast\nburrito', 'Burrito de\ndesayuno', 'big-burrito'], ['Breakfast\ntaco', 'Taco de\ndesayuno', 'taco-corn'], ['Chilaquiles', 'Chilaquiles', 'chilaquiles'], ['Menudo', 'Menudo', 'menudo']] },
+  { h: 5, kind: 'split flame', photo: 'table', pos: '32% 100%', top: true, en: 'Tacos from<br>5 am.', es: 'Tacos desde<br>las 5 am.', p: 'A taqueria inside a gas station in Arlington, Texas: breakfast, birria, walking tacos and a Hot Cheetos menu.', ps: 'Una taquería dentro de una gasolinera en Arlington, Texas: desayuno, birria, walking tacos y un menú Hot Cheetos.' },
+  { h: 5, kind: 'wide', photo: 'dawn', pos: '0 46%', en: 'Breakfast<br>at the pump.', es: 'Desayuno en<br>la gasolinera.', p: 'The doors open at 5. Get a breakfast burrito, chilaquiles or a bowl of menudo.', ps: 'Abrimos a las 5. Pide un burrito de desayuno, chilaquiles o un plato de menudo.',
+    rows: [['Breakfast burrito', 'Burrito de desayuno', 'big-burrito'], ['Breakfast taco', 'Taco de desayuno', 'taco-corn'], ['Chilaquiles', 'Chilaquiles', 'chilaquiles'], ['Menudo', 'Menudo', 'menudo']] },
   { h: 12, kind: 'split dark', photo: 'birria', pos: '60% 34%',  en: 'Birria<br>by noon.', es: 'Birria al<br>mediodía.', p: 'Three birria tacos for $12.49. Or take the birria as ramen, as a quesadilla, or rolled into a ball.', ps: 'Tres tacos de birria por $12.49. O pide la birria en ramen, en quesadilla o hecha bola.',
     rows: [['3 birria\ntacos', '3 tacos\nde birria', 'birria-3'], ['Birria\nramen', 'Ramen de\nbirria', 'birria-ramen'], ['Birria\nquesadilla', 'Quesadilla\nde birria', 'birria-quesadilla'], ['Birria Ball', 'Birria Ball', 'birria-ball']] },
   { h: 15.5, kind: 'split sun', photo: 'hot', pos: '50% 70%', en: 'Snacks<br>at 3:30.', es: 'Antojitos<br>a las 3:30.', p: 'A walking taco in its own bag of chips, Hot Cheetos elote in a cup, and an agua fresca.', ps: 'Un walking taco en su bolsa de papitas, elote con Hot Cheetos en vaso y un agua fresca.',
@@ -125,15 +126,15 @@ const cap = (id, extra = '') => { const i = ALL[id]; return `<figcaption><div><h
 
 page('index.html', { title: 'Salinas Taqueria: tacos from 5 am (unofficial concept)', desc: DESC, css: ['home'], js: ['home'], body: 'home', theme: '#120d0b' }, `
 <div class="day" id="top">
-${BEATS.map((b, i) => `<section class="beat ${b.kind}" aria-label="${clock(b.h)}">
+${BEATS.map((b, i) => `<section class="beat ${b.kind}" ${b.top ? '' : `aria-label="${clock(b.h)}"`}>
   <div class="shot">${full(b.photo, b.kind === 'wide' ? '(max-aspect-ratio: 95/100) 160vw, 136vw' : '(max-aspect-ratio: 95/100) 100vw, 60vw', { eager: !i, pos: b.pos })}${TAG}</div>
   <div class="beat-in"><div class="beat-c">
     <h${i ? 2 : 1} class="dsp" data-es="${esc(b.es).replace(/</g, '&lt;')}">${b.en}</h${i ? 2 : 1}>
     ${T(b.p, b.ps, 'p', 'class="lead"')}
     ${i ? '' : `<div class="ctas">${order()}<a class="btn line" href="menu" data-es="Ver el menú">See the menu</a></div>`}
   </div>
-  <div class="board"><p class="hour"><b class="led green">${clock(b.h).split(' ')[0]}</b><span>${clock(b.h).split(' ')[1]}</span></p>
-    <ul>${b.rows.map(([en, es, id], j) => `<li>${T(en.replace('\n', ' '), es.replace('\n', ' '))}<b class="led ${j % 2 ? 'amber' : 'red'}">${money(ALL[id].price)}</b></li>`).join('')}</ul></div>
+  ${b.top ? `<p class="open" data-open></p>` : `<div class="board"><p class="hour"><b class="led green">${clock(b.h).split(' ')[0]}</b><span>${clock(b.h).split(' ')[1]}</span></p>
+    <ul>${b.rows.map(([en, es, id], j) => `<li>${T(en.replace('\n', ' '), es.replace('\n', ' '))}<b class="led ${j % 2 ? 'amber' : 'red'}">${money(ALL[id].price)}</b></li>`).join('')}</ul></div>`}
   </div>
 </section>`).join('\n')}
 </div>
@@ -204,14 +205,14 @@ ${BEATS.map((b, i) => `<section class="beat ${b.kind}" aria-label="${clock(b.h)}
       <p class="addr">3401 W Division St, Suite 101<br>Arlington, TX 76012</p>
       <div class="row"><a class="btn blue" href="${MAPS}" target="_blank" rel="noopener">${T('Get directions', 'Cómo llegar')}${arrow}</a><a class="btn line ink" href="visit" data-es="Ver horario">See the hours</a></div>
     </div>
-    ${photo('table', 1.12, '(max-width: 900px) 92vw, 44vw')}
+    ${photo('basket', 1.12, '(max-width: 900px) 92vw, 44vw')}
   </div>
 </section>`)
 
 /* ── Menu ───────────────────────────────────────────────────────────────── */
 page('menu.html', { title: 'Menu: Salinas Taqueria (unofficial concept)', desc: 'The full Salinas Taqueria menu with prices, in English and Spanish. Unofficial concept by Felipe Cantu Jr.', css: ['pages'], js: ['menu'], body: 'inner', page: 'menu' }, `
-${phead('basket', `<h1 class="dsp" data-es="Cada platillo, con su precio.">Every dish, every price.</h1>
-  <div class="find"><label class="sr" for="q" data-es="Buscar en el menú">Search the menu</label><input id="q" type="search" placeholder="Try birria, or horchata" data-es-placeholder="Prueba birria, u horchata" autocomplete="off"><p class="find-n" role="status"></p></div>`, '50% 58%')}
+${phead('tray', `<h1 class="dsp" data-es="Cada platillo, con su precio.">Every dish, every price.</h1>
+  <div class="find"><label class="sr" for="q" data-es="Buscar en el menú">Search the menu</label><input id="q" type="search" placeholder="Try birria, or horchata" data-es-placeholder="Prueba birria, u horchata" autocomplete="off"><p class="find-n" role="status"></p></div>`, '50% 60%')}
 <nav class="cats" aria-label="Menu sections" data-es-aria-label="Secciones del menú"><div class="cats-in">${MENU.map((c) => `<a href="#${c.id}" data-es="${esc(c.es)}">${esc(c.en)}</a>`).join('')}</div></nav>
 <div class="wrap menu-l">
 ${MENU.map((c) => `<section class="cat${c.photo ? ' has-ph' : ''}" id="${c.id}">
@@ -243,8 +244,8 @@ ${phead('night', `<h1 class="dsp" data-es="Pásale. Estamos dentro del Exxon.">P
 
 /* ── Concept ────────────────────────────────────────────────────────────── */
 page('concept.html', { title: 'About this concept: Salinas Taqueria by Felipe Cantu Jr', desc: DESC, css: ['pages'], js: [], body: 'inner', page: 'concept' }, `
-${phead('table', `<h1 class="dsp" data-es="Un sitio que el restaurante no pidió.">A site the restaurant did not ask for.</h1>
-  ${T('I’m Felipe Cantu Jr. I design and build websites. I liked that this taqueria sits inside a gas station, so I built what its site could be.', 'Soy Felipe Cantu Jr. Diseño y construyo sitios web. Me gustó que esta taquería esté dentro de una gasolinera, así que hice el sitio que podría tener.', 'p', 'class="lead"')}`, '50% 76%')}
+${phead('dawn', `<h1 class="dsp" data-es="Un sitio que el restaurante no pidió.">A site the restaurant did not ask for.</h1>
+  ${T('I’m Felipe Cantu Jr. I design and build websites. I liked that this taqueria sits inside a gas station, so I built what its site could be.', 'Soy Felipe Cantu Jr. Diseño y construyo sitios web. Me gustó que esta taquería esté dentro de una gasolinera, así que hice el sitio que podría tener.', 'p', 'class="lead"')}`, '50% 62%')}
 <div class="wrap about-g">
   <section><h2 class="dsp sm" data-es="La idea">The idea</h2>
     ${T('Gas stations put their prices on a lit board you can read from the road. Here the board lists tacos. Scroll down the home page and the clock runs from 5 am to closing, with what is good at each hour.', 'Las gasolineras ponen sus precios en un letrero iluminado que se lee desde la calle. Aquí el letrero anuncia tacos. Al bajar por el inicio, el reloj va de las 5 am al cierre, con lo mejor de cada hora.', 'p')}
