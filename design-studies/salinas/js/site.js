@@ -62,7 +62,7 @@
   let ly = scrollY
   const act = $('.beat')
   const onScroll = () => {
-    const y = scrollY, end = act ? act.parentElement.offsetTop + act.offsetHeight - 80 : 0
+    const y = scrollY, end = !act ? 0 : getComputedStyle(act).position === 'sticky' ? act.parentElement.offsetTop + act.offsetHeight - 80 : 60
     top.classList.toggle('solid', !act || y > end)
     if (Math.abs(y - ly) > 6) { top.classList.toggle('away', y > ly && y > end + 300 && !top.classList.contains('nav-open') && !top.contains(d.activeElement)); ly = y }
   }
