@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import HomeHero from '@/components/HomeHero'
 import Services from '@/components/Services'
 import HowItWorks from '@/components/HowItWorks'
+import WebsiteSystem from '@/components/WebsiteSystem'
 import Testimonials from '@/components/Testimonials'
 import FinalCta from '@/components/FinalCta'
 
@@ -25,6 +26,7 @@ export default function HomePage() {
     <>
       <HomeHero />
       <HowItWorks />
+      <WebsiteSystem />
       <Services />
       {/* Renders nothing until real testimonials exist (Sanity or published portal reviews). */}
       {/* TODO(Felipe): add real client testimonials in Sanity, or publish portal reviews, so this section appears. */}

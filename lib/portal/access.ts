@@ -384,7 +384,7 @@ export function suggestAccess(d: IntakeData): string[] {
   if (has('Existing app or code') || t === 'rebuild' || t === 'fix') keys.push('github')
   if (has('Cloud account (AWS, Google Cloud, Azure)') || t === 'devops') keys.push('aws')
   if (t === 'mobile') keys.push('app-store-connect', 'google-play')
-  if (t === 'ai' || f('AI Features')) keys.push('openai')
+  if (t === 'ai' || t === 'system' || f('AI Features')) keys.push('openai')
   if (f('Analytics') || f('SEO Optimization')) keys.push('google-analytics')
   if (f('SEO Optimization')) keys.push('search-console')
   return keys

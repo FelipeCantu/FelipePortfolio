@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { trackEvent } from '@/lib/analytics'
 import {
   FaLaptopCode, FaGlobe, FaMobileAlt, FaShoppingCart, FaPaintBrush, FaTools, FaArrowLeft, FaArrowRight, FaCheck, FaCheckCircle,
-  FaRocket, FaRobot, FaPlug, FaSyncAlt, FaWrench, FaCloud, FaHeartbeat, FaSearch,
+  FaRocket, FaRobot, FaPlug, FaSyncAlt, FaWrench, FaCloud, FaHeartbeat, FaSearch, FaTachometerAlt,
 } from 'react-icons/fa'
 import { FiAlertCircle, FiCalendar } from 'react-icons/fi'
 import {
@@ -18,7 +18,7 @@ import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
 // ─── Static data ──────────────────────────────────────────────────────────────
 
 const TYPE_ICONS: Record<string, React.ComponentType> = {
-  website: FaGlobe, 'web-app': FaLaptopCode, saas: FaRocket, mobile: FaMobileAlt, ecommerce: FaShoppingCart, ai: FaRobot,
+  website: FaGlobe, system: FaTachometerAlt, 'web-app': FaLaptopCode, saas: FaRocket, mobile: FaMobileAlt, ecommerce: FaShoppingCart, ai: FaRobot,
   api: FaPlug, design: FaPaintBrush, audit: FaSearch, rebuild: FaSyncAlt, fix: FaWrench, devops: FaCloud, care: FaHeartbeat, other: FaTools,
 }
 

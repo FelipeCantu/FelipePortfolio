@@ -45,6 +45,7 @@ export const EMPTY_INTAKE: IntakeData = {
 /** Every service Felipe offers, as Get Started project types (plain English for clients). */
 export const PROJECT_TYPES = [
   { id: 'website', group: 'new', label: 'Website / Landing Page', sub: 'A site for your business, brand or portfolio' },
+  { id: 'system', group: 'new', label: 'Website + Customer System', sub: 'A site with booking, AI chat, a dashboard and follow-up' },
   { id: 'web-app', group: 'new', label: 'Web Application', sub: 'Dashboards, portals, booking or internal tools' },
   { id: 'saas', group: 'new', label: 'SaaS / Startup MVP', sub: 'Turn your idea into a product people pay for' },
   { id: 'mobile', group: 'new', label: 'Mobile App', sub: 'An iPhone and Android app' },
@@ -71,7 +72,7 @@ export const PROJECT_TYPE_LABELS: Record<string, string> = Object.fromEntries(PR
 /** Types where a page list doesn't really apply. */
 export const NO_PAGES_TYPES = ['api', 'devops', 'fix', 'care', 'audit']
 /** Types that need logo / brand / content from the client. */
-const BRAND_TYPES = ['website', 'web-app', 'saas', 'mobile', 'ecommerce', 'design', 'rebuild', 'ai', 'other']
+const BRAND_TYPES = ['website', 'system', 'web-app', 'saas', 'mobile', 'ecommerce', 'design', 'rebuild', 'ai', 'other']
 
 export const BUDGET_OPTIONS = ['Under $1,000', '$1k–$5k', '$5k–$15k', '$15k+', "Let's Discuss"]
 export const TIMELINE_OPTIONS = ['ASAP', '1–3 Months', '3–6 Months', '6+ Months', 'Flexible']
@@ -94,13 +95,13 @@ const FEATURE_TYPES: Record<string, string[]> = {
   'Push Notifications': ['mobile', 'saas', 'web-app', 'other'],
   'In-App Purchases': ['mobile'],
   'Offline Mode': ['mobile', 'web-app'],
-  'Data Migration': ['rebuild', 'saas', 'web-app', 'ecommerce', 'website', 'api', 'other'],
+  'Data Migration': ['rebuild', 'saas', 'web-app', 'ecommerce', 'website', 'system', 'api', 'other'],
   'Automated Testing': ['saas', 'web-app', 'mobile', 'rebuild', 'fix', 'api', 'devops', 'care', 'other'],
   'Cloud & Automatic Deploys': ['saas', 'web-app', 'mobile', 'rebuild', 'fix', 'api', 'devops', 'ai', 'other'],
   'Security Review': ['fix', 'rebuild', 'saas', 'web-app', 'care', 'devops', 'api', 'other'],
-  'Mobile Responsive': ['website', 'web-app', 'saas', 'ecommerce', 'design', 'rebuild', 'fix', 'other'],
-  'SEO Optimization': ['website', 'ecommerce', 'rebuild', 'fix', 'saas', 'care', 'other'],
-  'CMS Integration': ['website', 'ecommerce', 'rebuild', 'web-app', 'other'],
+  'Mobile Responsive': ['website', 'system', 'web-app', 'saas', 'ecommerce', 'design', 'rebuild', 'fix', 'other'],
+  'SEO Optimization': ['website', 'system', 'ecommerce', 'rebuild', 'fix', 'saas', 'care', 'other'],
+  'CMS Integration': ['website', 'system', 'ecommerce', 'rebuild', 'web-app', 'other'],
 }
 export const featuresFor = (type: string) => FEATURE_OPTIONS.filter((f) => !FEATURE_TYPES[f] || !type || FEATURE_TYPES[f].includes(type))
 
@@ -306,6 +307,8 @@ export function visitorSections(d: IntakeData): { title: string; rows: [string, 
 /** Milestone template for a new project, by project type. */
 export function milestonesFor(type: string): string[] {
   switch (type) {
+    case 'system':
+      return ['Kickoff & customer journey', 'Sitemap & wireframes', 'Visual design', 'Website build', 'Booking, dashboard & follow-up emails', 'AI chat set up & accuracy check', 'Testing with real examples', 'Launch & training']
     case 'web-app':
       return ['Kickoff & requirements', 'UX flows & wireframes', 'UI design', 'Build: core features', 'Testing & QA', 'Beta review', 'Launch & handoff']
     case 'saas':
@@ -360,11 +363,11 @@ export function clientTasksFor(d: IntakeData): string[] {
     )
     tasks.push(has('Photos / videos') ? 'Upload photos and videos you want used' : 'Decide on images: your own photos, a photographer, or stock')
   }
-  if (!d.pages.length && ['website', 'ecommerce', 'rebuild', 'other'].includes(t)) tasks.push('List the pages you need and what goes on each')
+  if (!d.pages.length && ['website', 'system', 'ecommerce', 'rebuild', 'other'].includes(t)) tasks.push('List the pages you need and what goes on each')
 
   // Domain & hosting
   if (has('Domain name')) tasks.push('Invite Felipe to your domain account (or share where it’s registered)')
-  else if (['website', 'web-app', 'saas', 'ecommerce', 'rebuild', 'other'].includes(t)) tasks.push('Choose the domain name you’d like (e.g. yourbusiness.com)')
+  else if (['website', 'system', 'web-app', 'saas', 'ecommerce', 'rebuild', 'other'].includes(t)) tasks.push('Choose the domain name you’d like (e.g. yourbusiness.com)')
   if (has('Hosting')) tasks.push('Add Felipe as a user on your hosting account')
   if (has('An existing website') || d.currentWebsite || t === 'care') tasks.push('Invite Felipe as an admin on your current website')
   if (has('Existing app or code') || t === 'rebuild' || t === 'fix') tasks.push('Invite Felipe to your code (GitHub, GitLab or Bitbucket)')
@@ -378,7 +381,7 @@ export function clientTasksFor(d: IntakeData): string[] {
     tasks.push('Share a privacy policy link (Felipe can help draft one)')
   }
   if (t === 'saas' || f('Subscriptions & Billing')) tasks.push('Decide your pricing plans (names, prices, what each includes)')
-  if (t === 'ai' || f('AI Features')) {
+  if (t === 'ai' || t === 'system' || f('AI Features')) {
     tasks.push('Share examples of questions or tasks the AI should handle')
     tasks.push('Upload documents the AI should learn from (FAQs, manuals, policies)')
   }
