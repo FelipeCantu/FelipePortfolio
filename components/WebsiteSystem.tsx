@@ -1,88 +1,137 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import type { IconType } from 'react-icons'
-import { FaCalendarCheck, FaComments, FaEnvelopeOpenText, FaGlobe, FaTachometerAlt, FaWpforms } from 'react-icons/fa'
-import { FiArrowRight, FiPlus } from 'react-icons/fi'
+import { useReducedMotion } from 'framer-motion'
+import { FiArrowRight, FiBell, FiCalendar, FiMail, FiMessageCircle } from 'react-icons/fi'
 
-/** The packaged offer: a website plus the tools behind it. Opens Get Started with "system" selected. */
-const INCLUDED: { icon: IconType; title: string; text: string }[] = [
-  { icon: FaGlobe, title: 'Your website', text: 'Custom designed, fast, and easy to use on a phone.' },
-  { icon: FaWpforms, title: 'Lead forms', text: 'Short forms that ask the right questions and save every answer.' },
-  { icon: FaCalendarCheck, title: 'Online booking', text: 'Customers pick a time that’s open on your calendar.' },
-  { icon: FaComments, title: 'AI chat assistant', text: 'Answers common questions from your own info, day or night.' },
-  { icon: FaTachometerAlt, title: 'Customer dashboard', text: 'Every lead, booking and note in one private place.' },
-  { icon: FaEnvelopeOpenText, title: 'Automatic follow-up', text: 'Confirmations and reminders go out by email on their own.' },
+/** What the package does with one customer. The business and customer are made up, and the page says so. */
+const STEPS = [
+  { title: 'A customer asks a question', text: 'It’s 9 pm and you’re closed. Your site still answers.' },
+  { title: 'They book a time', text: 'No phone tag. They pick an open spot in the chat.' },
+  { title: 'You both get the details', text: 'They get a confirmation and you get an alert.' },
+  { title: 'The reminder sends itself', text: 'They hear from you the day before the visit.' },
 ]
 
-/** An example, not a client story: what the system does with one customer. */
-const EXAMPLE = [
-  { title: 'A customer asks a question', text: 'It’s 9 pm and you’re closed. The chat assistant answers from your own info.' },
-  { title: 'They book a time', text: 'They choose an open spot without calling or waiting to hear back.' },
-  { title: 'You both hear about it', text: 'They get a confirmation. You get an alert with their details.' },
-  { title: 'Nothing gets lost', text: 'The customer is saved in your dashboard, and a reminder goes out before the visit.' },
+const CHAT: { step: number; from: 'customer' | 'site' | 'email'; text: string }[] = [
+  { step: 0, from: 'customer', text: 'Do you have anything open Saturday?' },
+  { step: 0, from: 'site', text: 'Yes! We have 10:30 am and 2:00 pm.' },
+  { step: 1, from: 'customer', text: '2:00 pm, please' },
+  { step: 1, from: 'site', text: 'You’re booked for Saturday at 2:00 pm.' },
+  { step: 2, from: 'email', text: 'Booking confirmed: Saturday, 2:00 pm' },
+  { step: 3, from: 'email', text: 'Reminder: see you tomorrow at 2:00 pm' },
 ]
 
-const ADD_ONS = ['Missed-call text back', 'Text reminders', 'Google review requests', 'English and Spanish', 'Online deposits']
+const DASHBOARD = [
+  { Icon: FiMessageCircle, title: 'New lead: Dana', text: 'Asked about Saturday' },
+  { Icon: FiCalendar, title: 'Haircut, Saturday 2:00 pm', text: 'Booked by Dana from the website' },
+  { Icon: FiBell, title: 'Alert sent to you', text: 'Dana’s details are saved' },
+  { Icon: FiMail, title: 'Reminder sent', text: 'Emailed to Dana on Friday' },
+]
+
+const ADD_ONS = 'missed-call text back, text reminders, Google review requests, English and Spanish, and online deposits'
+const STEP_MS = 2800
 
 export default function WebsiteSystem() {
+  const reduceMotion = useReducedMotion()
+  const [step, setStep] = useState(0)
+  const [auto, setAuto] = useState(false)
+  const demo = useRef<HTMLDivElement>(null)
+
+  // Plays through once when it comes into view, then waits for the visitor
+  useEffect(() => {
+    if (!demo.current) return
+    if (reduceMotion) {
+      setStep(STEPS.length - 1)
+      return
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        setAuto(true)
+        io.disconnect()
+      },
+      { threshold: 0.35 }
+    )
+    io.observe(demo.current)
+    return () => io.disconnect()
+  }, [reduceMotion])
+
+  useEffect(() => {
+    if (!auto || step >= STEPS.length - 1) return
+    const t = setTimeout(() => setStep((s) => s + 1), STEP_MS)
+    return () => clearTimeout(t)
+  }, [auto, step])
+
   return (
     <section id="website-system" className="section-y border-t border-line/10" aria-labelledby="system-heading">
       <div className="container-page">
-        <header className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Website + customer system</p>
-          <h2 id="system-heading" className="mt-3 text-h2 text-fg">A website that answers, books and follows up for you</h2>
-          <p className="lead mt-4">
-            Get the site and the tools behind it as one project, so new customers don’t slip away while you’re busy working.
+        <header className="max-w-3xl">
+          <h2 id="system-heading" className="text-h1 text-fg [text-wrap:balance]">Your website can handle customers while you work</h2>
+          <p className="lead mt-4 max-w-2xl">
+            The Website + Customer System puts your site, booking, AI chat and customer list together as one project.
           </p>
         </header>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-12">
-          <div>
-            <h3 className="text-h3 text-fg">What’s included</h3>
-            <ul className="mt-6 grid list-none gap-x-8 gap-y-7 p-0 sm:grid-cols-2">
-              {INCLUDED.map((f) => (
-                <li key={f.title} className="flex gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-accent/10 text-[1.15rem] text-accent-light" aria-hidden="true">
-                    <f.icon />
-                  </span>
-                  <span>
-                    <span className="block font-bold text-fg">{f.title}</span>
-                    <span className="mt-1 block text-small text-muted">{f.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className="mt-10 font-bold text-fg">Optional add-ons</h3>
-            <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
-              {ADD_ONS.map((a) => (
-                <li key={a} className="chip">
-                  <FiPlus aria-hidden="true" className="mr-1 inline" />
-                  {a}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="card p-6 sm:p-8">
-            <h3 className="text-h3 text-fg">How it could work for you</h3>
-            <ol className="mt-6 grid list-none gap-6 p-0">
-              {EXAMPLE.map((s, i) => (
-                <li key={s.title} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-ink" aria-hidden="true">
-                    {i + 1}
-                  </span>
+        <div className="mt-12 grid gap-8 lg:grid-cols-[4fr_7fr] lg:gap-14">
+          <ol className="m-0 grid list-none content-start gap-1 p-0">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <button
+                  type="button"
+                  aria-current={i === step ? 'step' : undefined}
+                  onClick={() => {
+                    setAuto(false)
+                    setStep(i)
+                  }}
+                  className="demo-step"
+                >
+                  <span className="demo-step-number" aria-hidden="true">{i + 1}</span>
                   <span>
                     <span className="block font-bold text-fg">{s.title}</span>
                     <span className="mt-1 block text-small text-muted">{s.text}</span>
                   </span>
-                </li>
-              ))}
-            </ol>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          {/* The steps say the same thing in words, so the picture is skipped by screen readers */}
+          <div ref={demo} aria-hidden="true" className="order-first grid content-start gap-4 sm:grid-cols-2 lg:order-none">
+            <div className="rounded-card border border-line/15 bg-surface p-5">
+              <p className="text-small font-semibold text-fg">What your customer sees</p>
+              <div className="mt-5 flex flex-col gap-2.5">
+                {CHAT.map((c) => (
+                  <p key={c.text} className="demo-item demo-bubble" data-from={c.from} data-on={c.step <= step}>
+                    {c.from === 'email' && <FiMail className="mt-0.5 shrink-0" />}
+                    {c.text}
+                  </p>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-card border border-line/15 bg-raised p-5">
+              <p className="text-small font-semibold text-fg">What you see</p>
+              <ul className="mt-3 list-none p-0">
+                {DASHBOARD.map(({ Icon, title, text }, i) => (
+                  <li key={title} className="demo-item flex gap-3 border-b border-line/15 py-4 last:border-0" data-on={i <= step}>
+                    <Icon className="mt-1 shrink-0 text-accent-light" />
+                    <span>
+                      <span className="block text-small font-semibold text-fg">{title}</span>
+                      <span className="block text-[0.8rem] text-muted">{text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="text-[0.8rem] text-subtle sm:col-span-2">Example with a made-up salon and customer.</p>
           </div>
         </div>
 
-        <div className="mt-12 flex justify-center">
-          <Link href="/get-started?type=system" className="btn btn-primary group">
+        <div className="mt-10 flex flex-col gap-6 border-t border-line/15 pt-8 md:flex-row md:items-center md:justify-between">
+          <p className="m-0 max-w-xl text-muted">
+            <span className="font-semibold text-fg">You can also add</span> {ADD_ONS}.
+          </p>
+          <Link href="/get-started?type=system" className="btn btn-primary group self-start md:self-auto">
             Plan My System
             <FiArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
           </Link>

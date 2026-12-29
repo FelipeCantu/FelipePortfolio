@@ -529,6 +529,124 @@ html.vt-page::view-transition-new(*) {
 }
 
 /* ==========================================================================
+   HOMEPAGE  --  hero tabs, "What do you need?" rows, customer system demo
+   ========================================================================== */
+.hero-tab {
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0;
+  border-top: 2px solid rgb(var(--c-line) / 0.2);
+  text-align: left;
+  font-size: 0.9rem;
+  transition: border-color 0.4s var(--ease-out);
+}
+.hero-tab[aria-pressed='true'] { border-color: var(--tone); }
+@media (hover: hover) { .hero-tab:hover { border-color: rgb(var(--c-fg) / 0.6); } }
+
+.need-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.35rem 0;
+  text-align: left;
+  color: rgb(var(--c-fg));
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 1.05rem + 1.1vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.need-icon {
+  flex: none;
+  font-size: 1.5rem;
+  color: rgb(var(--c-accent-light));
+  transition: rotate 0.4s var(--ease-out);
+}
+.need-row[aria-expanded='true'] .need-icon { rotate: 45deg; }
+@media (hover: hover) { .need-row:hover { color: rgb(var(--c-accent-light)); } }
+/* visibility keeps closed panels out of the tab order */
+.need-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.45s var(--ease-out), visibility 0s 0.45s;
+}
+.need-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.45s var(--ease-out), visibility 0s;
+}
+
+.demo-step {
+  display: flex;
+  width: 100%;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  text-align: left;
+  transition: background-color 0.3s var(--ease-out);
+}
+.demo-step[aria-current='step'] { background: rgb(var(--c-accent) / 0.12); }
+@media (hover: hover) { .demo-step:hover { background: rgb(var(--c-accent) / 0.08); } }
+.demo-step-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--c-line) / 0.4);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.demo-step[aria-current='step'] .demo-step-number {
+  border-color: transparent;
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-accent-ink));
+}
+/* Later items keep their space, so nothing jumps as the demo plays */
+.demo-item {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition: opacity 0.45s var(--ease-out), translate 0.45s var(--ease-out);
+}
+.demo-item[data-on='true'] { opacity: 1; translate: 0 0; }
+.demo-bubble {
+  max-width: 88%;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.demo-bubble[data-from='customer'] {
+  align-self: flex-end;
+  border-bottom-right-radius: 0.25rem;
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-accent-ink));
+}
+.demo-bubble[data-from='site'] {
+  align-self: flex-start;
+  border-bottom-left-radius: 0.25rem;
+  background: rgb(var(--c-fg) / 0.1);
+  color: rgb(var(--c-fg));
+  transition-delay: 0.5s;
+}
+.demo-bubble[data-from='email'] {
+  display: flex;
+  gap: 0.6rem;
+  max-width: 100%;
+  border: 1px solid rgb(var(--c-line) / 0.25);
+  color: rgb(var(--c-muted));
+}
+@media (prefers-reduced-motion: reduce) {
+  .need-panel, .need-icon, .demo-item { transition: none !important; }
+}
+
+/* ==========================================================================
    CLOSING CALL TO ACTION (components/FinalCta.tsx) + PHONE ACTION BAR
    ========================================================================== */
 .final-cta-glow {

@@ -5,6 +5,9 @@ import HowItWorks from '@/components/HowItWorks'
 import WebsiteSystem from '@/components/WebsiteSystem'
 import Testimonials from '@/components/Testimonials'
 import FinalCta from '@/components/FinalCta'
+import { heroSites } from '@/components/heroSites'
+import type { ShowcaseProject } from '@/components/ProjectIndex'
+import { sanity, SHOWCASE_PROJECTS_QUERY } from '@/lib/sanity'
 
 export const metadata: Metadata = {
   title: { absolute: 'Web Designer in Oklahoma City, OK | Felipe Cantu Jr' },
@@ -21,13 +24,17 @@ export const metadata: Metadata = {
   },
 }
 
-export default function HomePage() {
+export const revalidate = 3600
+
+export default async function HomePage() {
+  // The homepage still works if Sanity is down: the other sites ship with the code
+  const showcase: ShowcaseProject[] = await sanity.fetch(SHOWCASE_PROJECTS_QUERY).catch(() => [])
   return (
     <>
-      <HomeHero />
-      <HowItWorks />
-      <WebsiteSystem />
+      <HomeHero sites={heroSites(showcase)} />
       <Services />
+      <WebsiteSystem />
+      <HowItWorks />
       {/* Renders nothing until real testimonials exist (Sanity or published portal reviews). */}
       {/* TODO(Felipe): add real client testimonials in Sanity, or publish portal reviews, so this section appears. */}
       <Testimonials />
