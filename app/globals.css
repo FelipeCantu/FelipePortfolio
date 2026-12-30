@@ -845,6 +845,40 @@ html.vt-page::view-transition-new(*) {
   transition: translate 0.5s var(--ease-out), opacity 0.3s, visibility 0s;
 }
 
+/* Phone menu (components/Sidebar.tsx). Load and paint, like the portfolio monitor: the
+   panel slides in, a rule draws across under each link, and the link arrives after it.
+   `--i` is the row's place in line. Closing is one quick move with no stagger. */
+.menu-panel {
+  touch-action: pan-y;
+  translate: 100% 0;
+  visibility: hidden;
+  transition: translate 260ms var(--ease-out), visibility 0s linear 260ms;
+}
+.menu-panel[data-open] {
+  translate: 0 0;
+  visibility: visible;
+  transition: translate 420ms var(--ease-out), visibility 0s;
+}
+.menu-link {
+  /* Shrinks on short screens so everything fits without scrolling */
+  font-size: clamp(1.625rem, 4.6svh, 2.375rem);
+  padding-block: clamp(0.5rem, 1.35svh, 0.875rem);
+}
+.menu-rule { scale: 0 1; transform-origin: left; }
+.menu-label, .menu-foot { opacity: 0; translate: 1.25rem 0; }
+.menu-panel[data-open] .menu-rule {
+  scale: 1 1;
+  transition: scale 520ms var(--ease-out) calc(90ms + var(--i) * 45ms);
+}
+.menu-panel[data-open] :is(.menu-label, .menu-foot) {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 260ms calc(130ms + var(--i) * 45ms), translate 480ms var(--ease-out) calc(130ms + var(--i) * 45ms), color 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel, .menu-panel * { transition-delay: 0s !important; }
+}
+
 /* Align fixed header chrome (navbar + desktop links) with the content column */
 @layer utilities {
   .pl-nav-gutter { padding-left: max(var(--gutter), calc((100vw - 72rem) / 2 + var(--gutter))); }
