@@ -805,8 +805,8 @@ html.vt-page::view-transition-new(*) {
 }
 .cta-row-primary .cta-row-icon {
   border-color: transparent;
-  background: rgb(var(--c-accent));
-  color: rgb(var(--c-accent-ink));
+  background: rgb(var(--c-gold));
+  color: rgb(var(--c-gold-ink));
 }
 .cta-row:focus-visible { outline-offset: -2px; }
 .cta-row:focus-visible .cta-row-fill { translate: 0 0; }
@@ -816,7 +816,7 @@ html.vt-page::view-transition-new(*) {
   .cta-row:hover .cta-row-fill { translate: 0 0; }
   .cta-row:hover .cta-row-label { translate: 0.12em 0; }
   .cta-row:hover .cta-row-icon { translate: 0.25rem 0; border-color: rgb(var(--c-accent-light) / 0.6); }
-  .cta-row-primary:hover .cta-row-icon { background: rgb(var(--c-accent-light)); }
+  .cta-row-primary:hover .cta-row-icon { filter: brightness(1.1); }
 }
 
 /* Phones: rises once the first screen is gone, hides near the closing CTA and footer */
@@ -843,6 +843,21 @@ html.vt-page::view-transition-new(*) {
   opacity: 1;
   visibility: visible;
   transition: translate 0.5s var(--ease-out), opacity 0.3s, visibility 0s;
+}
+
+/* Home page opening on phones (components/HomeHero.tsx): everything down to the note
+   under the buttons fits one screen. Heights follow svh, the screen that is left
+   while the browser's own bars are showing. */
+@media (max-width: 639px) {
+  .home-hero { padding-top: calc(var(--navbar-h) + 0.75rem); padding-bottom: 1rem; }
+  .hero-grid { gap: clamp(0.625rem, 2.4svh, 1.75rem); }
+  .hero-avatar { height: clamp(4.5rem, 19svh, 11.875rem); width: auto; aspect-ratio: 17 / 19; }
+  /* Sized so "I build websites that" and each typed ending take one line apiece */
+  .hero-title { margin-top: clamp(0.375rem, 1.4svh, 1rem); font-size: min(9vw, 2.75rem); }
+  .hero-lead { margin-top: clamp(0.5rem, 1.8svh, 1.25rem); font-size: clamp(0.9375rem, 2.4svh, 1.0625rem); line-height: 1.5; }
+  .hero-actions { margin-top: clamp(0.75rem, 2.6svh, 1.75rem); flex-wrap: nowrap; gap: 0.5rem; }
+  .hero-actions .btn { min-height: 3rem; padding-inline: clamp(0.75rem, 4vw, 1.5rem); font-size: clamp(0.875rem, 3.9vw, 0.95rem); }
+  .hero-note { margin-top: clamp(0.5rem, 1.6svh, 1rem); font-size: clamp(0.75rem, 3.5vw, 0.875rem); }
 }
 
 /* Top bar (components/Navbar.tsx): a load line for reading progress. Driven by the

@@ -67,7 +67,7 @@ export default function ContactContent() {
               <Link
                 href="/get-started"
                 onClick={() => trackEvent('cta_click', { label: 'start_project_contact' })}
-                className="group inline-flex items-center gap-2 text-small font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 transition-colors hover:text-white hover:decoration-accent"
+                className="group inline-flex items-center gap-2 text-small font-semibold text-gold underline decoration-gold/40 underline-offset-4 transition-colors hover:text-white hover:decoration-gold"
               >
                 Start a project
                 <FaArrowRight

@@ -434,7 +434,7 @@ export default function ProjectIndex({ projects }: { projects: ShowcaseProject[]
             live on the web, finished or still in progress. The full builds open into the story of how they were made.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/get-started" className="btn btn-primary group">
+            <Link href="/get-started" className="btn btn-gold group">
               Start your project
               <FiArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
             </Link>

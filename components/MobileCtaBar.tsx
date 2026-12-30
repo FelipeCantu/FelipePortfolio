@@ -64,7 +64,7 @@ export default function MobileCtaBar() {
         data-show={show ? '' : undefined}
         aria-hidden={!show}
       >
-        <Link href="/get-started" className="btn btn-primary min-h-[3rem] flex-1">
+        <Link href="/get-started" className="btn btn-gold min-h-[3rem] flex-1">
           Start your project
           <FiArrowRight aria-hidden="true" />
         </Link>
