@@ -11,13 +11,13 @@ export default function HowItWorks() {
     <section id="how-it-works" className="section-y border-t border-line/10" aria-labelledby="how-heading">
       <div className="container-page grid gap-10 lg:grid-cols-[4fr_7fr] lg:gap-16">
         <header>
-          <h2 id="how-heading" className="text-h1 text-fg [text-wrap:balance]">You work with me from start to finish</h2>
+          <h2 id="how-heading" className="scroll-paint text-h1 text-fg [text-wrap:balance]">You work with me from start to finish</h2>
         </header>
 
         <ol className="m-0 list-none border-t border-line/20 p-0">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-line/20 py-7 sm:grid-cols-[4rem_1fr]">
-              <span className="font-display text-h2 text-accent-light" aria-hidden="true">{i + 1}</span>
+            <li key={s.title} className="step-row relative grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-line/20 py-7 sm:grid-cols-[4rem_1fr]">
+              <span className="step-number font-display text-h2 text-accent-light" aria-hidden="true">{i + 1}</span>
               <div>
                 <h3 className="text-h3 text-fg">{s.title}</h3>
                 <p className="mt-2 max-w-xl text-muted">{s.text}</p>

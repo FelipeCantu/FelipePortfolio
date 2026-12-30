@@ -11,7 +11,7 @@ import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
 export default function FinalCta() {
   return (
     <section
-      className="final-cta section-y relative isolate overflow-hidden border-t border-line/10"
+      className="final-cta section-y relative isolate overflow-clip border-t border-line/10"
       aria-labelledby="final-cta-heading"
       data-final-cta=""
     >
@@ -25,7 +25,7 @@ export default function FinalCta() {
             </span>
             Available for new projects
           </p>
-          <h2 id="final-cta-heading" className="final-cta-title mt-6 text-fg">
+          <h2 id="final-cta-heading" className="final-cta-title scroll-paint mt-6 text-fg">
             Tell me what you’re building.
           </h2>
           <p className="lead mt-6 max-w-xl">

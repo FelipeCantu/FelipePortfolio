@@ -35,6 +35,18 @@ export default function HomeWork({ sites }: { sites: HomeSite[] }) {
 
   const show = useCallback((i: number) => setShown((s) => (s.active === i ? s : { active: i, previous: s.active })), [])
 
+  // The screen leans gently toward the mouse; touch and reduced motion leave it flat
+  const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || reduceMotion) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--ry', `${((e.clientX - box.left) / box.width - 0.5) * 7}deg`)
+    e.currentTarget.style.setProperty('--rx', `${((e.clientY - box.top) / box.height - 0.5) * -5}deg`)
+  }
+  const settle = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty('--ry', '0deg')
+    e.currentTarget.style.setProperty('--rx', '0deg')
+  }
+
   useEffect(() => {
     if (!screen.current) return
     const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting))
@@ -51,7 +63,7 @@ export default function HomeWork({ sites }: { sites: HomeSite[] }) {
   return (
     <section
       id="work"
-      className="section-y relative isolate overflow-hidden border-t border-line/10"
+      className="section-y relative isolate overflow-clip border-t border-line/10"
       aria-labelledby="work-heading"
     >
       {sites.map((s, i) => (
@@ -65,7 +77,7 @@ export default function HomeWork({ sites }: { sites: HomeSite[] }) {
 
       <div className="container-page grid gap-10 lg:grid-cols-[4fr_7fr] lg:items-center lg:gap-16">
         <header>
-          <h2 id="work-heading" className="text-h1 text-fg [text-wrap:balance]">See what I’ve built</h2>
+          <h2 id="work-heading" className="scroll-paint text-h1 text-fg [text-wrap:balance]">See what I’ve built</h2>
           <p className="lead mt-4 max-w-md">Every site here is live. Pick one, then open it and look around.</p>
           <Link href="/portfolio" onClick={() => trackEvent('cta_click', { label: 'view_work_section' })} className="btn btn-secondary mt-6">
             See All My Work
@@ -75,8 +87,9 @@ export default function HomeWork({ sites }: { sites: HomeSite[] }) {
 
         {site && (
           <div ref={screen} className="min-w-0" role="group" aria-label="Websites I’ve built">
+            <div className="work-stage" onPointerMove={tilt} onPointerLeave={settle}>
             <div
-              className="overflow-hidden rounded-card border border-line/15 bg-surface shadow-lift"
+              className="work-screen overflow-hidden rounded-card border border-line/15 bg-surface shadow-lift"
               style={{ '--tone': site.tone } as React.CSSProperties}
             >
               <div className="relative flex h-11 items-center gap-3 border-b border-line/10 px-4 text-small">
@@ -124,6 +137,7 @@ export default function HomeWork({ sites }: { sites: HomeSite[] }) {
                   </div>
                 ))}
               </div>
+            </div>
             </div>
 
             <ul className="mt-4 grid list-none grid-cols-2 gap-x-4 gap-y-1 p-0 sm:grid-cols-4">

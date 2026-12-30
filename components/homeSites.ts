@@ -8,7 +8,7 @@ const PICKS = [
   { slug: 'saltglass', title: 'Saltglass', kind: 'Pool service, demo brand' },
   { slug: 'give-back-jojo', title: 'Give Back Jojo', kind: 'Nonprofit, client work' },
   { slug: 'modesavvy', title: 'ModeSavvy', kind: 'Clothing shop, demo brand' },
-  { slug: 'home-realtor', title: 'Home Realtor', kind: 'Real estate, demo brand' },
+  { slug: 'greencanopy', title: 'GreenCanopy', kind: 'Environment, demo brand' },
 ]
 
 /** Skips any site that is missing its picture or link, so the screen is never blank. */

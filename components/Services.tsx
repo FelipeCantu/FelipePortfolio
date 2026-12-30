@@ -59,7 +59,7 @@ export default function Services() {
     <section id="services" className="section-y border-t border-line/10" aria-labelledby="services-heading">
       <div className="container-page grid gap-10 lg:grid-cols-[4fr_7fr] lg:gap-16">
         <header className="lg:sticky lg:top-[calc(var(--navbar-h)+3rem)] lg:self-start">
-          <h2 id="services-heading" className="text-h1 text-fg [text-wrap:balance]">What do you need help with?</h2>
+          <h2 id="services-heading" className="scroll-paint text-h1 text-fg [text-wrap:balance]">What do you need help with?</h2>
           <p className="lead mt-4 max-w-md">Pick the one that sounds like you.</p>
         </header>
 
@@ -77,7 +77,7 @@ export default function Services() {
                     onClick={() => setOpen(isOpen ? -1 : i)}
                     className="need-row"
                   >
-                    <span>{n.need}</span>
+                    <span className="need-label">{n.need}</span>
                     <FiPlus aria-hidden="true" className="need-icon" />
                   </button>
                 </h3>

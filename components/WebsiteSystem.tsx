@@ -34,7 +34,8 @@ const STEP_MS = 2800
 
 export default function WebsiteSystem() {
   const reduceMotion = useReducedMotion()
-  const [step, setStep] = useState(0)
+  // -1 until the demo is on screen, so the first message is seen arriving
+  const [step, setStep] = useState(-1)
   const [auto, setAuto] = useState(false)
   const demo = useRef<HTMLDivElement>(null)
 
@@ -48,6 +49,7 @@ export default function WebsiteSystem() {
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return
+        setStep((s) => Math.max(s, 0))
         setAuto(true)
         io.disconnect()
       },
@@ -58,7 +60,7 @@ export default function WebsiteSystem() {
   }, [reduceMotion])
 
   useEffect(() => {
-    if (!auto || step >= STEPS.length - 1) return
+    if (!auto || step < 0 || step >= STEPS.length - 1) return
     const t = setTimeout(() => setStep((s) => s + 1), STEP_MS)
     return () => clearTimeout(t)
   }, [auto, step])
@@ -67,7 +69,7 @@ export default function WebsiteSystem() {
     <section id="website-system" className="section-y border-t border-line/10" aria-labelledby="system-heading">
       <div className="container-page">
         <header className="max-w-3xl">
-          <h2 id="system-heading" className="text-h1 text-fg [text-wrap:balance]">Your website can handle customers while you work</h2>
+          <h2 id="system-heading" className="scroll-paint text-h1 text-fg [text-wrap:balance]">Your website can handle customers while you work</h2>
           <p className="lead mt-4 max-w-2xl">
             The Website + Customer System puts your site, booking, AI chat and customer list together as one project.
           </p>
@@ -104,7 +106,8 @@ export default function WebsiteSystem() {
                 {CHAT.map((c) => (
                   <p key={c.text} className="demo-item demo-bubble" data-from={c.from} data-on={c.step <= step}>
                     {c.from === 'email' && <FiMail className="mt-0.5 shrink-0" />}
-                    {c.text}
+                    {c.from === 'site' && <span className="demo-dots"><i /><i /><i /></span>}
+                    <span className="demo-text">{c.text}</span>
                   </p>
                 ))}
               </div>

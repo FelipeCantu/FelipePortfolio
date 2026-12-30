@@ -645,8 +645,99 @@ html.vt-page::view-transition-new(*) {
   border: 1px solid rgb(var(--c-line) / 0.25);
   color: rgb(var(--c-muted));
 }
+.need-label { transition: translate 0.5s var(--ease-out); }
+.need-row {
+  background: linear-gradient(rgb(var(--c-accent) / 0.1) 0 0) top / 100% 0% no-repeat;
+  transition: background-size 0.5s var(--ease-out), color 0.3s;
+}
+@media (hover: hover) {
+  .need-row:hover { background-size: 100% 100%; }
+  .need-row:hover .need-label { translate: 0.5rem 0; }
+}
+
+.work-stage { perspective: 1200px; }
+.work-screen {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease-out);
+}
+.demo-dots { display: none; }
+
+/* Motion that follows the scroll. Only transforms, clips and opacity, and only where the browser
+   supports scroll timelines: everywhere else the finished state shows straight away. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Headings paint in top to bottom, the site's own verb */
+    .scroll-paint {
+      animation: scroll-paint linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 32%;
+    }
+    /* The screen stands up from the desk as it arrives */
+    .work-stage {
+      animation: screen-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+      transform-origin: center bottom;
+    }
+    /* Each step's line draws across and its number lights up */
+    .step-row::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: rgb(var(--c-accent));
+      transform-origin: left;
+      animation: line-draw linear both;
+      animation-timeline: view();
+      animation-range: cover 20% cover 48%;
+    }
+    .step-number {
+      animation: number-light linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 35%;
+    }
+  }
+  /* The assistant types for a moment before it answers */
+  .demo-bubble[data-from='site'] { position: relative; }
+  .demo-dots {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    display: flex;
+    gap: 0.25rem;
+    translate: 0 -50%;
+    opacity: 0;
+  }
+  .demo-dots i {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: rgb(var(--c-fg) / 0.7);
+    animation: dot-bounce 0.7s ease-in-out infinite alternate;
+  }
+  .demo-dots i:nth-child(2) { animation-delay: 0.15s; }
+  .demo-dots i:nth-child(3) { animation-delay: 0.3s; }
+  [data-on='true'] > .demo-dots { animation: dots-show 1.5s linear both; }
+  [data-from='site'][data-on='true'] > .demo-text { animation: fade-in 0.3s 1.4s both; }
+  /* A new dashboard entry flashes once, like an alert */
+  li.demo-item[data-on='true'] { animation: entry-flash 1.4s var(--ease-out) 0.3s; }
+}
+@keyframes scroll-paint {
+  from { clip-path: inset(0 -0.1em 100% -0.1em); translate: 0 0.35em; }
+  to { clip-path: inset(0 -0.1em -0.2em -0.1em); translate: 0 0; }
+}
+@keyframes screen-rise {
+  from { transform: perspective(1200px) rotateX(24deg) scale(0.86); }
+  to { transform: perspective(1200px) rotateX(0deg) scale(1); }
+}
+@keyframes line-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes number-light { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes dot-bounce { to { translate: 0 -0.25rem; } }
+@keyframes dots-show { 0%, 30% { opacity: 0; } 40%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes entry-flash { 0% { background-color: rgb(var(--c-accent) / 0.28); } 100% { background-color: transparent; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .need-panel, .need-icon, .demo-item { transition: none !important; }
+  .need-panel, .need-icon, .need-label, .need-row, .demo-item, .work-screen { transition: none !important; }
 }
 
 /* ==========================================================================
