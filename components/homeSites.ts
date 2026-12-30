@@ -1,4 +1,4 @@
-import type { HeroSite } from '@/components/HomeHero'
+import type { HomeSite } from '@/components/HomeWork'
 import type { ShowcaseProject } from '@/components/ProjectIndex'
 import { CONCEPT_SITES } from '@/components/conceptSites'
 import { DESIGN_STUDIES } from '@/components/designStudies'
@@ -12,7 +12,7 @@ const PICKS = [
 ]
 
 /** Skips any site that is missing its picture or link, so the screen is never blank. */
-export function heroSites(showcase: ShowcaseProject[]): HeroSite[] {
+export function homeSites(showcase: ShowcaseProject[]): HomeSite[] {
   const all = [...showcase, ...CONCEPT_SITES, ...DESIGN_STUDIES]
   return PICKS.flatMap(({ slug, title, kind }) => {
     const p = all.find((x) => x.slug === slug || x.title === title)

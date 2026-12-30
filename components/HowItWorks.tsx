@@ -11,16 +11,7 @@ export default function HowItWorks() {
     <section id="how-it-works" className="section-y border-t border-line/10" aria-labelledby="how-heading">
       <div className="container-page grid gap-10 lg:grid-cols-[4fr_7fr] lg:gap-16">
         <header>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/avatarpic.webp"
-            alt="Felipe Cantu Jr"
-            width={112}
-            height={128}
-            loading="lazy"
-            className="hex-clip h-32 w-28 bg-surface object-cover"
-          />
-          <h2 id="how-heading" className="mt-6 text-h1 text-fg [text-wrap:balance]">You work with me from start to finish</h2>
+          <h2 id="how-heading" className="text-h1 text-fg [text-wrap:balance]">You work with me from start to finish</h2>
         </header>
 
         <ol className="m-0 list-none border-t border-line/20 p-0">

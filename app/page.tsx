@@ -5,7 +5,8 @@ import HowItWorks from '@/components/HowItWorks'
 import WebsiteSystem from '@/components/WebsiteSystem'
 import Testimonials from '@/components/Testimonials'
 import FinalCta from '@/components/FinalCta'
-import { heroSites } from '@/components/heroSites'
+import HomeWork from '@/components/HomeWork'
+import { homeSites } from '@/components/homeSites'
 import type { ShowcaseProject } from '@/components/ProjectIndex'
 import { sanity, SHOWCASE_PROJECTS_QUERY } from '@/lib/sanity'
 
@@ -31,7 +32,8 @@ export default async function HomePage() {
   const showcase: ShowcaseProject[] = await sanity.fetch(SHOWCASE_PROJECTS_QUERY).catch(() => [])
   return (
     <>
-      <HomeHero sites={heroSites(showcase)} />
+      <HomeHero />
+      <HomeWork sites={homeSites(showcase)} />
       <Services />
       <WebsiteSystem />
       <HowItWorks />

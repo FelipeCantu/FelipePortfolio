@@ -1,167 +1,186 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
-import { useReducedMotion } from 'framer-motion'
-import { FiArrowRight, FiArrowUpRight, FiPause, FiPlay } from 'react-icons/fi'
+import { m as motion, type Variants } from 'framer-motion'
+import { FaGithub, FaLinkedin, FaInstagram, FaFacebook } from 'react-icons/fa'
+import { FiArrowRight } from 'react-icons/fi'
 import { trackEvent } from '@/lib/analytics'
-import { hostname, type ProjectImage } from '@/components/projectMeta'
+import Typewriter from '@/components/ui/Typewriter'
 
-export interface HeroSite {
-  slug: string
-  title: string
-  /** What it is, honestly: client work, a concept or a design with a made-up brand. */
-  kind: string
-  liveUrl: string
-  tone: string
-  image: ProjectImage & { url: string }
+// ─── Data ─────────────────────────────────────────────────────────────────────
+
+const socialLinks = [
+  { href: 'https://github.com/FelipeCantu', icon: FaGithub, label: 'GitHub profile' },
+  { href: 'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/', icon: FaLinkedin, label: 'LinkedIn profile' },
+  { href: 'https://instagram.com/son_of_robot_', icon: FaInstagram, label: 'Instagram profile' },
+  { href: 'https://facebook.com/profile.php?id=100064306140476', icon: FaFacebook, label: 'Facebook profile' },
+]
+
+// Headline endings the typewriter cycles through, after a fixed "I build websites that"
+const headlinePhrases = ['grow your business', 'bring in new clients']
+
+// ─── Motion ───────────────────────────────────────────────────────────────────
+
+const EASE = [0.22, 1, 0.36, 1] as const
+
+const stack: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.15 } },
 }
 
-const HOLD_MS = 5500
+const rise: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+}
 
-/**
- * The work is the hero: a screen that loads Felipe's live sites one after another, and lights the
- * page in each site's color (same "load and paint" motion as the portfolio). It stops for good once
- * the visitor picks a site or presses pause, and never plays by itself with reduced motion.
- */
-export default function HomeHero({ sites }: { sites: HeroSite[] }) {
-  const reduceMotion = useReducedMotion()
-  const [{ active, previous }, setShown] = useState({ active: 0, previous: -1 })
-  const [playing, setPlaying] = useState(true)
-  const [onScreen, setOnScreen] = useState(true)
-  const screen = useRef<HTMLDivElement>(null)
-  const site = sites[active]
+const avatarIn: Variants = {
+  hidden: { opacity: 0, scale: 0.85 },
+  show: { opacity: 1, scale: 1, transition: { duration: 0.9, ease: EASE } },
+}
 
-  const show = useCallback((i: number) => setShown((s) => (s.active === i ? s : { active: i, previous: s.active })), [])
+// ─── Decorative orbit ─────────────────────────────────────────────────────────
+// Three slow, low-contrast rings with a few travelling dots. Purely decorative
+// (aria-hidden) and static for reduced-motion users via `motion-safe:`.
 
-  useEffect(() => {
-    if (!screen.current) return
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting))
-    io.observe(screen.current)
-    return () => io.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!playing || !onScreen || reduceMotion || sites.length < 2) return
-    const t = setTimeout(() => show((active + 1) % sites.length), HOLD_MS)
-    return () => clearTimeout(t)
-  }, [playing, onScreen, reduceMotion, active, sites.length, show])
-
+function OrbitRing({
+  size,
+  duration,
+  reverse,
+  dot,
+}: {
+  size: string
+  duration: string
+  reverse?: boolean
+  dot?: 'accent' | 'gold' | 'white'
+}) {
+  const dotColor = dot === 'gold' ? 'bg-gold' : dot === 'white' ? 'bg-fg' : 'bg-accent-light'
   return (
-    <section
-      className="relative isolate overflow-hidden pb-16 pt-[calc(var(--navbar-h)+2.5rem)] lg:flex lg:min-h-svh lg:items-center lg:pb-20"
-      aria-labelledby="hero-heading"
+    <div
+      className="absolute left-1/2 top-1/2 rounded-full border border-dashed border-accent-light/[0.14] motion-safe:animate-[orbit_var(--d)_linear_infinite]"
+      style={
+        {
+          width: size,
+          height: size,
+          marginLeft: `calc(${size} / -2)`,
+          marginTop: `calc(${size} / -2)`,
+          '--d': duration,
+          animationDirection: reverse ? 'reverse' : 'normal',
+        } as React.CSSProperties
+      }
     >
-      {sites.map((s, i) => (
-        <div
-          key={s.slug}
-          aria-hidden="true"
-          className="room-light absolute inset-0 -z-10 transition-opacity duration-1000"
-          style={{ '--tone': s.tone, opacity: i === active ? 1 : 0 } as React.CSSProperties}
+      {dot && (
+        <span
+          className={`absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${dotColor} shadow-[0_0_14px_2px_rgb(var(--c-accent)/0.55)]`}
         />
-      ))}
+      )}
+    </div>
+  )
+}
 
-      <div className="container-page grid items-center gap-12 lg:grid-cols-[5fr_6fr] lg:gap-14">
-        <div>
-          <h1 id="hero-heading" className="text-display text-fg [text-wrap:balance]">
-            I build websites that bring in customers
-          </h1>
-          <p className="lead mt-6 max-w-lg">
-            I’m Felipe. I design, build and launch your site myself, and I work with businesses and bands anywhere.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+// ─── Component ────────────────────────────────────────────────────────────────
+
+export default function HomeHero() {
+  return (
+    <section className="relative isolate flex min-h-svh w-full items-center overflow-hidden pb-16 pt-[calc(var(--navbar-h)+2rem)]">
+      {/* Ambient orbit decoration */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div className="absolute left-1/2 top-1/2 h-0 w-0 lg:left-[28%]">
+          <OrbitRing size="min(70vw, 420px)" duration="60s" dot="accent" />
+          <OrbitRing size="min(100vw, 640px)" duration="90s" reverse dot="gold" />
+          <OrbitRing size="min(140vw, 900px)" duration="140s" dot="white" />
+        </div>
+        {/* Soft vignette so text always sits on a calm field */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(var(--c-bg)/0.7)_100%)]" />
+      </div>
+
+      <motion.div
+        className="container-page grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:gap-20"
+        variants={stack}
+        initial="hidden"
+        animate="show"
+      >
+        {/* Hexagonal avatar */}
+        <motion.div variants={avatarIn} className="mx-auto lg:mx-0">
+          <div className="relative">
+            <div
+              className="absolute -inset-4 rounded-full bg-accent/20 blur-3xl motion-safe:animate-pulse"
+              aria-hidden="true"
+            />
+            <div className="hex-clip relative h-[190px] w-[170px] bg-gradient-to-br from-accent-light/70 via-accent/30 to-accent-dark/10 p-[3px] sm:h-[250px] sm:w-[220px] lg:h-[330px] lg:w-[290px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/avatarpic.webp"
+                alt="Felipe Cantu Jr"
+                width={290}
+                height={330}
+                className="hex-clip h-full w-full bg-surface object-cover"
+              />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Copy */}
+        <div className="text-center lg:text-left">
+          <motion.p variants={rise} className="eyebrow">
+            Web designer &amp; developer &middot; Working with clients everywhere
+          </motion.p>
+
+          <motion.h1 variants={rise} className="mt-4 text-display text-fg">
+            <span className="sr-only">I build websites that grow your business and bring in new clients</span>
+            <span aria-hidden="true">I build websites that </span>
+            <Typewriter phrases={headlinePhrases} />
+          </motion.h1>
+
+          <motion.p variants={rise} className="lead mx-auto mt-6 max-w-xl lg:mx-0">
+            Wherever your business is, I can build your website. I work remotely from Oklahoma City. I design and
+            build fast, polished sites and apps for bands, artists and small businesses, and you can follow every step
+            in your own client portal.
+          </motion.p>
+
+          <motion.div variants={rise} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
             <Link
               href="/get-started"
               onClick={() => trackEvent('cta_click', { label: 'start_project' })}
               className="btn btn-primary group"
             >
               Start Your Project
-              <FiArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
+              <FiArrowRight
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
             </Link>
-            <Link href="/portfolio" onClick={() => trackEvent('cta_click', { label: 'view_work' })} className="btn btn-secondary">
+            <Link
+              href="/portfolio"
+              onClick={() => trackEvent('cta_click', { label: 'view_work' })}
+              className="btn btn-secondary"
+            >
               See My Work
             </Link>
-          </div>
-          <p className="mt-5 text-small text-muted">The first call is free, and I reply within 24 hours.</p>
-        </div>
+          </motion.div>
 
-        {site && (
-          <div ref={screen} className="min-w-0" role="group" aria-label="Websites I’ve built">
-            <div
-              className="overflow-hidden rounded-card border border-line/15 bg-surface shadow-lift"
-              style={{ '--tone': site.tone } as React.CSSProperties}
-            >
-              <div className="relative flex h-11 items-center gap-3 border-b border-line/10 px-4 text-small">
+          <motion.p variants={rise} className="mt-4 text-small text-subtle">
+            Free project chat &middot; Reply within 24 hours &middot; No obligation
+          </motion.p>
+          {/* TODO(Felipe): add a real proof point here (e.g. number of sites launched, a client logo or a short quote). */}
+
+          <motion.ul variants={rise} className="mt-10 flex justify-center gap-3 lg:justify-start">
+            {socialLinks.map(({ href, icon: Icon, label }) => (
+              <li key={label}>
                 <a
-                  href={site.liveUrl}
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-w-0 items-center gap-1.5 py-2 text-muted no-underline transition-colors hover:text-fg"
+                  aria-label={label}
+                  onClick={() => trackEvent('social_click', { platform: label.toLowerCase() })}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-line/25 bg-white/[0.04] text-muted transition-[color,border-color,background-color,transform] duration-200 hover:-translate-y-1 hover:border-accent-light/60 hover:bg-accent/10 hover:text-fg"
                 >
-                  <span key={site.slug} className="url-type truncate" style={{ '--chars': hostname(site.liveUrl)?.length ?? 16 } as React.CSSProperties}>
-                    {hostname(site.liveUrl)}
-                  </span>
-                  <FiArrowUpRight aria-hidden="true" className="shrink-0" />
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <Icon size={18} aria-hidden="true" />
                 </a>
-                {!reduceMotion && sites.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setPlaying((p) => !p)}
-                    aria-label={playing ? 'Pause the slideshow' : 'Play the slideshow'}
-                    className="-mr-2 ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
-                  >
-                    {playing ? <FiPause aria-hidden="true" /> : <FiPlay aria-hidden="true" />}
-                  </button>
-                )}
-                <span key={`line-${site.slug}`} className="load-line" aria-hidden="true" />
-              </div>
-              <div className="relative aspect-[16/10] overflow-hidden bg-bg">
-                {sites.map((s, i) => (
-                  <div
-                    key={s.slug}
-                    className="paint-layer absolute inset-0"
-                    data-state={i === active ? 'on' : i === previous ? 'under' : 'off'}
-                    aria-hidden={i !== active}
-                  >
-                    <div className="paint-inner">
-                      <Image
-                        src={s.image.url}
-                        alt={s.image.alt ?? `${s.title} home page`}
-                        fill
-                        priority={i === 0}
-                        sizes="(min-width: 1152px) 600px, (min-width: 1024px) 52vw, 100vw"
-                        className="object-cover object-top"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <ul className="mt-4 grid list-none grid-cols-2 gap-x-4 gap-y-1 p-0 sm:grid-cols-4">
-              {sites.map((s, i) => (
-                <li key={s.slug}>
-                  <button
-                    type="button"
-                    aria-pressed={i === active}
-                    onClick={() => {
-                      setPlaying(false)
-                      show(i)
-                    }}
-                    style={{ '--tone': s.tone } as React.CSSProperties}
-                    className="hero-tab"
-                  >
-                    <span className="block font-semibold text-fg">{s.title}</span>
-                    <span className="mt-0.5 block text-[0.8rem] leading-snug text-muted">{s.kind}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+      </motion.div>
     </section>
   )
 }
