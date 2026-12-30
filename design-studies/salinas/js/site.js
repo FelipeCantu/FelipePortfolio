@@ -69,6 +69,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll()
   top.addEventListener('focusin', () => top.classList.remove('away'))
 
+  S.setLang = (l) => { store.set('salinas-lang', l); setLang(l) }
   $('[data-lang]').addEventListener('click', () => { const l = S.lang === 'es' ? 'en' : 'es'; store.set('salinas-lang', l); setLang(l); window.ScrollTrigger?.refresh() })
   setLang(h.lang === 'es' ? 'es' : 'en')
   setInterval(openState, 60000)

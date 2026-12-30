@@ -21,3 +21,8 @@ Taqueria), Work Sans (text), DSEG7 (LED).
 Written by `node src/build.mjs`. home, menu (search, list), visit, concept, 404. English and Spanish: `data-es` on each
 piece of text. GSAP and Lenis only smooth the scroll and raise the headings; reduced motion turns both off.
 `src/scene.js`, `js/scene.js`, `js/bag.js` and `img/sign*.webp` belong to the earlier 3D version and are not deployed.
+
+## Customer system demo (branch salinas-demo)
+`/demo` shows the site and the owner dashboard side by side; `/owner` is the dashboard alone. Data is in localStorage
+(`js/demo-store.js`), shared between the two frames. The chat (`js/chat.js`) uses written rules over the menu, not an AI
+service. Emails are shown, never sent.

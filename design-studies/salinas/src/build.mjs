@@ -40,7 +40,8 @@ const head = (o) => `<!DOCTYPE html>
 <link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/work-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="css/site.css">${(o.css || []).map((c) => `\n<link rel="stylesheet" href="css/${c}.css">`).join('')}
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/chat.css">${(o.css || []).map((c) => `\n<link rel="stylesheet" href="css/${c}.css">`).join('')}
 <script>
 (function(d){var h=d.documentElement;h.classList.add('js');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still');
@@ -99,10 +100,19 @@ const foot = (o) => `
   </div>
 </dialog>
 <p class="toast" role="status" aria-live="polite"></p>
+<button class="btn ch-open" type="button" aria-expanded="false" aria-controls="chat">${T('Ask or book', 'Pregunta o reserva')}</button>
+<section class="chat" id="chat" role="dialog" aria-label="Chat" data-lenis-prevent inert>
+  <div class="ch-h"><div><h2 data-es="Pregunta o reserva">Ask or book</h2>${T('Demo chat, not the restaurant', 'Chat de demostración, no es el restaurante', 'p')}</div><button class="ch-x" type="button" aria-label="Close chat" data-es-aria-label="Cerrar chat">×</button></div>
+  <div class="ch-log" role="log" aria-live="polite" tabindex="0"></div>
+  <form class="ch-form"><input type="text" maxlength="240" autocomplete="off" aria-label="Your message" data-es-aria-label="Tu mensaje" placeholder="Type a question" data-es-placeholder="Escribe una pregunta"><button type="submit" aria-label="Send" data-es-aria-label="Enviar">${arrow}</button></form>
+</section>
 <script src="js/gsap.min.js" defer></script>
 <script src="js/ScrollTrigger.min.js" defer></script>
 <script src="js/lenis.min.js" defer></script>
-<script src="js/site.js" defer></script>${(o.js || []).map((j) => `\n<script src="js/${j}.js" defer></script>`).join('')}
+<script src="js/site.js" defer></script>
+<script src="js/menu-data.js" defer></script>
+<script src="js/demo-store.js" defer></script>
+<script src="js/chat.js" defer></script>${(o.js || []).map((j) => `\n<script src="js/${j}.js" defer></script>`).join('')}
 </body>
 </html>
 `
@@ -258,6 +268,7 @@ ${phead('dawn', `<h1 class="dsp" data-es="Un sitio que el restaurante no pidió.
   <section><h2 class="dsp sm" data-es="Qué es de muestra">What is a stand-in</h2>
     <ul class="ticks no">
       ${T('Every photo. They are real photos of other food and other gas stations, free to use, and marked “sample photo” until the restaurant has its own.', 'Todas las fotos. Son fotos reales de otra comida y otras gasolineras, de uso libre, marcadas como “foto de muestra” hasta que el restaurante tenga las suyas.', 'li')}
+      ${T('The chat, the bookings and the owner dashboard. They are a working demo with made-up customers: everything stays in your browser and nothing reaches the restaurant.', 'El chat, las reservas y el panel del dueño. Son una demostración con clientes inventados: todo se queda en tu navegador y nada le llega al restaurante.', 'li')}
       ${T('The chip choices for the walking taco.', 'Las opciones de papitas del walking taco.', 'li')}
     </ul></section>
   <section><h2 class="dsp sm" data-es="Por confirmar con el dueño">To confirm with the owner</h2>
@@ -276,6 +287,35 @@ ${phead('dawn', `<h1 class="dsp" data-es="Un sitio que el restaurante no pidió.
 page('404.html', { title: 'Page not found: Salinas Taqueria (unofficial concept)', desc: DESC, css: ['pages'], body: 'inner nf' }, `
 <section class="phead lost">${full('dawn', '100vw', { eager: true, pos: '50% 60%' })}<div class="wrap"><p class="led-box huge"><b class="led red">404</b></p><h1 class="dsp" data-es="Esta bomba está vacía.">This pump is empty.</h1>
 <div class="row"><a class="btn" href="/" data-es="Ir al inicio">Go to the start</a><a class="btn line" href="/menu" data-es="Ver el menú">See the menu</a></div></div></section>`)
+
+/* ── Owner dashboard and side by side demo ──────────────────────────────── */
+const bare = (title, cls, body, js) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>${title}</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/owner.css">
+</head>
+<body class="${cls}">
+<aside class="concept" aria-label="About this demo"><p><b>Unofficial demo</b> by Felipe Cantu Jr, with made-up customers. Not the restaurant’s own system. <a href="concept" target="_top">Details</a></p></aside>
+${body}
+${js}
+</body>
+</html>
+`
+writeFileSync(OUT + 'owner.html', bare('Owner dashboard demo: Salinas Taqueria (unofficial concept)', 'own-p', `<header class="o-top"><div class="o-row"><h1 data-title>Bookings and customers</h1><div class="o-btns"><button type="button" data-lang>Español</button><button type="button" data-reset>Reset demo</button></div></div>
+<div class="o-led">${['up', 'td', 'pp'].map((k, i) => `<div><b class="led ${['red', 'amber', 'green'][i]}" data-n="${k}">0</b><span data-l="${k}"></span></div>`).join('')}</div></header>
+<nav class="o-tabs" aria-label="Dashboard">${['book', 'ppl', 'mail'].map((k) => `<button type="button" data-tab="${k}"></button>`).join('')}</nav>
+<main id="view"></main><p class="ping" role="status" aria-live="polite"></p>`, '<script src="js/demo-store.js"></script>\n<script src="js/owner.js"></script>'))
+writeFileSync(OUT + 'demo.html', bare('Website + Customer System demo by Felipe Cantu Jr', 'side', `<header class="s-h"><h1 class="dsp">Book on the left. Watch the right.</h1><p>Everything stays in this browser. No order, booking or email reaches the restaurant.</p></header>
+<div class="s-t"><button type="button" aria-pressed="true" data-p="0">Customer</button><button type="button" aria-pressed="false" data-p="1">Owner</button></div>
+<main class="s-g"><section class="pane phone show"><h2>What your customer sees</h2><iframe src="./?chat=open" title="Customer website with chat"></iframe></section><section class="pane"><h2>What the owner sees</h2><iframe src="owner" title="Owner dashboard"></iframe></section></main>`,
+`<script>document.querySelector('.s-t').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;document.querySelectorAll('.s-t button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});document.querySelectorAll('.pane').forEach(function(p,i){p.classList.toggle('show',i==b.dataset.p)})})</script>`))
+writeFileSync(OUT + 'js/menu-data.js', 'window.SALINAS_MENU=' + JSON.stringify(MENU.flatMap((c) => c.items)) + '\n')
 
 writeFileSync(OUT + 'vercel.json', JSON.stringify({ cleanUrls: true, headers: [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }, { source: '/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }] }, null, 1) + '\n')
 writeFileSync(OUT + 'img/credits.json', JSON.stringify(Object.entries(PHOTOS).map(([slot, p]) => ({ slot, author: p.by, source: p.url, license: 'Unsplash License', embedded_from: 'images.unsplash.com/' + p.id })), null, 1) + '\n')
