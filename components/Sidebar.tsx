@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 import { FiArrowRight, FiCalendar } from 'react-icons/fi'
 import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
+import TopNav from './TopNav'
 import { NAV_LINKS, PORTAL_LINK, SOCIAL } from './siteLinks'
 
 interface Props {
@@ -20,7 +21,7 @@ const FLICK_SPEED = 0.5 // px per ms
 const row = (i: number) => ({ '--i': i }) as CSSProperties
 
 /**
- * Primary navigation. Desktop: a row pinned to the right of the top bar.
+ * Primary navigation. Desktop: <TopNav>, a row over the right of the top bar.
  * Below lg: a slide-in menu toggled by <HamburgerButton>, closed by the button,
  * the scrim, Escape, choosing a link, or swiping it back to the right.
  */
@@ -65,37 +66,7 @@ export default function Sidebar({ open, onClose }: Props) {
 
   return (
     <>
-      {/* Desktop: row aligned with the content column */}
-      <nav aria-label="Primary" className="max-lg:hidden">
-        <ul className="pr-nav-gutter fixed right-0 top-0 z-[1300] m-0 flex h-nav list-none items-center gap-1 p-0">
-          {NAV_LINKS.map(({ href, label, also }) => {
-            const current = isCurrent(href, also)
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={current ? 'page' : undefined}
-                  className="group relative block rounded-pill px-3.5 py-2 text-[0.95rem] font-medium text-muted no-underline transition-colors duration-200 hover:text-fg aria-[current=page]:text-fg"
-                >
-                  {label}
-                  <span
-                    aria-hidden="true"
-                    className={clsx(
-                      'absolute inset-x-3.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent-light transition-transform duration-300 ease-out-expo',
-                      current ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                    )}
-                  />
-                </Link>
-              </li>
-            )
-          })}
-          <li className="ml-3">
-            <Link href="/get-started" className="btn btn-gold btn-sm">
-              Get Started
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      <TopNav isCurrent={isCurrent} />
 
       {/* Phones and tablets */}
       <div

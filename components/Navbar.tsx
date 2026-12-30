@@ -1,16 +1,28 @@
 'use client'
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import Link from 'next/link'
 
 /**
  * Fixed top bar: logo + wordmark. The nav links themselves live in <Sidebar>
- * (desktop row / mobile drawer) and are positioned over this bar's right side.
+ * (desktop row / phone menu) and are positioned over this bar's right side.
+ *
+ * At the top of a page the bar is clear, so the page runs right to the edge.
+ * Once content scrolls beneath it, the glass fades in and a load line along the
+ * bottom edge shows how far down the page you are (`.nav-progress`).
  */
 export default function Navbar() {
   const [isHovered, setIsHovered] = useState(false)
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
   const [logoError, setLogoError] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const textRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (textRef.current) {
@@ -21,8 +33,14 @@ export default function Navbar() {
 
   return (
     <header
-      className="glass pl-nav-gutter fixed inset-x-0 top-0 z-[1000] flex h-nav items-center justify-between border-b border-line/15"
+      className="pl-nav-gutter fixed inset-x-0 top-0 z-[1000] flex h-nav items-center justify-between"
     >
+      <div
+        aria-hidden="true"
+        className={`glass pointer-events-none absolute inset-0 -z-[1] border-b border-line/15 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+      >
+        <span className="nav-progress" />
+      </div>
       <Link
         href="/"
         aria-label="Felipe Cantu Jr, home"

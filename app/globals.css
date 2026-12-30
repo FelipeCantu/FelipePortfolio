@@ -845,6 +845,24 @@ html.vt-page::view-transition-new(*) {
   transition: translate 0.5s var(--ease-out), opacity 0.3s, visibility 0s;
 }
 
+/* Top bar (components/Navbar.tsx): a load line for reading progress. Driven by the
+   scroll position in CSS, off the main thread; browsers without it show no line. */
+.nav-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .nav-progress {
+    display: block;
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: rgb(var(--c-accent-light));
+    transform-origin: left;
+    animation: nav-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .nav-progress { display: none; } }
+@keyframes nav-progress { from { transform: scaleX(0); } }
+
 /* Phone menu (components/Sidebar.tsx). Load and paint, like the portfolio monitor: the
    panel slides in, a rule draws across under each link, and the link arrives after it.
    `--i` is the row's place in line. Closing is one quick move with no stagger. */
