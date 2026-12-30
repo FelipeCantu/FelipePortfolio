@@ -1,15 +1,14 @@
 'use client'
 import { useCallback, useEffect, useRef, type FocusEvent, type MouseEvent } from 'react'
 import Link from 'next/link'
-import clsx from 'clsx'
-import { NAV_LINKS, PORTAL_LINK } from './siteLinks'
+import { NAV_LINKS } from './siteLinks'
 
 interface Props {
   isCurrent: (href: string, also?: string) => boolean
 }
 
 const LINK =
-  'block rounded-control px-3.5 py-2 font-medium no-underline transition-colors duration-200 hover:text-fg aria-[current=page]:text-fg'
+  'block rounded-control px-3.5 py-2 text-[0.95rem] font-medium text-muted no-underline transition-colors duration-200 hover:text-fg aria-[current=page]:text-fg'
 
 /**
  * Desktop links, over the right side of <Navbar>. One line marks the current
@@ -71,22 +70,12 @@ export default function TopNav({ isCurrent }: Props) {
               data-nav
               href={href}
               aria-current={isCurrent(href, also) ? 'page' : undefined}
-              className={clsx(LINK, 'text-[0.95rem] text-muted')}
+              className={LINK}
             >
               {label}
             </Link>
           </li>
         ))}
-        <li className="ml-3 border-l border-line/20 pl-3">
-          <Link
-            data-nav
-            href={PORTAL_LINK.href}
-            aria-current={isCurrent(PORTAL_LINK.href) ? 'page' : undefined}
-            className={clsx(LINK, 'text-small text-muted')}
-          >
-            {PORTAL_LINK.label}
-          </Link>
-        </li>
         <li className="ml-3">
           <Link href="/get-started" className="btn btn-gold btn-sm min-h-10 px-5">
             Get Started
