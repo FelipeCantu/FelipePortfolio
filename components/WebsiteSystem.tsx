@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useReducedMotion } from 'framer-motion'
 import { FiArrowRight, FiBell, FiCalendar, FiMail, FiMessageCircle } from 'react-icons/fi'
 
-/** What the package does with one customer. The business and customer are made up, and the page says so. */
+/** What the package does with one customer. The customer is made up. */
 const STEPS = [
   { title: 'A customer asks a question', text: 'It’s 9 pm and you’re closed. Your site still answers.' },
   { title: 'They book a time', text: 'No phone tag. They pick an open spot in the chat.' },
@@ -123,7 +123,6 @@ export default function WebsiteSystem() {
                 ))}
               </ul>
             </div>
-            <p className="text-[0.8rem] text-subtle sm:col-span-2">Example with a made-up salon and customer.</p>
           </div>
         </div>
 

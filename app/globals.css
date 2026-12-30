@@ -532,6 +532,9 @@ html.vt-page::view-transition-new(*) {
    HOMEPAGE  --  work tabs, "What do you need?" rows, customer system demo
    ========================================================================== */
 .work-tab {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   width: 100%;
   height: 100%;
   padding: 0.75rem 0;

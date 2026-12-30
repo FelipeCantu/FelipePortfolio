@@ -35,13 +35,6 @@ export default function Footer() {
           <p className="mt-3 max-w-sm text-small text-muted">
             Web designer and developer in Oklahoma City, OK building fast, polished websites for bands, artists and small businesses.
           </p>
-          <p className="mt-4 inline-flex items-center gap-2 text-small text-muted">
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inset-0 rounded-full bg-success motion-safe:animate-pulse-ring" />
-              <span className="relative h-2 w-2 rounded-full bg-success" />
-            </span>
-            Available for new projects
-          </p>
         </div>
 
         <nav aria-label="Footer">
