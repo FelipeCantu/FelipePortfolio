@@ -18,14 +18,12 @@ export const metadata: Metadata = {
 export default function GetStartedPage() {
   return (
     <div className="container-page page-top pb-section">
-      <div className="mx-auto w-full max-w-2xl">
-        <header className="mb-8 text-center">
+      <div className="mx-auto w-full max-w-2xl lg:max-w-5xl">
+        <header className="mb-6 sm:mb-8 lg:mb-12">
           <p className="eyebrow">Get started</p>
           <h1 className="mt-3 text-h1 text-fg">Plan your project</h1>
         </header>
-        <div className="card p-6 sm:p-8 lg:p-10">
-          <ClientIntakeWizard />
-        </div>
+        <ClientIntakeWizard />
       </div>
     </div>
   )

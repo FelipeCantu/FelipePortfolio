@@ -282,6 +282,19 @@ html.vt-page::view-transition-new(*) {
   }
   textarea.field { @apply min-h-[7.5rem] resize-y leading-relaxed; }
 
+  /* Get Started wizard: the Back / Next bar stays at the bottom of the screen while the
+     step scrolls under it, and settles at the end of the form */
+  .wizard-bar {
+    @apply sticky bottom-0 z-10 -mx-gutter mt-6 flex items-center gap-3 border-t border-line/15 bg-bg px-gutter pt-3;
+    @apply sm:-mx-8 sm:rounded-b-card sm:bg-surface sm:px-8 sm:pt-4 lg:-mx-10 lg:px-10;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  @screen sm { .wizard-bar { padding-bottom: 1rem; } }
+  /* Phones on their side: too short to give up a strip of the screen */
+  @media (max-height: 480px) { .wizard-bar { position: static; } }
+  /* Focused fields stop clear of the navbar and the bar */
+  .wizard :is(input, textarea, button, [tabindex]) { scroll-margin-block: calc(var(--navbar-h) + 1rem) 6rem; }
+
   /* Portable Text / long-form reading (blog posts + case studies) */
   /* overflow-wrap: long URLs / inline code would otherwise push the page wider than a phone */
   .prose-pt { @apply text-[1.0625rem] leading-[1.8] text-muted [overflow-wrap:anywhere]; }

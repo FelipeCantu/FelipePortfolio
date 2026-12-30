@@ -105,12 +105,39 @@ const FEATURE_TYPES: Record<string, string[]> = {
 }
 export const featuresFor = (type: string) => FEATURE_OPTIONS.filter((f) => !FEATURE_TYPES[f] || !type || FEATURE_TYPES[f].includes(type))
 
+/** The features people most often need, by project type. The wizard shows these first. */
+const COMMON_FEATURES: Record<string, string[]> = {
+  website: ['SEO Optimization', 'CMS Integration', 'Payment Integration', 'Email Notifications', 'Analytics', '3rd-Party Integrations'],
+  system: ['AI Features', 'Admin Dashboard', 'Email Notifications', 'Payment Integration', 'SEO Optimization', '3rd-Party Integrations'],
+  ecommerce: ['Payment Integration', 'Search & Filters', 'Email Notifications', 'User Authentication', 'SEO Optimization', 'Analytics'],
+  mobile: ['User Authentication', 'Push Notifications', 'Payment Integration', 'In-App Purchases', 'Offline Mode', 'Maps & Location'],
+  saas: ['User Authentication', 'Subscriptions & Billing', 'Admin Dashboard', 'Teams & Organizations', 'Email Notifications', 'Analytics'],
+  'web-app': ['User Authentication', 'Admin Dashboard', 'Database Design', 'Payment Integration', 'Search & Filters', '3rd-Party Integrations'],
+  ai: ['AI Features', 'Database Design', 'API Integration', 'Admin Dashboard', 'Search & Filters', '3rd-Party Integrations'],
+  api: ['API Integration', '3rd-Party Integrations', 'Database Design', 'Data Migration', 'Security Review', 'Automated Testing'],
+  rebuild: ['Data Migration', 'Mobile Responsive', 'SEO Optimization', 'CMS Integration', 'Analytics', 'Security Review'],
+  fix: ['Mobile Responsive', 'SEO Optimization', 'Security Review', 'Accessibility', 'Automated Testing', 'Analytics'],
+  devops: ['Cloud & Automatic Deploys', 'Security Review', 'Automated Testing', 'Analytics', 'Database Design', 'Email Notifications'],
+  care: ['Analytics', 'SEO Optimization', 'Security Review', 'Accessibility', 'Email Notifications', 'Automated Testing'],
+}
+const firstThen = (first: string[], all: string[]) => [...first.filter((x) => all.includes(x)), ...all.filter((x) => !first.includes(x))]
+/** Every feature for this type, most likely ones first. */
+export const featuresInOrder = (type: string) => firstThen(COMMON_FEATURES[type] ?? COMMON_FEATURES.website, featuresFor(type))
+
 /** "What do you already have?" — drives the client's to-do list. */
 export const ASSET_OPTIONS = [
   'Logo', 'Brand colors & fonts', 'Written content', 'Photos / videos', 'Domain name', 'Hosting', 'An existing website',
   'Designs (Figma, sketches…)', 'Existing app or code', 'Apple / Google Play developer accounts', 'Cloud account (AWS, Google Cloud, Azure)',
   'Customer or product data',
 ]
+/** Every asset option; projects about an existing or technical product see those first. */
+export const assetsInOrder = (type: string) => {
+  const tech = ['Existing app or code', 'An existing website', 'Hosting', 'Domain name', 'Cloud account (AWS, Google Cloud, Azure)', 'Customer or product data']
+  const app = ['Logo', 'Brand colors & fonts', 'Designs (Figma, sketches…)', 'Existing app or code', 'Apple / Google Play developer accounts', 'Customer or product data']
+  const site = ['Logo', 'Brand colors & fonts', 'Written content', 'Photos / videos', 'Domain name', 'An existing website']
+  const first = ['rebuild', 'fix', 'devops', 'care', 'api'].includes(type) ? tech : ['mobile', 'saas', 'web-app', 'ai'].includes(type) ? app : site
+  return firstThen(first, ASSET_OPTIONS)
+}
 /** Quick starters for "What are you trying to solve?" on felipecantujr.com */
 export const PROBLEM_STARTERS = [
   "I don't have a website yet",

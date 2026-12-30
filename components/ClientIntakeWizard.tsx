@@ -4,13 +4,13 @@ import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { trackEvent } from '@/lib/analytics'
 import {
-  FaLaptopCode, FaGlobe, FaMobileAlt, FaShoppingCart, FaPaintBrush, FaTools, FaArrowLeft, FaArrowRight, FaCheck, FaCheckCircle,
+  FaLaptopCode, FaGlobe, FaMobileAlt, FaShoppingCart, FaPaintBrush, FaTools, FaArrowLeft, FaArrowRight, FaCheck, FaCheckCircle, FaChevronDown,
   FaRocket, FaRobot, FaPlug, FaSyncAlt, FaWrench, FaCloud, FaHeartbeat, FaSearch, FaTachometerAlt,
 } from 'react-icons/fa'
 import { FiAlertCircle, FiCalendar } from 'react-icons/fi'
 import {
-  ASSET_OPTIONS, BUDGET_OPTIONS, DAY_OPTIONS, EMPTY_INTAKE, NO_PAGES_TYPES, PAGE_OPTIONS, PROJECT_TYPES, PROJECT_TYPE_GROUPS, TIME_OPTIONS, featuresFor,
-  TIMELINE_OPTIONS, cleanIntake, intakeSummary, type IntakeData, ASSET_INFO, FEATURE_INFO, PAGE_INFO,
+  BUDGET_OPTIONS, DAY_OPTIONS, EMPTY_INTAKE, NO_PAGES_TYPES, PAGE_OPTIONS, PROJECT_TYPES, PROJECT_TYPE_GROUPS, TIME_OPTIONS, assetsInOrder, featuresInOrder, PROJECT_TYPE_LABELS,
+  TIMELINE_OPTIONS, cleanIntake, type IntakeData, ASSET_INFO, FEATURE_INFO, PAGE_INFO,
   CONTACT_METHODS, PROBLEM_STARTERS, isValidEmail, isValidPhone, needsPhone,
 } from '@/lib/portal/intake'
 import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
@@ -38,6 +38,10 @@ const stepsFor = (type: string) => (type === 'audit' ? AUDIT_STEPS : PROJECT_STE
 const AUDIT_STARTERS = ['My website looks outdated', "My site isn't bringing in customers", 'Something on my site is broken or slow']
 /** Finishing this step starts an unfinished request; every later step updates it */
 const CONTACT_STEP = 2
+/** Every step after the project type is optional, so the request can be sent from there */
+const TYPE_STEP = 3
+/** A second tap this soon after a step change is a double tap, not an answer to the new step */
+const DOUBLE_TAP_MS = 450
 /** Progress is kept in this browser so a refresh or a closed tab doesn't lose it */
 const STORAGE_KEY = 'fcj-get-started-v1'
 const STORAGE_DAYS = 14
@@ -82,54 +86,90 @@ function isStepValid(id: StepId | undefined, data: WizardData): boolean {
   return true
 }
 
-// ─── Progress bar ─────────────────────────────────────────────────────────────
+/** Anything at all filled in on an optional step, including its notes */
+function hasAnswer(id: StepId, d: WizardData): boolean {
+  const notes: Partial<Record<StepId, string[]>> = {
+    scope: [d.description, d.goals, d.deadline, d.deadlineReason], needs: [d.techNotes], assets: [d.inspiration], schedule: [d.additionalNotes],
+  }
+  return answerFor(id, d) !== '' || (notes[id] ?? []).some((v) => v.trim() !== '')
+}
 
+// ─── Progress ─────────────────────────────────────────────────────────────────
+
+/** What they've answered in a step, in a few words. Empty when there's nothing yet. */
+function answerFor(id: StepId, d: WizardData): string {
+  const count = (xs: string[]) => (xs.length ? `${xs.length} picked` : '')
+  const join = (xs: (string | undefined)[]) => xs.filter(Boolean).join(' · ')
+  switch (id) {
+    case 'goal': return (d.problem ?? '').trim()
+    case 'contact': return join([d.name.trim(), d.email.trim()])
+    case 'type': return PROJECT_TYPE_LABELS[d.projectType] ?? ''
+    case 'site': return d.currentWebsite.trim()
+    case 'scope': return join([d.budget, d.timeline]) || d.description.trim() || d.goals.trim()
+    case 'needs': return count([...(NO_PAGES_TYPES.includes(d.projectType) ? [] : d.pages), ...d.features])
+    case 'assets': return count(d.assets)
+    case 'schedule': return join([d.preferredDays.join(', '), d.preferredTime])
+  }
+}
+
+/** Phones and tablets: where they are, in one line, over a bar with one segment per step */
 function ProgressBar({ step, labels }: { step: number; labels: string[] }) {
   return (
-    <ol
-      className="m-0 mb-8 flex list-none items-start justify-center gap-0 p-0"
-      aria-label="Wizard progress"
-    >
-      {labels.map((label, idx) => {
-        const num       = idx + 1
-        const completed = num < step
-        const active    = num === step
-        return (
-          <li key={num} className="contents">
-            {idx > 0 && (
-              <span
-                className={`mt-[13px] h-0.5 min-w-2 max-w-20 min-[480px]:mt-[15px] min-[480px]:min-w-4 flex-1 rounded-full transition-colors duration-[400ms] ${completed ? 'bg-accent' : 'bg-line/25'}`}
-                aria-hidden="true"
-              />
-            )}
+    <div className="mb-7 lg:hidden">
+      <p className="m-0 flex items-baseline justify-between gap-3 text-small">
+        <span className="font-semibold text-fg">{labels[step - 1]}</span>
+        <span className="flex-shrink-0 tabular-nums text-subtle">Step {step} of {labels.length}</span>
+      </p>
+      <div className="mt-2.5 flex gap-1.5" aria-hidden="true">
+        {labels.map((label, i) => (
+          <span key={label} className="h-1 flex-1 overflow-hidden rounded-full bg-line/20">
+            <span className={`block h-full origin-left rounded-full bg-accent transition-transform duration-500 ease-out-expo ${i < step ? 'scale-x-100' : 'scale-x-0'}`} />
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Every step with the answer under it. Steps they've already been to are buttons. */
+function StepList({ steps, step, reached, data, onGo }: {
+  steps: { id: StepId; label: string }[]; step: number; reached: number; data: WizardData; onGo: (n: number) => void
+}) {
+  return (
+    <ol className="m-0 flex list-none flex-col p-0">
+      {steps.map(({ id, label }, i) => {
+        const num = i + 1
+        const active = num === step
+        const open = num <= reached && !active
+        const done = num < reached && !active
+        const answer = num <= reached ? answerFor(id, data) : ''
+        const body = (
+          <>
             <span
-              className="flex flex-shrink-0 flex-col items-center gap-2 p-0.5 min-[480px]:p-1"
-              aria-current={active ? 'step' : undefined}
+              className={[
+                'relative z-[1] flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300',
+                active ? 'bg-accent text-accent-ink' : done ? 'bg-raised text-accent-light' : 'border border-line/30 bg-surface text-subtle',
+              ].join(' ')}
+              aria-hidden="true"
             >
-              <span
-                className={[
-                  'flex h-7 w-7 min-[480px]:h-8 min-[480px]:w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-300',
-                  completed
-                    ? 'bg-accent text-accent-ink'
-                    : active
-                    ? 'bg-accent text-accent-ink ring-4 ring-accent/25'
-                    : 'border border-line/30 bg-white/[0.04] text-subtle',
-                ].join(' ')}
-                aria-hidden="true"
-              >
-                {completed ? <FaCheck size={10} /> : num}
-              </span>
-              {/* Visible label on sm+, always available to screen readers */}
-              <span
-                className={[
-                  'whitespace-nowrap text-center text-[0.72rem] font-medium tracking-[0.02em] transition-colors duration-300 max-[479px]:sr-only',
-                  active ? 'text-accent-light' : completed ? 'text-muted' : 'text-subtle',
-                ].join(' ')}
-              >
-                {label}
-                {active && <span className="sr-only"> (current step)</span>}
-              </span>
+              {done ? <FaCheck size={10} /> : num}
             </span>
+            <span className="min-w-0 pt-[3px]">
+              <span className={`block text-[0.9rem] font-semibold leading-snug ${active ? 'text-fg' : open ? 'text-muted group-hover:text-fg' : 'text-subtle'}`}>{label}</span>
+              {answer && <span className="mt-0.5 block truncate text-[0.8rem] leading-snug text-subtle">{answer}</span>}
+            </span>
+          </>
+        )
+        return (
+          <li key={id} className="relative" aria-current={active ? 'step' : undefined}>
+            {num < steps.length && <span className="absolute bottom-0 left-[13px] top-8 w-0.5 bg-line/15" aria-hidden="true" />}
+            {open ? (
+              <button type="button" onClick={() => onGo(num)} className="group flex min-h-[3.25rem] w-full cursor-pointer items-start gap-3 rounded-control pb-3 pt-1 text-left">
+                {body}
+              </button>
+            ) : (
+              <span className="flex min-h-[3.25rem] items-start gap-3 pb-3 pt-1">{body}</span>
+            )}
           </li>
         )
       })}
@@ -163,9 +203,13 @@ function StepGoal({ data, set, showErrors, onAudit }: StepProps & { onAudit: () 
   const problem = data.problem ?? ''
   const offerAudit = data.projectType !== 'audit' && AUDIT_STARTERS.some((t) => problem.includes(t))
   const err = showErrors && problem.trim().length < 3
-  // Tapping a starter adds it to the box; they can keep typing after it
-  const add = (text: string) => {
-    if (problem.includes(text)) return
+  // Tapping a starter adds it to the box, tapping it again takes it out; they can keep typing after it
+  const toggle = (text: string) => {
+    if (problem.includes(text)) {
+      const joined = [`. ${text}`, `${text}. `, text].find((t) => problem.includes(t)) ?? text
+      set('problem', problem.replace(joined, '').trim())
+      return
+    }
     set('problem', problem.trim() ? `${problem.trim()}. ${text}` : text)
   }
   return (
@@ -181,9 +225,9 @@ function StepGoal({ data, set, showErrors, onAudit }: StepProps & { onAudit: () 
                 key={t}
                 type="button"
                 aria-pressed={active}
-                onClick={() => add(t)}
+                onClick={() => toggle(t)}
                 className={[
-                  'min-h-[2.5rem] cursor-pointer select-none rounded-pill border-[1.5px] px-4 py-1.5 text-left text-[0.85rem] font-medium transition-[border-color,background-color,color] duration-200',
+                  'min-h-[2.75rem] cursor-pointer select-none rounded-[1.375rem] border-[1.5px] px-4 py-1.5 text-left text-[0.85rem] font-medium transition-[border-color,background-color,color] duration-200',
                   active ? 'border-accent-light/70 bg-accent/20 text-accent-light' : 'border-line/25 bg-white/[0.03] text-muted hover:border-accent-light/40 hover:text-fg',
                 ].join(' ')}
               >
@@ -240,7 +284,7 @@ function StepContact({ data, set, showErrors }: StepProps) {
         {emailErr && <FieldError id="wizard-email-error">{data.email.trim() ? 'That email looks incomplete. Please double-check it.' : 'Please enter your email address.'}</FieldError>}
       </FieldGroup>
       <FieldGroup label="Best way to reach you">
-        <PillRow options={CONTACT_METHODS} selected={data.contactMethod || 'Email'} onSelect={v => set('contactMethod', v)} radioGroup aria-label="Best way to reach you" />
+        <PillRow options={CONTACT_METHODS} selected={data.contactMethod || 'Email'} onSelect={v => set('contactMethod', v)} radioGroup grid="grid-cols-3" aria-label="Best way to reach you" />
       </FieldGroup>
       <FieldGroup label="Phone" id="wizard-phone" required={wantsPhone} optional={!wantsPhone}>
         <FieldInput id="wizard-phone" type="tel" inputMode="tel" placeholder="(214) 555-0123" value={data.phone} onChange={e => set('phone', e.target.value)} autoComplete="tel" required={wantsPhone} invalid={phoneErr} />
@@ -269,8 +313,8 @@ function Step2({ data, set, showErrors, onAudit }: StepProps & { onAudit: () => 
         <div className="grid gap-5" role="radiogroup" aria-label="Project type" aria-required="true" tabIndex={-1} data-invalid={missing ? 'true' : undefined} onKeyDown={onRadioKeyDown} aria-describedby={missing ? 'wizard-type-error' : undefined}>
           {PROJECT_TYPE_GROUPS.map((g) => (
             <div key={g.id}>
-              <p className="mb-2 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-subtle">{g.label}</p>
-              <div className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3">
+              <p className="mb-2 text-small font-semibold text-muted">{g.label}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
           {/* The audit has its own shorter flow, offered by the link under the grid */}
           {PROJECT_TYPES.filter((t) => t.group === g.id && t.id !== 'audit').map(({ id, label, sub }) => {
             const Icon = TYPE_ICONS[id] ?? FaTools
@@ -283,8 +327,8 @@ function Step2({ data, set, showErrors, onAudit }: StepProps & { onAudit: () => 
                 aria-checked={selected}
                 onClick={() => set('projectType', id)}
                 className={[
-                  'flex cursor-pointer select-none flex-col items-center gap-2 rounded-card border-[1.5px] px-3 py-4 text-center',
-                  'transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5',
+                  'flex min-h-[4rem] cursor-pointer select-none items-center gap-3 rounded-control border-[1.5px] px-3 py-2.5 text-left',
+                  'transition-[border-color,background-color] duration-200',
                   selected
                     ? 'border-accent-light bg-accent/[0.12]'
                     : missing
@@ -293,13 +337,15 @@ function Step2({ data, set, showErrors, onAudit }: StepProps & { onAudit: () => 
                 ].join(' ')}
               >
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-control text-[1.1rem] transition-colors duration-200 ${selected ? 'bg-accent/25 text-accent-light' : 'bg-white/[0.07] text-muted'}`}
+                  className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control text-[1.1rem] transition-colors duration-200 ${selected ? 'bg-accent/25 text-accent-light' : 'bg-white/[0.07] text-muted'}`}
                   aria-hidden="true"
                 >
                   <Icon />
                 </span>
-                <span className="text-[0.82rem] font-semibold leading-tight text-fg">{label}</span>
-                <span className="text-[0.74rem] leading-snug text-subtle">{sub}</span>
+                <span className="min-w-0">
+                  <span className="block text-[0.9rem] font-semibold leading-tight text-fg">{label}</span>
+                  <span className="mt-0.5 block text-[0.8rem] leading-snug text-subtle">{sub}</span>
+                </span>
               </button>
             )
           })}
@@ -334,10 +380,10 @@ function Step3({ data, set }: Omit<StepProps, 'showErrors'>) {
         <FieldTextarea id="wizard-goals" rows={2} placeholder="e.g. More bookings, look more professional, sell online, save time on admin…" value={data.goals} onChange={e => set('goals', e.target.value)} />
       </FieldGroup>
       <FieldGroup label="Budget Range" optional>
-        <PillRow options={BUDGET_OPTIONS} selected={data.budget} onSelect={v => pick('budget', v)} radioGroup aria-label="Budget range" />
+        <PillRow options={BUDGET_OPTIONS} selected={data.budget} onSelect={v => pick('budget', v)} radioGroup grid="grid-cols-2 sm:grid-cols-3" aria-label="Budget range" />
       </FieldGroup>
       <FieldGroup label="Timeline" optional>
-        <PillRow options={TIMELINE_OPTIONS} selected={data.timeline} onSelect={v => pick('timeline', v)} radioGroup aria-label="Timeline" />
+        <PillRow options={TIMELINE_OPTIONS} selected={data.timeline} onSelect={v => pick('timeline', v)} radioGroup grid="grid-cols-2 sm:grid-cols-3" aria-label="Timeline" />
       </FieldGroup>
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <FieldGroup label="Hard deadline?" id="wizard-deadline" optional>
@@ -388,7 +434,8 @@ function Step4({ data, set, toggleArrayItem }: Pick<StepProps, 'data' | 'set'> &
       )}
       <FieldGroup label="Features">
         <OptionCards
-          options={featuresFor(data.projectType).map(v => ({ value: v, label: FEATURE_INFO[v]?.label ?? v, hint: FEATURE_INFO[v]?.hint }))}
+          initial={6}
+          options={featuresInOrder(data.projectType).map(v => ({ value: v, label: FEATURE_INFO[v]?.label ?? v, hint: FEATURE_INFO[v]?.hint }))}
           selected={data.features}
           onToggle={v => toggleArrayItem('features', v)}
           aria-label="Features"
@@ -409,7 +456,8 @@ function StepAssets({ data, set, toggleArrayItem }: Pick<StepProps, 'data' | 'se
       <StepHeading title="What You Already Have" sub="No worries if the answer is “nothing yet” — this just tells me where to start." />
       <FieldGroup label="I already have…">
         <OptionCards
-          options={ASSET_OPTIONS.map(v => ({ value: v, label: v, hint: ASSET_INFO[v] }))}
+          initial={6}
+          options={assetsInOrder(data.projectType).map(v => ({ value: v, label: v, hint: ASSET_INFO[v] }))}
           selected={data.assets}
           onToggle={v => toggleArrayItem('assets', v)}
           aria-label="What you already have"
@@ -434,6 +482,7 @@ function Step5({ data, set, toggleArrayItem }: Pick<StepProps, 'data' | 'set'> &
           selected={data.preferredDays}
           onToggle={v => toggleArrayItem('preferredDays', v)}
           multiSelect
+          grid="grid-cols-5"
           aria-label="Preferred days"
         />
       </FieldGroup>
@@ -443,6 +492,7 @@ function Step5({ data, set, toggleArrayItem }: Pick<StepProps, 'data' | 'set'> &
           selected={data.preferredTime}
           onSelect={v => set('preferredTime', data.preferredTime === v ? '' : v)}
           radioGroup
+          grid="sm:grid-cols-3"
           aria-label="Preferred time of day"
         />
       </FieldGroup>
@@ -512,6 +562,8 @@ interface PillRowProps {
   onToggle?: (v: string) => void
   multiSelect?: boolean
   radioGroup?: boolean
+  /** Column classes for short, even answers; without it the options wrap like tags */
+  grid?: string
   'aria-label'?: string
   /** Radio groups only: flags a missing required answer and links the error message */
   invalid?: boolean
@@ -531,13 +583,13 @@ function onRadioKeyDown(e: React.KeyboardEvent<HTMLElement>) {
   next.click()
 }
 
-function PillRow({ options, hints, selected, onSelect, onToggle, multiSelect, radioGroup, 'aria-label': ariaLabel, invalid, errorId }: PillRowProps) {
+function PillRow({ options, hints, selected, onSelect, onToggle, multiSelect, radioGroup, grid, 'aria-label': ariaLabel, invalid, errorId }: PillRowProps) {
   const [focus, setFocus] = useState<string | null>(null)
   const note = hints && focus ? hints[focus] : null
   return (
     <>
     <div
-      className="flex flex-wrap gap-2"
+      className={grid ? `grid gap-2 ${grid}` : 'flex flex-wrap gap-2'}
       role={radioGroup ? 'radiogroup' : 'group'}
       aria-label={ariaLabel}
       aria-required={radioGroup && errorId ? true : undefined}
@@ -563,7 +615,8 @@ function PillRow({ options, hints, selected, onSelect, onToggle, multiSelect, ra
               else if (onSelect) onSelect(opt)
             }}
             className={[
-              'min-h-[2.5rem] cursor-pointer select-none rounded-pill border-[1.5px] px-4 py-1.5 text-[0.85rem] font-medium',
+              'min-h-[2.75rem] cursor-pointer select-none border-[1.5px] py-1.5 text-[0.85rem] font-medium',
+              grid ? 'rounded-control px-1.5' : 'rounded-pill px-4',
               'transition-[border-color,background-color,color] duration-200',
               active
                 ? 'border-accent-light/70 bg-accent/20 text-accent-light'
@@ -577,7 +630,7 @@ function PillRow({ options, hints, selected, onSelect, onToggle, multiSelect, ra
     </div>
     {hints && (
       <p className="mt-2 min-h-[1.25rem] text-[0.8rem] text-subtle" aria-live="polite">
-        {note ? <><span className="font-semibold text-muted">{focus}:</span> {note}</> : 'Hover or tap an option to see what it means.'}
+        {note ? <><span className="font-semibold text-muted">{focus}:</span> {note}</> : 'Pick an option to see what it means.'}
       </p>
     )}
     </>
@@ -586,15 +639,27 @@ function PillRow({ options, hints, selected, onSelect, onToggle, multiSelect, ra
 
 // Checkbox cards with a short plain-English explanation under each option
 function OptionCards({
-  options, selected, onToggle, 'aria-label': ariaLabel,
-}: { options: { value: string; label: string; hint?: string }[]; selected: string[]; onToggle: (v: string) => void; 'aria-label'?: string }) {
+  options, selected, onToggle, initial, 'aria-label': ariaLabel,
+}: { /** How many to show before "Show more"; picked ones always show */ initial: number; options: { value: string; label: string; hint?: string }[]; selected: string[]; onToggle: (v: string) => void; 'aria-label'?: string }) {
+  const [open, setOpen] = useState(false)
+  const list = useRef<HTMLDivElement>(null)
+  const shown = open ? options : options.filter((x, i) => i < initial || selected.includes(x.value))
+  const hidden = options.length - shown.length
+  const showAll = () => {
+    const first = options.find((x) => !shown.includes(x))?.value
+    setOpen(true)
+    // Keyboard and screen-reader users continue at the first option that just appeared
+    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(first ?? '')}"]`)?.focus({ preventScroll: true }))
+  }
   return (
-    <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2" role="group" aria-label={ariaLabel}>
-      {options.map(({ value, label, hint }) => {
+    <>
+    <div ref={list} className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2" role="group" aria-label={ariaLabel}>
+      {shown.map(({ value, label, hint }) => {
         const active = selected.includes(value)
         return (
           <button
             key={value}
+            data-value={value}
             type="button"
             role="checkbox"
             aria-checked={active}
@@ -619,6 +684,13 @@ function OptionCards({
         )
       })}
     </div>
+    {hidden > 0 && (
+      <button type="button" onClick={showAll} className="btn btn-ghost mt-2 w-full border-line/20">
+        Show {hidden} more
+        <FaChevronDown size={12} aria-hidden="true" />
+      </button>
+    )}
+    </>
   )
 }
 
@@ -669,7 +741,7 @@ export default function ClientIntakeWizard() {
   const [error,        setError]        = useState('')
   const [showErrors,   setShowErrors]   = useState(false)
   const stepRef = useRef<HTMLDivElement>(null)
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLFormElement>(null)
   const [data,         setData]         = useState<WizardData>(EMPTY_INTAKE)
   // Hidden field only bots fill in
   const [trap,         setTrap]         = useState('')
@@ -681,6 +753,9 @@ export default function ClientIntakeWizard() {
   const attempt = useRef(0)
   const [restored,     setRestored]     = useState(false)
   const loaded = useRef(false)
+  // The furthest step they've been to, so the step list can jump back and forth
+  const [reached,      setReached]      = useState(1)
+  const movedAt = useRef(0)
 
   // Pick up where they left off (same browser), then apply /get-started?type=… from the Services section
   useEffect(() => {
@@ -694,7 +769,11 @@ export default function ClientIntakeWizard() {
     if (fresh && next.data) {
       const saved = { ...EMPTY_INTAKE, ...next.data }
       setData(validType && !saved.projectType ? { ...saved, projectType: validType } : saved)
-      if (next.step && next.step > 1) setStep(Math.min(next.step, stepsFor(saved.projectType).length))
+      if (next.step && next.step > 1) {
+        const at = Math.min(next.step, stepsFor(saved.projectType).length)
+        setStep(at)
+        setReached(at)
+      }
       lead.current = { leadId: next.leadId, editKey: next.editKey }
       setRestored(Boolean((next.data.problem ?? '').trim() || next.data.name))
     } else if (validType) {
@@ -717,6 +796,7 @@ export default function ClientIntakeWizard() {
     attempt.current++
     setData(EMPTY_INTAKE)
     setStep(1)
+    setReached(1)
     setRestored(false)
     setShowErrors(false)
   }
@@ -759,6 +839,11 @@ export default function ClientIntakeWizard() {
     stepRef.current?.querySelector<HTMLElement>('[data-step-heading]')?.focus({ preventScroll: true })
   }, [step])
 
+  // The thank-you is much shorter than the form, so without this phones land on the footer
+  useEffect(() => {
+    if (submitted) window.scrollTo({ top: 0 })
+  }, [submitted])
+
   const set = (field: keyof WizardData, value: string) =>
     setData(prev => ({ ...prev, [field]: value }))
 
@@ -798,18 +883,31 @@ export default function ClientIntakeWizard() {
       trackEvent('get_started_contact', { project_type: data.projectType || 'none' })
     }
     setShowErrors(false)
-    setDir(1)
-    setStep(s => s + 1)
+    move(step + 1)
+  }
+
+  const move = (to: number) => {
+    movedAt.current = Date.now()
+    setDir(to > step ? 1 : -1)
+    setStep(to)
+    setReached(r => Math.max(r, to))
+    setRestored(false)
+  }
+
+  /** From the step list: back to any answered step, or forward again once this one is complete */
+  const goTo = (to: number) => {
+    if (to === step || to > reached || (to > step && blockIfInvalid())) return
+    queueSave(to)
+    setShowErrors(false)
+    move(to)
   }
 
   // Leave the audit and pick a project type instead (step 3 is the type step in the project flow)
   const switchToProject = () => {
     set('projectType', '')
     setShowErrors(false)
-    if (step > 3) {
-      setDir(-1)
-      setStep(3)
-    }
+    setReached(Math.min(step, TYPE_STEP))
+    if (step > TYPE_STEP) move(TYPE_STEP)
   }
 
   // The free audit: keeps everything typed so far. From the type step, jump to "Which site?"
@@ -817,17 +915,18 @@ export default function ClientIntakeWizard() {
     set('projectType', 'audit')
     setShowErrors(false)
     trackEvent('get_started_audit_offer', { from_step: step })
+    // The audit has fewer steps, so forget how far they got in the longer form
+    setReached(Math.min(step, TYPE_STEP))
     if (step > 2) {
       setDir(1)
-      setStep(3)
+      setStep(TYPE_STEP)
     }
   }
 
   const goBack = () => {
     queueSave(step - 1)
     setShowErrors(false)
-    setDir(-1)
-    setStep(s => s - 1)
+    move(step - 1)
   }
 
   const handleSubmit = async () => {
@@ -860,22 +959,47 @@ export default function ClientIntakeWizard() {
     }
   }
 
+  // The main button and the keyboard's Go key both land here
+  const onFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (isSubmitting || Date.now() - movedAt.current < DOUBLE_TAP_MS) return
+    if (step < totalSteps) goNext()
+    else handleSubmit()
+  }
+
   const firstName = data.name.trim().split(' ')[0] || 'there'
   const isAudit = data.projectType === 'audit'
   const labels = steps.map((x) => x.label)
   const totalSteps = labels.length
 
-  if (submitted) return <SuccessScreen firstName={firstName} audit={isAudit} emailed={emailed} />
+  const optional = !isAudit && step > TYPE_STEP
+  const skipping = optional && current && !hasAnswer(current, data)
+
+  if (submitted) {
+    return (
+      <div className="card mx-auto max-w-2xl p-6 sm:p-10">
+        <SuccessScreen firstName={firstName} audit={isAudit} emailed={emailed} />
+      </div>
+    )
+  }
 
   return (
-    <div ref={rootRef} className="flex w-full flex-col">
-      <p className="mb-6 text-center text-small text-muted">
-        {isAudit
-          ? 'About 1 minute. Free, no obligation, and your video audit arrives within 2 business days.'
-          : 'About 5 minutes. Free, no obligation, and I reply within 24 hours. Only the first two questions are required to hear back from me.'}
-      </p>
+    <div className="grid items-start gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-14">
+    <nav aria-label="Form steps" className="sticky top-[calc(var(--navbar-h)+2rem)] hidden lg:block">
+      <StepList steps={steps} step={step} reached={reached} data={data} onGo={goTo} />
+    </nav>
+    {/* Phones: straight on the page, so the fields get the full width. Larger screens: a card */}
+    <form ref={rootRef} onSubmit={onFormSubmit} noValidate aria-label="Project request" className="wizard sm:card flex w-full min-w-0 flex-col sm:px-8 sm:pt-8 lg:px-10 lg:pt-10">
+      <ProgressBar step={step} labels={labels} />
+      {step === 1 && (
+        <p className="mb-6 text-small text-muted">
+          {isAudit
+            ? 'About 1 minute. Free, no obligation, and your video audit arrives within 2 business days.'
+            : 'About 5 minutes. Free, no obligation, and I reply within 24 hours. Only the first two questions are required to hear back from me.'}
+        </p>
+      )}
       {restored && (
-        <p className="-mt-2 mb-6 flex flex-wrap items-center justify-center gap-x-2 rounded-control border border-line/20 bg-white/[0.03] px-4 py-3 text-center text-small text-muted" role="status">
+        <p className="mb-6 flex flex-wrap items-center gap-x-2 rounded-control border border-line/20 bg-white/[0.03] px-4 py-3 text-small text-muted" role="status">
           Welcome back, I kept your answers.
           <button type="button" onClick={startOver} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
             Start over
@@ -883,15 +1007,13 @@ export default function ClientIntakeWizard() {
         </p>
       )}
       {isAudit && current !== 'site' && (
-        <p className="-mt-2 mb-6 rounded-control border border-accent-light/30 bg-accent/[0.08] px-4 py-3 text-center text-small text-muted">
+        <p className="mb-6 rounded-control border border-accent-light/30 bg-accent/[0.08] px-4 py-3 text-small text-muted">
           You&apos;re requesting a <strong className="font-semibold text-fg">free website audit</strong>: three quick steps.{' '}
           <button type="button" onClick={switchToProject} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
             Start a project instead
           </button>
         </p>
       )}
-      <ProgressBar step={step} labels={labels} />
-
       {/* Honeypot: invisible to people, tempting to spam bots */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -924,6 +1046,28 @@ export default function ClientIntakeWizard() {
         </AnimatePresence>
       </div>
 
+      {/* Phones have no step list beside the form, so the last step offers the same list to check */}
+      {step === totalSteps && !isAudit && (
+        <details className="group mt-6 rounded-control border border-line/20 bg-white/[0.03] lg:hidden">
+          <summary className="flex min-h-[3rem] cursor-pointer list-none items-center justify-between gap-3 px-4 text-[0.9rem] font-semibold text-fg [&::-webkit-details-marker]:hidden">
+            Check your answers
+            <FaChevronDown size={12} className="transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="px-4 pb-2 pt-1">
+            <StepList steps={steps} step={step} reached={reached} data={data} onGo={goTo} />
+          </div>
+        </details>
+      )}
+
+      {optional && step < totalSteps && (
+        <p className="m-0 mt-6 text-small text-subtle">
+          The rest is optional.{' '}
+          <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
+            Send what I have now
+          </button>
+        </p>
+      )}
+
       {/* Submit error banner */}
       {error && (
         <div
@@ -935,54 +1079,37 @@ export default function ClientIntakeWizard() {
         </div>
       )}
 
-      {/* Nav row */}
-      <div className="mt-6 flex items-center justify-between gap-3 border-t border-line/15 pt-6">
-        <button
-          type="button"
-          onClick={goBack}
-          disabled={step === 1}
-          aria-label="Go back"
-          className="btn btn-secondary"
-        >
-          <FaArrowLeft aria-hidden="true" />
-          Back
-        </button>
-
-        {step < totalSteps ? (
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Continue to next step"
-            className="btn btn-primary ml-auto"
-          >
-            Next
-            <FaArrowRight aria-hidden="true" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            aria-label={isAudit ? 'Request my free audit' : 'Send my project details'}
-            className="btn btn-primary ml-auto min-w-0 whitespace-normal text-center"
-          >
-            {isSubmitting ? (
-              <>
-                <span
-                  className="h-3.5 w-3.5 flex-shrink-0 rounded-full border-2 border-accent-ink/30 border-t-accent-ink motion-safe:animate-spin"
-                  aria-hidden="true"
-                />
-                Sending…
-              </>
-            ) : (
-              <>
-                {isAudit ? 'Request My Free Audit' : 'Send My Project Details'}
-                <FaCheck aria-hidden="true" />
-              </>
-            )}
+      {/* Always in reach: sticks to the bottom of the screen until the end of the form */}
+      <div className="wizard-bar">
+        {step > 1 && (
+          <button type="button" onClick={goBack} disabled={isSubmitting} className="btn btn-secondary min-h-[3rem] max-sm:w-12 max-sm:px-0">
+            <FaArrowLeft aria-hidden="true" />
+            <span className="max-sm:sr-only">Back</span>
           </button>
         )}
+        <button type="submit" disabled={isSubmitting} className="btn btn-primary min-h-[3rem] max-sm:flex-1 sm:ml-auto sm:min-w-[9rem]">
+          {isSubmitting ? (
+            <>
+              <span
+                className="h-3.5 w-3.5 flex-shrink-0 rounded-full border-2 border-accent-ink/30 border-t-accent-ink motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+              Sending…
+            </>
+          ) : step < totalSteps ? (
+            <>
+              {skipping ? 'Skip this step' : 'Next'}
+              <FaArrowRight aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              {isAudit ? 'Request my free audit' : 'Send my project details'}
+              <FaCheck aria-hidden="true" />
+            </>
+          )}
+        </button>
       </div>
+    </form>
     </div>
   )
 }
