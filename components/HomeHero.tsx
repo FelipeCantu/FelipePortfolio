@@ -141,7 +141,7 @@ export default function HomeHero() {
             <Link
               href="/get-started"
               onClick={() => trackEvent('cta_click', { label: 'start_project' })}
-              className="btn btn-primary group"
+              className="btn btn-gold group"
             >
               Start Your Project
               <FiArrowRight
