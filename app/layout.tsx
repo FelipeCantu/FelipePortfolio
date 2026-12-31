@@ -100,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   sameAs: [
                     'https://github.com/FelipeCantu',
                     'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/',
-                    'https://www.instagram.com/son_of_robot_/',
+                    'https://www.instagram.com/felipecantujr/',
                     'https://www.facebook.com/profile.php?id=100064306140476',
                   ],
                 },
@@ -131,7 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   sameAs: [
                     'https://github.com/FelipeCantu',
                     'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/',
-                    'https://www.instagram.com/son_of_robot_/',
+                    'https://www.instagram.com/felipecantujr/',
                     'https://www.facebook.com/profile.php?id=100064306140476',
                   ],
                 },

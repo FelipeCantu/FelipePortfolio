@@ -17,6 +17,6 @@ export const PORTAL_LINK = { href: '/portal', label: 'Client Portal' }
 export const SOCIAL = [
   { href: 'https://github.com/FelipeCantu', label: 'GitHub', Icon: FaGithub },
   { href: 'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/', label: 'LinkedIn', Icon: FaLinkedin },
-  { href: 'https://www.instagram.com/son_of_robot_/', label: 'Instagram', Icon: FaInstagram },
+  { href: 'https://www.instagram.com/felipecantujr/', label: 'Instagram', Icon: FaInstagram },
   { href: 'https://www.facebook.com/profile.php?id=100064306140476', label: 'Facebook', Icon: FaFacebook },
 ]
