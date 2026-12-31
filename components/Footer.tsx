@@ -2,23 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { FaGithub, FaLinkedin, FaInstagram, FaFacebook } from 'react-icons/fa'
+import { NAV_LINKS, PORTAL_LINK, SOCIAL } from './siteLinks'
 
-const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/portfolio', label: 'Portfolio' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/portal', label: 'Client Portal' },
-]
-
-const SOCIAL = [
-  { href: 'https://github.com/FelipeCantu', label: 'GitHub', Icon: FaGithub },
-  { href: 'https://www.linkedin.com/in/felipe-cantu-jr-308bab457/', label: 'LinkedIn', Icon: FaLinkedin },
-  { href: 'https://www.instagram.com/son_of_robot_/', label: 'Instagram', Icon: FaInstagram },
-  { href: 'https://www.facebook.com/profile.php?id=100064306140476', label: 'Facebook', Icon: FaFacebook },
-]
+const NAV = [...NAV_LINKS, PORTAL_LINK]
 
 // Internal tools only (the About page scrolls normally now, so it gets the footer too)
 const HIDDEN_ON = ['/admin']

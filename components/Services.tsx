@@ -99,7 +99,8 @@ export default function Services() {
                           </li>
                         ))}
                       </ul>
-                      <Link href={n.href} className="btn btn-secondary mt-6">
+                      {/* Gold is kept for the buttons that start a project */}
+                      <Link href={n.href} className={`btn mt-6 ${n.cta.startsWith('Start') ? 'btn-gold shadow-none' : 'btn-secondary'}`}>
                         {n.cta}
                         <FiArrowRight aria-hidden="true" />
                       </Link>

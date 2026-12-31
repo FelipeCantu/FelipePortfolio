@@ -81,7 +81,7 @@ function OrbitRing({
 
 export default function HomeHero() {
   return (
-    <section className="relative isolate flex min-h-svh w-full items-center overflow-hidden pb-16 pt-[calc(var(--navbar-h)+2rem)]">
+    <section className="home-hero relative isolate flex min-h-svh w-full items-center overflow-hidden pb-16 pt-[calc(var(--navbar-h)+2rem)]">
       {/* Ambient orbit decoration */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div className="absolute left-1/2 top-1/2 h-0 w-0 lg:left-[28%]">
@@ -94,7 +94,7 @@ export default function HomeHero() {
       </div>
 
       <motion.div
-        className="container-page grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:gap-20"
+        className="hero-grid container-page grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:gap-20"
         variants={stack}
         initial="hidden"
         animate="show"
@@ -106,7 +106,7 @@ export default function HomeHero() {
               className="absolute -inset-4 rounded-full bg-accent/20 blur-3xl motion-safe:animate-pulse"
               aria-hidden="true"
             />
-            <div className="hex-clip relative h-[190px] w-[170px] bg-gradient-to-br from-accent-light/70 via-accent/30 to-accent-dark/10 p-[3px] sm:h-[250px] sm:w-[220px] lg:h-[330px] lg:w-[290px]">
+            <div className="hero-avatar hex-clip relative h-[190px] w-[170px] bg-gradient-to-br from-accent-light/70 via-accent/30 to-accent-dark/10 p-[3px] sm:h-[250px] sm:w-[220px] lg:h-[330px] lg:w-[290px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/avatarpic.webp"
@@ -122,26 +122,27 @@ export default function HomeHero() {
         {/* Copy */}
         <div className="text-center lg:text-left">
           <motion.p variants={rise} className="eyebrow">
-            Web designer &amp; developer &middot; Working with clients everywhere
+            Web designer &amp; developer
+            <span className="max-sm:hidden"> &middot; Working with clients everywhere</span>
           </motion.p>
 
-          <motion.h1 variants={rise} className="mt-4 text-display text-fg">
+          <motion.h1 variants={rise} className="hero-title mt-4 text-display text-fg">
             <span className="sr-only">I build websites that grow your business and bring in new clients</span>
             <span aria-hidden="true">I build websites that </span>
             <Typewriter phrases={headlinePhrases} />
           </motion.h1>
 
-          <motion.p variants={rise} className="lead mx-auto mt-6 max-w-xl lg:mx-0">
+          <motion.p variants={rise} className="hero-lead lead mx-auto mt-6 max-w-xl lg:mx-0">
             Wherever your business is, I can build your website. I work remotely from Oklahoma City. I design and
             build fast, polished sites and apps for bands, artists and small businesses, and you can follow every step
             in your own client portal.
           </motion.p>
 
-          <motion.div variants={rise} className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+          <motion.div variants={rise} className="hero-actions mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
             <Link
               href="/get-started"
               onClick={() => trackEvent('cta_click', { label: 'start_project' })}
-              className="btn btn-primary group"
+              className="btn btn-gold group"
             >
               Start Your Project
               <FiArrowRight
@@ -158,12 +159,13 @@ export default function HomeHero() {
             </Link>
           </motion.div>
 
-          <motion.p variants={rise} className="mt-4 text-small text-subtle">
+          <motion.p variants={rise} className="hero-note mt-4 text-small text-subtle">
             Free project chat &middot; Reply within 24 hours &middot; No obligation
           </motion.p>
           {/* TODO(Felipe): add a real proof point here (e.g. number of sites launched, a client logo or a short quote). */}
 
-          <motion.ul variants={rise} className="mt-10 flex justify-center gap-3 lg:justify-start">
+          {/* On phones these live in the menu and the footer, so the opening fits one screen */}
+          <motion.ul variants={rise} className="mt-10 flex max-sm:hidden justify-center gap-3 lg:justify-start">
             {socialLinks.map(({ href, icon: Icon, label }) => (
               <li key={label}>
                 <a
