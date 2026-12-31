@@ -107,7 +107,7 @@ function stageTick(){
   var b=st.getBoundingClientRect();if(b.top>innerHeight||b.bottom<0)return;
   var w=ss.clientWidth,h=ss.clientHeight,d=sr.offsetWidth;
   var a=clamp((innerHeight-b.top)/(innerHeight+h*.45)),q=clamp((38-b.top)/(b.height-h));
-  var s=1+.35*io(seg(q,.16,.7));roll(sr,-(w/2+d/2+20)*(1-out(a)),0,s);srail.style.transform='translateY('+d*.4925*(s-1)+'px)';
+  var s=1+.35*io(seg(q,.16,.7));roll(sr,-(w/2+d/2+20)*(1-out(a)),0,s);srail.style.transform='translateY('+d*.489*(s-1)+'px)';
   var g=io(seg(q,.12,.36)),e=Math.pow(seg(q,.34,.76),2.2),R=d*.166*(1+.35*io(seg(q,.16,.7)))*g+(Math.hypot(w,h)/2+10-d*.2)*e;
   iris.style.clipPath='circle('+Math.max(0,R)+'px at 50% 50%)';pic.style.transform='scale('+(1.3-.3*seg(q,.1,.85))+')';
   var v=out(seg(q,.74,.9));say.style.opacity=v;say.style.transform='translateY('+(1-v)*40+'px)';stag.style.opacity=v;
@@ -125,6 +125,6 @@ var crate=$('.crate');
 if('IntersectionObserver'in window)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){crate.classList.add('in');o.disconnect()}},{rootMargin:'0px 0px -35% 0px'}).observe(crate);else crate.classList.add('in');
 
 addEventListener('resize',size);size();
-function tick(now){var dt=Math.min(.06,(now-last)/1000||.016);last=now;filmTick(now,dt);stageTick();endTick();top.classList.toggle('solid',film.getBoundingClientRect().bottom<90);requestAnimationFrame(tick)}
+function tick(now){var dt=Math.min(.06,(now-last)/1000||.016);last=now;filmTick(now,dt);stageTick();endTick();top.classList.toggle('solid',film.getBoundingClientRect().bottom<220);requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 })();
