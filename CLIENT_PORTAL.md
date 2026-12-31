@@ -50,6 +50,7 @@ PORTAL_DEV_MEMORY=1 PORTAL_SECRET=dev-secret-at-least-32-characters-long ADMIN_S
 ## Security notes
 
 - Access codes are stored as scrypt hashes, and sessions are HMAC-signed httpOnly cookies
+- Admin sessions last 12 hours, or 30 days in a browser where "Keep me signed in" was ticked. Changing `ADMIN_SECRET` (and redeploying) signs out every browser
 - Login is rate-limited (10 attempts per 15 minutes per IP; 8 for admin)
 - Every page, action and download checks that the project belongs to the signed-in client
 - Files are private blobs that are only served through `/api/portal/files/…` after an access check, sandboxed so uploaded HTML or SVG can't run

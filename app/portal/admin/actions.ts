@@ -53,7 +53,7 @@ export async function adminLoginAction(_: FormState, form: FormData): Promise<Fo
   const ok = !!secret && given.length === Buffer.byteLength(secret) && timingSafeEqual(given, Buffer.from(secret))
   if (!ok) return { error: 'Wrong password.' }
 
-  await startAdminSession()
+  await startAdminSession(form.get('remember') === 'on')
   redirect('/portal/admin')
 }
 

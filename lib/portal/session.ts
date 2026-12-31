@@ -10,6 +10,7 @@ const COOKIE = 'fc_portal'
 const ADMIN_COOKIE = 'fc_portal_admin'
 const CLIENT_TTL = 60 * 60 * 24 * 30 // 30 days
 const ADMIN_TTL = 60 * 60 * 12 // 12 hours
+const ADMIN_REMEMBER_TTL = 60 * 60 * 24 * 30 // 30 days, only when "Keep me signed in" is ticked
 
 interface Payload {
   r: Role
@@ -18,6 +19,8 @@ interface Payload {
   exp: number
   /** contact id, when an extra contact on the client's account is signed in */
   c?: string
+  /** admin only: fingerprint of the admin password this session was started with */
+  k?: string
 }
 
 function secret() {
@@ -61,9 +64,13 @@ export async function startClientSession(clientId: string, version: number, cont
   ;(await cookies()).set(COOKIE, encode({ r: 'client', id: clientId, v: version, exp, c: contactId }), cookieOpts(CLIENT_TTL))
 }
 
-export async function startAdminSession() {
-  const exp = Math.floor(Date.now() / 1000) + ADMIN_TTL
-  ;(await cookies()).set(ADMIN_COOKIE, encode({ r: 'admin', id: 'admin', v: 1, exp }), cookieOpts(ADMIN_TTL))
+/** Changes with ADMIN_SECRET, so a new admin password signs out every browser. */
+const adminKey = () => sign(`admin-password:${process.env.ADMIN_SECRET ?? ''}`)
+
+export async function startAdminSession(remember = false) {
+  const ttl = remember ? ADMIN_REMEMBER_TTL : ADMIN_TTL
+  const exp = Math.floor(Date.now() / 1000) + ttl
+  ;(await cookies()).set(ADMIN_COOKIE, encode({ r: 'admin', id: 'admin', v: 1, exp, k: adminKey() }), cookieOpts(ttl))
 }
 
 export async function endSession(role: Role) {
@@ -85,7 +92,7 @@ export async function currentClient() {
 
 export async function isAdminSession() {
   const p = decode((await cookies()).get(ADMIN_COOKIE)?.value)
-  return p?.r === 'admin'
+  return p?.r === 'admin' && !!process.env.ADMIN_SECRET && p.k === adminKey()
 }
 
 export async function requireClient() {
