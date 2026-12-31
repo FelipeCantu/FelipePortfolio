@@ -864,7 +864,18 @@ html.vt-page::view-transition-new(*) {
 @media (max-width: 639px) {
   .home-hero { padding-top: calc(var(--navbar-h) + 0.75rem); padding-bottom: 1rem; }
   .hero-grid { gap: clamp(0.625rem, 2.4svh, 1.75rem); }
-  .hero-avatar { height: clamp(4.5rem, 19svh, 11.875rem); width: auto; aspect-ratio: 17 / 19; }
+  /* The width is spelled out, not left to aspect-ratio: the centered box around the
+     photo shrinks to fit it, and some phone browsers size that box from the image
+     file instead, which leaves the photo sitting to the left inside it. */
+  .hero-avatar {
+    --photo-h: clamp(4.5rem, 19vh, 11.875rem);
+    height: var(--photo-h);
+    width: calc(var(--photo-h) * 17 / 19);
+    margin-inline: auto;
+  }
+  @supports (height: 1svh) {
+    .hero-avatar { --photo-h: clamp(4.5rem, 19svh, 11.875rem); }
+  }
   /* Sized so "I build websites that" and each typed ending take one line apiece */
   .hero-title { margin-top: clamp(0.375rem, 1.4svh, 1rem); font-size: min(9vw, 2.75rem); }
   .hero-lead { margin-top: clamp(0.5rem, 1.8svh, 1.25rem); font-size: clamp(0.9375rem, 2.4svh, 1.0625rem); line-height: 1.5; }
