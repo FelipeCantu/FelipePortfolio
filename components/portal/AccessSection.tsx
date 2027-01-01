@@ -48,6 +48,7 @@ export default function AccessSection({ project, inviteEmail }: { project: Proje
 
                 <div className="grid gap-3 border-t border-line/10 px-3.5 pb-4 pt-3 text-small">
                   {svc?.why && <p className="m-0 text-muted">{svc.why}</p>}
+                  {svc?.cost && <p className="m-0 text-fg/90"><span className="font-semibold text-fg">What it costs:</span> {svc.cost}</p>}
                   {a.note && <p className="m-0 rounded-control bg-white/[0.04] px-3 py-2 text-fg"><span className="font-semibold">Note from Felipe:</span> {a.note}</p>}
 
                   {usesRecords ? (
@@ -94,6 +95,16 @@ export default function AccessSection({ project, inviteEmail }: { project: Proje
                           <li key={step}>{step}</li>
                         ))}
                       </ol>
+                      {svc?.more?.map((guide) => (
+                        <details key={guide.title} className="rounded-control border border-line/15 px-3 py-2">
+                          <summary className="cursor-pointer font-semibold text-fg">{guide.title}</summary>
+                          <ol className="m-0 mt-2 grid list-decimal gap-1 pl-5 text-fg/90 marker:text-accent-light">
+                            {guide.steps.map((step) => (
+                              <li key={step}>{step}</li>
+                            ))}
+                          </ol>
+                        </details>
+                      ))}
                       <p className="m-0 text-[0.78rem] text-subtle">
                         Menus look different? Search the service&apos;s settings for “users”, “team” or “invite”, or send Felipe a message and he&apos;ll walk you through it.
                         {svc?.help && (

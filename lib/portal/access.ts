@@ -16,6 +16,10 @@ export interface AccessService {
   /** permission level to pick, in the provider's own words */
   role: string
   steps: string[]
+  /** what the client pays the provider, shown before the steps */
+  cost?: string
+  /** optional extra guides, each shown collapsed under the main steps */
+  more?: { title: string; steps: string[] }[]
   help?: string
   /** domain-style services can instead be handled by adding DNS records */
   supportsRecords?: boolean
@@ -295,13 +299,34 @@ export const ACCESS_SERVICES: AccessService[] = [
   {
     key: 'vercel',
     name: 'Vercel (hosting)',
-    why: 'So Felipe can deploy and manage your site on your own Vercel account.',
-    role: 'Developer (or Member)',
+    why: 'Your website lives on this account. It’s in your name, so you keep control of it.',
+    cost: 'Vercel charges you directly. Expect about $40 a month plus tax: $20 for the Pro plan and $20 for Felipe’s login. Very busy sites can cost more.',
+    role: 'Developer',
     steps: [
-      'Log in at vercel.com and open your team.',
-      'Go to “Settings” → “Members”.',
-      'Enter Felipe’s email, choose the role, and click “Invite”.',
-      'Note: inviting members needs a Pro team. If you’re on the free plan, tell Felipe and he’ll suggest another way.',
+      'Go to vercel.com and sign up with your business email. Use an address you’ll always be able to open. Already have an account? Just log in.',
+      'Open “Settings” → “Billing” and upgrade to Pro with your own card. The free plan is only for personal or non-commercial sites, so a business site needs Pro.',
+      'Go to “Settings” → “Members”. Enter Felipe’s email, choose “Developer” and click “Invite”. The invite expires after 7 days.',
+      'On the same page, under “Collaboration”, choose “Manual Approval”. This stops new paid logins from being added without your OK.',
+      'Come back here and click “I’ve sent the invite”. Never send Felipe your password or card details.',
+    ],
+    more: [
+      {
+        title: 'Set a spending alert',
+        steps: [
+          'Open “Settings” → “Billing” → “Spend Management”.',
+          'Add a team budget for the most you’d like to spend on extra usage.',
+          'Leave “Pause production deployments” off unless you’d rather have your site go offline than pay more. The alert alone won’t stop charges.',
+        ],
+      },
+      {
+        title: 'If you stop working with Felipe',
+        steps: [
+          'Make sure you can log in and that your own card is on the account.',
+          'Ask Felipe for the website’s code and a short list of anything else the site uses.',
+          'Go to “Settings” → “Members”. Click the three dots beside Felipe’s name, then “Remove from Team”.',
+          'Keep the Pro plan active. Your site stays online, and you no longer need to pay for his login.',
+        ],
+      },
     ],
     help: 'https://vercel.com/docs/rbac/managing-team-members',
   },
