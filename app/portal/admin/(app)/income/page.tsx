@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { FiDatabase, FiDownload } from 'react-icons/fi'
+import { FiDownload } from 'react-icons/fi'
 import { incomeReport } from '@/lib/portal/income'
 import { fmtDate, money } from '@/lib/portal/format'
-import { Empty, PageHeader, Panel, Stat } from '@/components/portal/ui'
+import { Empty, PageHeader, Panel, Stat, StatStrip } from '@/components/portal/ui'
 
 export const metadata = { title: 'Income' }
 
@@ -17,10 +17,9 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
   return (
     <div className="grid gap-8">
       <PageHeader
-        eyebrow="Portal admin"
         title={`Income, ${year}`}
         action={
-          <a href={`/api/portal/admin/export?type=income&year=${year}`} className="btn btn-gold btn-sm" download>
+          <a href={`/api/portal/admin/export?type=income&year=${year}`} className="btn btn-secondary btn-sm" download>
             <FiDownload aria-hidden="true" /> Download {year} as CSV
           </a>
         }
@@ -28,25 +27,25 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
         Money actually received, counted on the day each invoice was paid. Open or void invoices aren’t included.
       </PageHeader>
 
-      <nav aria-label="Year" className="-mt-4 flex flex-wrap gap-1">
+      <nav aria-label="Year" className="-mt-2 flex flex-wrap gap-1">
         {r.years.map((y) => (
           <Link
             key={y}
             href={`/portal/admin/income?year=${y}`}
             aria-current={y === year ? 'page' : undefined}
-            className={`rounded-pill px-4 py-2 text-[0.9rem] font-medium no-underline transition-colors ${y === year ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-white/[0.05] hover:text-fg'}`}
+            className={`rounded-pill px-4 py-2 text-[0.9rem] font-medium no-underline transition-colors ${y === year ? 'bg-white/[0.07] text-fg' : 'text-muted hover:bg-white/[0.05] hover:text-fg'}`}
           >
             {y}
           </Link>
         ))}
       </nav>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatStrip>
         <Stat label={`Received in ${year}`} value={money(r.total)} tone="success" hint={`${r.rows.length} paid invoice${r.rows.length === 1 ? '' : 's'}`} />
         <Stat label="Monthly average" value={money(Math.round(r.total / monthsSoFar))} hint={year === thisYear ? 'So far this year' : 'Across the year'} />
         <Stat label="Paid online" value={money(r.online)} hint={`${money(r.total - r.online)} marked paid by hand`} />
         <Stat label="Still owed to you" value={money(r.outstanding)} tone={r.outstanding ? 'warning' : undefined} hint={`${r.openCount} open invoice${r.openCount === 1 ? '' : 's'} (all years)`} />
-      </div>
+      </StatStrip>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="By month">
@@ -60,8 +59,8 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
                 <tr key={m.key} className="border-b border-line/10 last:border-0">
                   <th scope="row" className="w-12 py-2 text-left font-medium text-muted">{m.label}</th>
                   <td className="px-3 py-2">
-                    <div className="h-2.5 overflow-hidden rounded-pill bg-white/[0.05]" aria-hidden="true">
-                      <div className="h-full rounded-pill bg-gradient-to-r from-accent-dark to-accent-light" style={{ width: `${Math.round((m.total / peak) * 100)}%` }} />
+                    <div className="h-1.5 overflow-hidden rounded-pill bg-white/[0.05]" aria-hidden="true">
+                      <div className="h-full rounded-pill bg-accent" style={{ width: `${Math.round((m.total / peak) * 100)}%` }} />
                     </div>
                   </td>
                   <td className="w-10 py-2 text-right text-subtle">{m.count || ''}</td>
@@ -92,16 +91,6 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
             ) : (
               <p className="text-small text-muted">Nothing received in {year} yet.</p>
             )}
-          </Panel>
-
-          <Panel title={<span className="flex items-center gap-2"><FiDatabase aria-hidden="true" /> Backup</span>}>
-            <p className="text-small text-muted">
-              One file with every client, project, message, invoice, agreement, proposal and request in the portal. Passwords are left out, and uploaded files are listed by name but not included.
-            </p>
-            <a href="/api/portal/admin/export?type=backup" className="btn btn-secondary btn-sm mt-3" download>
-              <FiDownload aria-hidden="true" /> Download backup (JSON)
-            </a>
-            <p className="mt-2 text-[0.75rem] text-subtle">It contains client names and emails, so keep it somewhere private.</p>
           </Panel>
         </div>
       </div>

@@ -1,16 +1,14 @@
 import Link from 'next/link'
-import { FiArrowRight, FiUserPlus, FiUsers } from 'react-icons/fi'
+import { FiPlus } from 'react-icons/fi'
 import {
   invoiceTotal, isDemoInvoice, listClients, listFiles, listGlobalActivity, listInvoices, listLeads, listProjects, projectProgress, unreadCount, previews, proposals, tickets,
 } from '@/lib/portal/db'
 import { PROJECT_STATUS, fmtDate, isOverdue, money, timeAgo } from '@/lib/portal/format'
 import { LEAD_STAGES, followUpLabel, isDue, today } from '@/lib/portal/outreach'
-import { Badge, Empty, PageHeader, Panel, ProgressBar, Stat } from '@/components/portal/ui'
+import { Badge, PageHeader, Panel, ProgressBar } from '@/components/portal/ui'
 import AdminSiteStatsOverview from '@/components/portal/admin/AdminSiteStatsOverview'
 import { Suspense } from 'react'
-import CredentialForm from '@/components/portal/admin/CredentialForm'
-import { emailEnabled } from '@/lib/portal/notify'
-import { createClientAction } from '@/app/portal/admin/actions'
+import TodoList, { type Todo } from '@/components/portal/TodoList'
 
 export const metadata = { title: 'Admin' }
 
@@ -28,7 +26,7 @@ export default async function AdminHome() {
       return { c, projects: projectDetails, invoices }
     })
   )
-  const activity = (await listGlobalActivity(25)).filter((a) => a.actor === 'client')
+  const activity = (await listGlobalActivity(25)).filter((a) => a.actor === 'client').slice(0, 5)
 
   // Demo invoices are made up: keep them out of the money totals (they still show under the demo client)
   const allInvoices = perClient.flatMap((x) => x.invoices).filter((i) => !isDemoInvoice(i))
@@ -37,8 +35,7 @@ export default async function AdminHome() {
   const paidThisYear = allInvoices.filter((i) => i.status === 'paid' && i.paidAt?.startsWith(year))
   const active = perClient.flatMap((x) => x.projects).filter(({ p }) => p.status !== 'completed' && p.status !== 'on_hold')
 
-  type Item = { key: string; text: string; sub: string; href: string; tone: 'warning' | 'danger' | 'accent' }
-  const attention: Item[] = []
+  const attention: Todo[] = []
   const now = today()
   for (const l of (await listLeads()).filter((l) => l.status === 'new')) {
     const due = followUpLabel(l, now)
@@ -97,35 +94,44 @@ export default async function AdminHome() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="Client portal" title="Dashboard">Everything across your clients, at a glance.</PageHeader>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Clients" value={clients.length} />
-        <Stat label="Active projects" value={active.length} />
-        <Stat label="Outstanding" value={money(outstanding.reduce((s, i) => s + invoiceTotal(i), 0))} tone={outstanding.length ? 'warning' : undefined} hint={`${outstanding.length} open invoice${outstanding.length === 1 ? '' : 's'}`} />
-        <Stat label={`Paid in ${year}`} value={money(paidThisYear.reduce((s, i) => s + invoiceTotal(i), 0))} tone="success" hint="See the income report" href="/portal/admin/income" />
-      </div>
+      <PageHeader title="Dashboard" action={<Link href="/portal/admin/clients#new-client" className="btn btn-secondary btn-sm"><FiPlus aria-hidden="true" /> New client</Link>}>
+        {attention.length ? `${attention.length} thing${attention.length > 1 ? 's need' : ' needs'} you.` : 'You’re all caught up.'}
+      </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-6">
-          <Panel title="Needs your attention" action={<Link href="/portal/admin/requests/today" className="btn btn-secondary btn-sm">Today&apos;s outreach</Link>}>
+          <Panel title="Needs you" action={<Link href="/portal/admin/requests/today" className="text-small text-muted no-underline hover:text-fg">Today&apos;s outreach</Link>}>
             {attention.length ? (
-              <ul className="-my-2 divide-y divide-line/10">
-                {attention.map((a) => (
-                  <li key={a.key}>
-                    <Link href={a.href} className="group flex items-center gap-3 py-3 no-underline">
-                      <span className={`h-2 w-2 flex-shrink-0 rounded-full ${a.tone === 'danger' ? 'bg-danger' : a.tone === 'warning' ? 'bg-warning' : 'bg-accent-light'}`} aria-hidden="true" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium text-fg">{a.text}</span>
-                        <span className="block truncate text-[0.8rem] text-subtle">{a.sub}</span>
-                      </span>
-                      <FiArrowRight className="text-subtle group-hover:text-accent-light" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <TodoList items={attention} />
             ) : (
               <p className="text-small text-muted">All clear. No unread messages, change requests or overdue items.</p>
+            )}
+          </Panel>
+
+          <Panel title="Active projects">
+            {active.length ? (
+              <ul className="-my-2 divide-y divide-line/10">
+                {active.map(({ p }) => {
+                  const c = clients.find((x) => x.id === p.clientId)
+                  return (
+                    <li key={p.id}>
+                      <Link href={`/portal/admin/projects/${p.id}`} className="group grid items-center gap-x-6 gap-y-2 py-3.5 no-underline sm:grid-cols-[minmax(0,1fr)_9rem_6.5rem]">
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-fg group-hover:text-accent-light">{p.name}</span>
+                          <span className="block truncate text-[0.8rem] text-subtle">
+                            {c?.name}
+                            {p.dueDate ? ` · due ${fmtDate(p.dueDate, { month: 'short', day: 'numeric' })}` : ''}
+                          </span>
+                        </span>
+                        <ProgressBar value={projectProgress(p)} />
+                        <Badge tone={PROJECT_STATUS[p.status].tone}>{PROJECT_STATUS[p.status].label}</Badge>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="text-small text-muted">No active projects.</p>
             )}
           </Panel>
 
@@ -135,80 +141,23 @@ export default async function AdminHome() {
               items={perClient.flatMap(({ c, projects }) => projects.filter(({ p }) => p.carePlan).map(({ p }) => ({ project: p, client: c })))}
             />
           </Suspense>
-
-          <Panel title="Active projects">
-            {active.length ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {active.map(({ p, unread }) => {
-                  const c = clients.find((x) => x.id === p.clientId)
-                  return (
-                    <Link key={p.id} href={`/portal/admin/projects/${p.id}`} className="card-interactive block !bg-bg/40 p-4 no-underline">
-                      <div className="mb-1 flex items-start justify-between gap-2">
-                        <p className="font-semibold text-fg">{p.name}</p>
-                        <Badge tone={PROJECT_STATUS[p.status].tone}>{PROJECT_STATUS[p.status].label}</Badge>
-                      </div>
-                      <p className="mb-3 text-[0.8rem] text-subtle">
-                        {c?.name}
-                        {unread ? ` · ${unread} unread` : ''}
-                        {p.dueDate ? ` · due ${fmtDate(p.dueDate, { month: 'short', day: 'numeric' })}` : ''}
-                      </p>
-                      <ProgressBar value={projectProgress(p)} />
-                    </Link>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="text-small text-muted">No active projects.</p>
-            )}
-          </Panel>
-
-          <Panel title={<span className="flex items-center gap-2"><FiUsers aria-hidden="true" /> Clients</span>}>
-            {clients.length ? (
-              <ul className="-my-2 divide-y divide-line/10">
-                {perClient.map(({ c, projects, invoices }) => {
-                  const due = invoices.filter((i) => i.status === 'open').reduce((s, i) => s + invoiceTotal(i), 0)
-                  return (
-                    <li key={c.id}>
-                      <Link href={`/portal/admin/clients/${c.id}`} className="group flex items-center gap-3 py-3 no-underline">
-                        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 font-display font-bold text-accent-light" aria-hidden="true">
-                          {c.name.charAt(0).toUpperCase()}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium text-fg">
-                            {c.name}
-                            {c.company ? <span className="text-muted"> · {c.company}</span> : null}
-                          </span>
-                          <span className="block truncate text-[0.8rem] text-subtle">
-                            {projects.length} project{projects.length === 1 ? '' : 's'}
-                            {due ? ` · ${money(due)} due` : ''}
-                            {c.lastLoginAt ? ` · last seen ${timeAgo(c.lastLoginAt)}` : ' · hasn’t signed in yet'}
-                          </span>
-                        </span>
-                        <FiArrowRight className="text-subtle group-hover:text-accent-light" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <Empty icon={<FiUsers />} title="No clients yet">Add your first client to give them portal access.</Empty>
-            )}
-          </Panel>
         </div>
 
         <div className="grid content-start gap-6">
-          <Panel title={<span className="flex items-center gap-2"><FiUserPlus aria-hidden="true" /> New client</span>}>
-            <CredentialForm action={createClientAction} submitLabel="Create client & invite" emailEnabled={emailEnabled()}>
-              <div className="grid gap-3">
-                <input name="name" required placeholder="Full name" className="field" aria-label="Client name" />
-                <input name="email" type="email" required placeholder="Email" className="field" aria-label="Client email" />
-                <input name="company" placeholder="Company (optional)" className="field" aria-label="Company" />
-                <input name="project" placeholder="First project name (optional)" className="field" aria-label="First project name" />
+          <Panel title="Money" action={<Link href="/portal/admin/income" className="text-small text-muted no-underline hover:text-fg">Income report</Link>}>
+            <dl className="grid gap-3 text-small">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">Owed to you</dt>
+                <dd className="text-lg font-semibold tabular-nums text-fg">{money(outstanding.reduce((s, i) => s + invoiceTotal(i), 0))}</dd>
               </div>
-            </CredentialForm>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">Received in {year}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-fg">{money(paidThisYear.reduce((s, i) => s + invoiceTotal(i), 0))}</dd>
+              </div>
+            </dl>
           </Panel>
 
-          <Panel title="Client activity">
+          <Panel title="Recent client activity">
             {activity.length ? (
               <ol className="grid gap-3">
                 {activity.map((a) => (

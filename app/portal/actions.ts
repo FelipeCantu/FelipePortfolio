@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import {
+  markRead,
   addFile, addMessage, authenticateClient, checkClientPassword, consumeResetToken, contractHash, createResetToken,
   getViewerByEmail, getClient, isDemoAddress, getContract, getFile, logActivity, passwordProblem, rateLimit, saveContract, saveFile,
   saveProject, setClientPassword, upsertReview, changeOrders, nextTicketNumber, previews, proposalExpired, proposals,
@@ -517,4 +518,10 @@ export async function stopAutopayAction(projectId: string) {
     await notifyAdmin(`Auto-pay turned off: ${project.name}`, `${client.name} turned off auto-pay for the ${project.name} care plan. Monthly invoices will be emailed for them to pay by hand again.`)
   }
   revalidatePath(`/portal/projects/${projectId}`)
+}
+
+/** Called when the conversation is on screen (components/portal/MarkRead.tsx) */
+export async function markReadAction(projectId: string) {
+  const { project } = await requireClientProject(projectId)
+  if (project) await markRead(projectId, 'client')
 }

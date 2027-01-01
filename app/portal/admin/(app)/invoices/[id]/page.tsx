@@ -29,7 +29,7 @@ export default async function AdminInvoicePage({ params }: { params: Promise<{ i
         <div className="flex flex-wrap gap-2">
           {invoice.status === 'draft' && (
             <form action={setInvoiceStatusAction.bind(null, id, 'open')}>
-              <button className="btn btn-gold btn-sm"><FiSend aria-hidden="true" /> Send to client</button>
+              <button className="btn btn-primary btn-sm"><FiSend aria-hidden="true" /> Send to client</button>
             </form>
           )}
           {invoice.status === 'open' && (

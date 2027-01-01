@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiArrowDownRight, FiArrowRight, FiArrowUpRight, FiBarChart2, FiMinus } from 'react-icons/fi'
+import { FiArrowDownRight, FiArrowRight, FiArrowUpRight, FiMinus } from 'react-icons/fi'
 import { Panel } from '@/components/portal/ui'
 import { fmtDate } from '@/lib/portal/format'
 import { websiteStatsFor } from '@/lib/portal/analytics'
@@ -23,7 +23,7 @@ export default async function WebsiteStatsCard({ project }: { project: Project }
   return (
     <Panel
       id="website-stats"
-      title={<span className="flex items-center gap-2"><FiBarChart2 aria-hidden="true" /> Your website, last 30 days</span>}
+      title={<span className="flex items-center gap-2">Your website, last 30 days</span>}
       action={
         <Link href={`/portal/projects/${project.id}/stats`} className="btn btn-secondary btn-sm">
           See all stats <FiArrowRight aria-hidden="true" />

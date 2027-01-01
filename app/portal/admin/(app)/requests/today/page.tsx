@@ -21,7 +21,7 @@ export default async function TodayPage() {
       <Link href="/portal/admin/requests" className="btn btn-ghost btn-sm w-fit !pl-2">
         <FiArrowLeft aria-hidden="true" /> All leads
       </Link>
-      <PageHeader eyebrow="Leads" title="Today’s outreach">
+      <PageHeader title="Today’s outreach">
         Work down the list. You follow and message people yourself in the app, then tick it off here and the next step shows up on the right day.
       </PageHeader>
       {sections.map((s) => (

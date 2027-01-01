@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiClipboard, FiExternalLink, FiEye, FiMail, FiPlus, FiPlusCircle, FiTrash2 } from 'react-icons/fi'
+import { FiExternalLink, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { Badge, Panel } from '@/components/portal/ui'
 import StateForm from '@/components/portal/admin/StateForm'
 import { APPROVAL_STATUS, CHANGE_STATUS, PROPOSAL_STATUS, fmtDate, money } from '@/lib/portal/format'
@@ -16,7 +16,7 @@ export function AdminProposalsPanel({ projectId, proposals }: { projectId: strin
   return (
     <Panel
       id="proposals"
-      title={<span className="flex items-center gap-2"><FiClipboard aria-hidden="true" /> Proposals</span>}
+      title={<span className="flex items-center gap-2">Proposals</span>}
       action={<Link href={`/portal/admin/projects/${projectId}/proposals/new`} className="btn btn-secondary btn-sm"><FiPlus aria-hidden="true" /> New proposal</Link>}
     >
       {proposals.length ? (
@@ -49,7 +49,7 @@ export function AdminProposalsPanel({ projectId, proposals }: { projectId: strin
 
 export function AdminChangesPanel({ project, changes }: { project: Project; changes: ChangeOrder[] }) {
   return (
-    <Panel id="changes" title={<span className="flex items-center gap-2"><FiPlusCircle aria-hidden="true" /> Change requests</span>}>
+    <Panel id="changes" title={<span className="flex items-center gap-2">Change requests</span>}>
       <p className="mb-3 text-small text-muted">Work outside the agreed scope. The client approves the price first; once approved it’s added to the project price.</p>
       {changes.length > 0 && (
         <ul className="mb-4 grid gap-2">
@@ -103,7 +103,7 @@ export function AdminChangesPanel({ project, changes }: { project: Project; chan
 
 export function AdminPreviewsPanel({ project, previews }: { project: Project; previews: Preview[] }) {
   return (
-    <Panel id="previews" title={<span className="flex items-center gap-2"><FiEye aria-hidden="true" /> Site previews</span>}>
+    <Panel id="previews" title={<span className="flex items-center gap-2">Site previews</span>}>
       <p className="mb-3 text-small text-muted">
         Share the site before it goes live. The client opens it inside their portal at computer, tablet and phone sizes, then approves it or asks for changes.
       </p>
@@ -161,7 +161,7 @@ export function AdminWeeklyPanel({ project, globallyOn, emailReady }: { project:
   return (
     <Panel
       id="weekly"
-      title={<span className="flex items-center gap-2"><FiMail aria-hidden="true" /> Weekly progress email</span>}
+      title={<span className="flex items-center gap-2">Weekly progress email</span>}
       action={<Badge tone={on && globallyOn ? 'success' : 'neutral'}>{on && globallyOn ? 'On' : 'Off'}</Badge>}
     >
       <p className="mb-3 text-small text-muted">

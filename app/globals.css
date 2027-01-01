@@ -946,6 +946,74 @@ html.vt-page::view-transition-new(*) {
    longest unbroken line and pushes cards off the side of a phone. Letting that
    column shrink makes titles truncate and rows wrap instead. */
 .portal-shell .grid { grid-auto-columns: minmax(0, 1fr); }
+/* Client portal, calmer than the public site: flat cards, no glows or lifts, a plain
+   backdrop. Color is kept for what needs someone. */
+body:has(.portal-shell) .backdrop-dots { display: none; }
+body:has(.portal-shell) .backdrop-glows { opacity: 0.3; }
+.portal-shell .page-top { padding-top: calc(var(--navbar-h) + 1rem); }
+.portal-shell .card { box-shadow: none; border-color: rgb(var(--c-line) / 0.1); }
+.portal-shell .btn { box-shadow: none; }
+.portal-shell .btn:hover { transform: none; box-shadow: none; }
+.portal-shell .btn-primary::after, .portal-shell .btn-gold::after { content: none; }
+.portal-shell a.card-interactive:hover { transform: none; border-color: rgb(var(--c-line) / 0.28); }
+
+/* Tabs inside a portal page (components/portal/Sections.tsx) */
+.section-tabs {
+  position: relative; /* keeps the hidden screen-reader text inside the scrolling row */
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid rgb(var(--c-line) / 0.14);
+}
+.section-tabs::-webkit-scrollbar { display: none; }
+.section-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  border-bottom: 2px solid transparent;
+  color: rgb(var(--c-muted));
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.2s, border-color 0.2s;
+}
+.section-tab:hover { color: rgb(var(--c-fg)); }
+.section-tab[aria-selected='true'] { color: rgb(var(--c-fg)); border-color: rgb(var(--c-accent-light)); }
+.section-tab:focus-visible { outline-offset: -2px; }
+.section-count {
+  min-width: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: rgb(var(--c-warning) / 0.14);
+  color: rgb(var(--c-warning));
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+@media (max-width: 639px) { .section-tabs { gap: 1.15rem; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); } }
+/* Linked-to parts of a page stop clear of the top bar */
+.portal-shell [id] { scroll-margin-top: 0.5rem; }
+
+/* The quiet "…" on list rows (components/portal/MoreActions.tsx) */
+.more-actions { display: flex; flex-wrap: wrap; align-items: center; }
+.more-actions > summary {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  list-style: none;
+  border-radius: 999px;
+  color: rgb(var(--c-subtle));
+  transition: color 0.2s, background-color 0.2s;
+}
+.more-actions > summary::-webkit-details-marker { display: none; }
+.more-actions > summary:hover, .more-actions[open] > summary { background: rgb(255 255 255 / 0.06); color: rgb(var(--c-fg)); }
+
 /* Long button labels wrap on the narrowest phones rather than run off the card */
 @media (max-width: 400px) {
   .portal-shell .btn { white-space: normal; }

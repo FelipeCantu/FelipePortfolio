@@ -16,22 +16,23 @@ export default async function ClientPortalLayout({ children }: { children: React
 
   return (
     <div className="container-page page-top pb-section">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line/15 pb-4">
+      <div className="mb-8 flex items-center justify-between gap-2">
         <PortalTabs
           tabs={[
             { href: '/portal', label: 'Overview', exact: true },
-            ...projects.map((p) => ({ href: `/portal/projects/${p.id}`, label: p.name })),
+            // One project gets its own tab; several are listed on the overview
+            ...(projects.length === 1 ? [{ href: `/portal/projects/${projects[0].id}`, label: 'Project' }] : []),
             { href: '/portal/invoices', label: 'Invoices', count: dueCount },
           ]}
         />
-        <div className="flex min-w-0 max-w-full items-center gap-1 sm:gap-3">
-          <Link href="/portal/account" className="btn btn-ghost btn-sm min-w-0" title="Account settings">
+        <div className="flex flex-shrink-0 items-center gap-1 sm:gap-3">
+          <Link href="/portal/account" className="btn btn-ghost btn-sm min-w-0 max-sm:!px-2.5" title="Account settings">
             <FiUser className="flex-shrink-0" aria-hidden="true" />
-            <span className="max-w-[12rem] truncate">{client.name}</span>
+            <span className="max-w-[12rem] truncate max-sm:sr-only">{client.name}</span>
           </Link>
           <form action={logoutAction}>
-            <button type="submit" className="btn btn-ghost btn-sm">
-              <FiLogOut aria-hidden="true" /> Sign out
+            <button type="submit" className="btn btn-ghost btn-sm max-sm:!px-2.5">
+              <FiLogOut aria-hidden="true" /> <span className="max-sm:sr-only">Sign out</span>
             </button>
           </form>
         </div>

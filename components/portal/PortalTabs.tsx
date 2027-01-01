@@ -33,13 +33,13 @@ export default function PortalTabs({ tabs, label = 'Portal' }: { tabs: Tab[]; la
                 href={t.href}
                 aria-current={current ? 'page' : undefined}
                 className={clsx(
-                  'inline-flex max-w-[14rem] items-center gap-2 rounded-pill px-4 py-2 text-[0.9rem] font-medium no-underline transition-colors',
-                  current ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-white/[0.05] hover:text-fg'
+                  'inline-flex max-w-[14rem] items-center gap-2 rounded-pill px-3.5 py-2 text-[0.9rem] font-medium no-underline transition-colors',
+                  current ? 'bg-white/[0.07] text-fg' : 'text-muted hover:bg-white/[0.05] hover:text-fg'
                 )}
               >
                 <span className="truncate">{t.label}</span>
                 {!!t.count && (
-                  <span className="rounded-pill bg-gold px-1.5 py-px font-mono text-[0.7rem] font-semibold text-gold-ink">{t.count}</span>
+                  <span className="section-count">{t.count}</span>
                 )}
               </Link>
             </li>

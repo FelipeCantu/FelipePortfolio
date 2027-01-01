@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiArrowDownRight, FiArrowUpRight, FiBarChart2, FiMinus } from 'react-icons/fi'
+import { FiArrowDownRight, FiArrowUpRight, FiMinus } from 'react-icons/fi'
 import { Panel } from '@/components/portal/ui'
 import { cardStats } from '@/lib/portal/analytics'
 import type { Client, Project } from '@/lib/portal/types'
@@ -17,7 +17,7 @@ export default async function AdminSiteStatsOverview({ items }: { items: { proje
   const rows = await Promise.all(items.map(async (x) => ({ ...x, stats: x.project.analytics ? await cardStats(x.project) : null })))
 
   return (
-    <Panel title={<span className="flex items-center gap-2"><FiBarChart2 aria-hidden="true" /> Care-plan websites · last 30 days</span>}>
+    <Panel title={<span className="flex items-center gap-2">Care-plan websites · last 30 days</span>}>
       <ul className="-my-2 divide-y divide-line/10">
         {rows.map(({ project: p, client: c, stats: s }) => {
           const change = s?.visitorsBefore ? Math.round(((s.visitors - s.visitorsBefore) / s.visitorsBefore) * 100) : null

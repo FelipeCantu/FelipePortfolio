@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiBarChart2, FiExternalLink, FiRefreshCw, FiTrash2 } from 'react-icons/fi'
+import { FiExternalLink, FiRefreshCw, FiTrash2 } from 'react-icons/fi'
 import { Badge, Panel } from '@/components/portal/ui'
 import StateForm from '@/components/portal/admin/StateForm'
 import CopyButton from '@/components/portal/CopyButton'
@@ -18,7 +18,7 @@ export default function AdminAnalyticsPanel({ project }: { project: Project }) {
   const a = project.analytics
   const careOn = !!project.carePlan?.active
   const check = a?.lastCheck
-  const title = <span className="flex items-center gap-2"><FiBarChart2 aria-hidden="true" /> Website stats</span>
+  const title = <span className="flex items-center gap-2">Website stats</span>
 
   return (
     <Panel

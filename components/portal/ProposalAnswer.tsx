@@ -72,7 +72,7 @@ export default function ProposalAnswer({
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className="btn btn-gold" disabled={accepting}>
+            <button type="submit" className="btn btn-primary" disabled={accepting}>
               <FiPenTool aria-hidden="true" /> {accepting ? 'Accepting…' : 'Accept proposal'}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMode('decline')}>Not right for me</button>

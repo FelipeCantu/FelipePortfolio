@@ -15,7 +15,9 @@ A private portal at **felipecantujr.com/portal** where clients follow their proj
 
 ## What you get (/portal/admin)
 
-- Dashboard: clients, active projects, outstanding balance, paid this year, **Needs your attention** (unread messages, change requests, overdue milestones and invoices) and a feed of client activity
+- Dashboard: **Needs you** (unread messages, change requests, overdue milestones and invoices, most urgent first), active projects, money owed and received, and recent client activity
+- Clients: everyone you work with, and the form to add a new one
+- Project pages are split into tabs (Overview, Messages, Files, Billing, Access, Settings). A number on a tab means something in it is waiting. Links like `/portal/admin/projects/x#files` open the right tab (`components/portal/Sections.tsx`). Messages count as read once the Messages tab is opened
 - Create a client, which generates an access code, a sign-in link and a ready-to-send text message. A new code can be generated at any time (this signs the client out everywhere).
 - Projects from templates (website, web app or redesign, each with 7 milestones and starter requests), or a blank one
 - Milestones: start, complete, reopen, reorder, delete
@@ -77,7 +79,7 @@ components/portal/ shared UI
 - **Extra contacts** (client page): more people on one client account, each with their own sign-in. Everyone sees the same projects and invoices.
 - **Email settings** (client account page): each person chooses messages, files & previews, invoices & agreements, and progress updates. The account owner always gets invoices.
 - **Weekly progress emails**: Mondays, from the daily cron job. Skips projects that are completed, on hold or have nothing to report. Switch off for everyone in Settings, or per project.
-- **Income** (admin tab): received per month and per client for any year, a CSV download for taxes, and a JSON backup of all portal data (no passwords, no uploaded files).
+- **Income** (admin tab): received per month and per client for any year, and a CSV download for taxes. The JSON backup of all portal data (no passwords, no uploaded files) is in Settings → Security & backup.
 - **Care plan auto-pay**: the client saves a card on Stripe's page; each month's care-plan invoice is then charged automatically with a receipt email. A failed charge falls back to a normal invoice email and shows on your dashboard. Add the Stripe webhook event `checkout.session.completed` (already used for payments) so a saved card is recorded even if the client closes the tab.
 
 Code: `lib/portal/deals.ts` (accepting proposals, approving changes), `weekly.ts`, `income.ts`, `people.ts` (who gets which email), `app/portal/admin/more-actions.ts`.

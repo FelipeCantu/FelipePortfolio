@@ -1,4 +1,4 @@
-import { FiCreditCard, FiHeart, FiSend, FiTrash2 } from 'react-icons/fi'
+import { FiCreditCard, FiSend, FiTrash2 } from 'react-icons/fi'
 import { Badge, Panel } from '@/components/portal/ui'
 import StateForm from '@/components/portal/admin/StateForm'
 import { fmtDate, money } from '@/lib/portal/format'
@@ -11,7 +11,7 @@ import ConfirmButton from '@/components/portal/ConfirmButton'
 /** Monthly maintenance: price, billing day and what's included. Invoices go out automatically. */
 export default function AdminCarePlanPanel({ project }: { project: Project }) {
   const plan = project.carePlan
-  const title = <span className="flex items-center gap-2"><FiHeart aria-hidden="true" /> Monthly care plan</span>
+  const title = <span className="flex items-center gap-2">Monthly care plan</span>
 
   if (!plan) {
     return (
@@ -71,7 +71,7 @@ export default function AdminCarePlanPanel({ project }: { project: Project }) {
       <div className="mt-3 flex flex-wrap gap-2 border-t border-line/10 pt-3">
         {plan.active && plan.amount > 0 && !billedThisMonth && (
           <form action={billCareNowAction.bind(null, project.id)}>
-            <button className="btn btn-gold btn-sm"><FiSend aria-hidden="true" /> Send this month’s invoice now</button>
+            <button className="btn btn-primary btn-sm"><FiSend aria-hidden="true" /> Send this month’s invoice now</button>
           </form>
         )}
         <form action={removeCarePlanAction.bind(null, project.id)}>

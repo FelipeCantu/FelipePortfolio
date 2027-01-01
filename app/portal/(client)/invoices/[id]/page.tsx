@@ -55,7 +55,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           </div>
           {paymentsEnabled() ? (
             <form action={payInvoiceAction.bind(null, invoice.id)}>
-              <button type="submit" className="btn btn-gold">
+              <button type="submit" className="btn btn-primary">
                 <FiCreditCard aria-hidden="true" /> Pay now
               </button>
               <p className="mt-1.5 flex items-center justify-center gap-1 text-[0.7rem] text-subtle">

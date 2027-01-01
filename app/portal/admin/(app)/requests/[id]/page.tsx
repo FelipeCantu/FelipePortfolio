@@ -45,16 +45,20 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           </div>
         }
       >
-        <span className="flex flex-wrap gap-2">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {lead.partial && <Badge tone="warning">Unfinished</Badge>}
-          {lead.source === 'anakupto' && <Badge>From Anakupto</Badge>}
-          {outreach && <Badge>My outreach</Badge>}
           {lead.stage && lead.status === 'new' && <Badge tone={LEAD_STAGES[lead.stage].tone}>{LEAD_STAGES[lead.stage].label}</Badge>}
-          {d.contactMethod && <Badge>Prefers {d.contactMethod.toLowerCase()}</Badge>}
-          {PROJECT_TYPE_LABELS[d.projectType] && <Badge tone="accent">{type}</Badge>}
-          {d.budget && <Badge>{d.budget}</Badge>}
-          {d.timeline && <Badge>{d.timeline}</Badge>}
           <Badge tone={lead.status === 'new' ? 'warning' : lead.status === 'converted' ? 'success' : 'muted'}>{lead.status === 'new' ? 'New' : lead.status === 'converted' ? 'Converted' : 'Archived'}</Badge>
+          <span className="text-small">
+            {[
+              PROJECT_TYPE_LABELS[d.projectType] && type,
+              d.budget,
+              d.timeline,
+              d.contactMethod && `prefers ${d.contactMethod.toLowerCase()}`,
+              lead.source === 'anakupto' && 'from Anakupto',
+              outreach && 'my outreach',
+            ].filter(Boolean).join(' · ')}
+          </span>
         </span>
       </PageHeader>
 
@@ -106,7 +110,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             )}
           </Panel>
         ) : (
-        <Panel title="What they told you">
+        <Panel title="What they told you" className="self-start">
           {lead.partial && (
             <p className="mb-4 rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-small text-muted">
               They didn&apos;t finish the form{lead.updatedAt ? ` (last saved ${fmtDate(lead.updatedAt)})` : ''}. Everything they answered up to then is below, so a short personal follow-up is worth sending.
@@ -158,20 +162,23 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
                     {d.projectType === 'care' ? 'Monthly care plan price ($, optional)' : 'Project price ($, optional)'}
                     <input name="price" inputMode="decimal" placeholder={d.budget ? `They said: ${d.budget}` : 'e.g. 4800'} className="field mt-1" />
                   </label>
-                  <fieldset className="grid gap-1.5">
-                    <legend className="field-label">“Needed from you” checklist</legend>
-                    <p className="-mt-1 mb-1 text-[0.75rem] text-subtle">Based on their answers. Each comes with a plain-English “how to” for the client. Untick anything that doesn&apos;t apply.</p>
-                    {tasks.map((t) => (
-                      <label key={t} className="flex items-start gap-2 text-small text-fg">
-                        <input type="checkbox" name="task" value={t} defaultChecked className="mt-1 h-4 w-4 flex-shrink-0 accent-[rgb(var(--c-accent))]" />
-                        <span>
-                          {t}
-                          {taskHint(t) && <span className="block text-[0.72rem] leading-snug text-subtle">Client sees: {taskHint(t)}</span>}
-                        </span>
-                      </label>
-                    ))}
-                    <textarea name="extraTasks" rows={2} placeholder="Add more, one per line" className="field mt-1 !min-h-[4rem] text-small" aria-label="Extra requests, one per line" />
-                  </fieldset>
+                  <details className="rounded-control border border-line/10 p-3.5">
+                    <summary className="cursor-pointer text-small text-fg">“Needed from you” checklist <span className="text-subtle">· {tasks.length} picked from their answers</span></summary>
+                    <fieldset className="mt-3 grid gap-1.5">
+                      <legend className="sr-only">“Needed from you” checklist</legend>
+                      <p className="mb-1 text-[0.75rem] text-subtle">Based on their answers. Each comes with a plain-English “how to” for the client. Untick anything that doesn&apos;t apply.</p>
+                      {tasks.map((t) => (
+                        <label key={t} className="flex items-start gap-2 text-small text-fg">
+                          <input type="checkbox" name="task" value={t} defaultChecked className="mt-1 h-4 w-4 flex-shrink-0 accent-[rgb(var(--c-accent))]" />
+                          <span>
+                            {t}
+                            {taskHint(t) && <span className="block text-[0.72rem] leading-snug text-subtle">Client sees: {taskHint(t)}</span>}
+                          </span>
+                        </label>
+                      ))}
+                      <textarea name="extraTasks" rows={2} placeholder="Add more, one per line" className="field mt-1 !min-h-[4rem] text-small" aria-label="Extra requests, one per line" />
+                    </fieldset>
+                  </details>
                 </div>
               </CredentialForm>
           </Panel>

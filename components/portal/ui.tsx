@@ -3,23 +3,27 @@ import clsx from 'clsx'
 import type { Tone } from '@/lib/portal/format'
 
 const TONES: Record<Tone, string> = {
-  neutral: 'border-line/25 bg-white/[0.04] text-muted',
-  accent: 'border-accent/35 bg-accent/10 text-accent-light',
-  success: 'border-success/35 bg-success/10 text-success',
-  warning: 'border-warning/35 bg-warning/10 text-warning',
-  danger: 'border-danger/35 bg-danger/10 text-danger',
-  muted: 'border-line/15 bg-transparent text-subtle',
+  neutral: 'text-muted',
+  accent: 'text-muted',
+  success: 'text-muted',
+  warning: 'bg-warning/10 px-2.5 text-warning',
+  danger: 'bg-danger/10 px-2.5 text-danger',
+  muted: 'text-subtle',
 }
+
+/** Only things that need someone get a filled badge; the rest is a dot and plain text */
+const DOTS: Partial<Record<Tone, string>> = { neutral: 'bg-subtle', accent: 'bg-accent-light', success: 'bg-success' }
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 py-0.5 text-xs font-semibold',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill py-0.5 text-xs font-medium',
         TONES[tone],
         className
       )}
     >
+      {DOTS[tone] && <span className={clsx('h-1.5 w-1.5 flex-shrink-0 rounded-full', DOTS[tone])} aria-hidden="true" />}
       {children}
     </span>
   )
@@ -31,11 +35,11 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
       {label && (
         <div className="mb-2 flex items-baseline justify-between text-small">
           <span className="text-muted">{label}</span>
-          <span className="font-mono font-medium text-fg">{value}%</span>
+          <span className="tabular-nums text-fg">{value}%</span>
         </div>
       )}
       <div
-        className="h-2 w-full overflow-hidden rounded-pill bg-white/[0.06]"
+        className="h-1.5 w-full overflow-hidden rounded-pill bg-white/[0.06]"
         role="progressbar"
         aria-valuenow={value}
         aria-valuemin={0}
@@ -43,7 +47,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
         aria-label={label ?? 'Progress'}
       >
         <div
-          className="h-full rounded-pill bg-gradient-to-r from-accent-dark to-accent-light transition-[width] duration-700 ease-out-expo"
+          className="h-full rounded-pill bg-accent transition-[width] duration-700 ease-out-expo"
           style={{ width: `${value}%` }}
         />
       </div>
@@ -68,7 +72,7 @@ export function Panel({
     <section id={id} className={clsx('card p-5 sm:p-6', className)}>
       {(title || action) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="text-lg font-bold text-fg">{title}</h2>}
+          {title && <h2 className="text-[1.05rem] font-semibold text-fg">{title}</h2>}
           {action}
         </header>
       )}
@@ -81,19 +85,24 @@ export function Stat({ label, value, hint, href, tone }: { label: string; value:
   const body = (
     <>
       <p className="text-[0.8rem] font-medium text-subtle">{label}</p>
-      <p className={clsx('mt-1.5 font-display text-2xl font-bold tracking-tight', tone === 'warning' ? 'text-warning' : tone === 'success' ? 'text-success' : 'text-fg')}>
+      <p className={clsx('mt-1.5 font-display text-xl font-semibold tracking-tight tabular-nums', tone === 'warning' ? 'text-warning' : 'text-fg')}>
         {value}
       </p>
       {hint && <p className="mt-1 truncate text-[0.8rem] text-muted">{hint}</p>}
     </>
   )
   return href ? (
-    <Link href={href} className="card-interactive block p-5 no-underline">
+    <Link href={href} className="block bg-surface p-4 no-underline transition-colors hover:bg-raised sm:p-5">
       {body}
     </Link>
   ) : (
-    <div className="card p-5">{body}</div>
+    <div className="bg-surface p-4 sm:p-5">{body}</div>
   )
+}
+
+/** A row of <Stat>s in one box with hairlines between them */
+export function StatStrip({ children }: { children: React.ReactNode }) {
+  return <div className="card grid grid-cols-2 gap-px overflow-hidden !bg-line/10 lg:grid-cols-4">{children}</div>
 }
 
 export function Empty({ icon, title, children }: { icon?: React.ReactNode; title: string; children?: React.ReactNode }) {
@@ -108,10 +117,10 @@ export function Empty({ icon, title, children }: { icon?: React.ReactNode; title
 
 export function PageHeader({ eyebrow, title, children, action }: { eyebrow?: string; title: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="mt-2 text-h2 text-fg [overflow-wrap:anywhere]">{title}</h1>
+        {eyebrow && <p className="mb-1 text-small text-subtle">{eyebrow}</p>}
+        <h1 className="text-[1.75rem] leading-tight text-fg sm:text-[2rem] [overflow-wrap:anywhere]">{title}</h1>
         {children && <div className="mt-2 text-muted">{children}</div>}
       </div>
       {action}

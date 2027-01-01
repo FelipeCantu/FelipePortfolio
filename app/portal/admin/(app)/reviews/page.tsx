@@ -15,7 +15,7 @@ export default async function ReviewsPage() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Portal admin" title="Client reviews">
+      <PageHeader title="Client reviews">
         {avg ? `${reviews.length} review${reviews.length > 1 ? 's' : ''} · ${avg} average` : 'Reviews from finished projects show up here.'}
         <span className="mt-1 block text-small">Published reviews appear in the testimonials section of your site, next to the ones in Sanity.</span>
       </PageHeader>

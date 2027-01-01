@@ -1,4 +1,4 @@
-import { FiLifeBuoy, FiTrash2 } from 'react-icons/fi'
+import { FiTrash2 } from 'react-icons/fi'
 import type { Role, Ticket, TicketStatus } from '@/lib/portal/types'
 import { TICKET_KIND, TICKET_PRIORITY, TICKET_STATUS, fmtDate, timeAgo } from '@/lib/portal/format'
 import type { FormState } from '@/app/portal/actions'
@@ -105,7 +105,7 @@ export default function SupportSection({
       id="support"
       title={
         <span className="flex items-center gap-2">
-          <FiLifeBuoy aria-hidden="true" /> Support requests {open.length > 0 && <Badge tone="warning">{open.length} open</Badge>}
+          Support requests {open.length > 0 && <Badge tone="warning">{open.length} open</Badge>}
         </span>
       }
     >

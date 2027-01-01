@@ -1,7 +1,9 @@
 'use client'
 import { useCallback, useEffect, useRef, type FocusEvent, type MouseEvent } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { NAV_LINKS } from './siteLinks'
+import { inPortal } from './portalPaths'
 
 interface Props {
   isCurrent: (href: string, also?: string) => boolean
@@ -15,6 +17,7 @@ const LINK =
  * page and glides to whichever link is pointed at or focused, then back.
  */
 export default function TopNav({ isCurrent }: Props) {
+  const portal = inPortal(usePathname())
   const list = useRef<HTMLUListElement>(null)
   const line = useRef<HTMLSpanElement>(null)
   const aimed = useRef<HTMLElement | null>(null)
@@ -43,7 +46,7 @@ export default function TopNav({ isCurrent }: Props) {
     const resize = new ResizeObserver(() => place(false))
     resize.observe(list.current)
     return () => resize.disconnect()
-  }, [place])
+  }, [place, portal])
 
   const aim = (e: MouseEvent | FocusEvent) => {
     aimed.current = (e.target as Element).closest<HTMLElement>('a[data-nav]')
@@ -52,6 +55,15 @@ export default function TopNav({ isCurrent }: Props) {
   const release = () => {
     aimed.current = null
     place(true)
+  }
+
+  // Inside the portal its own tabs are the navigation; one link leads back out
+  if (portal) {
+    return (
+      <div className="pr-nav-gutter fixed right-0 top-0 z-[1300] flex h-nav items-center max-lg:hidden">
+        <Link href="/" className="text-small text-subtle no-underline transition-colors hover:text-fg">Back to website</Link>
+      </div>
+    )
   }
 
   return (

@@ -71,7 +71,7 @@ export default function InvoiceForm({
       </label>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" name="intent" value="send" className="btn btn-gold btn-sm" disabled={pending}>Create &amp; send to client</button>
+        <button type="submit" name="intent" value="send" className="btn btn-primary btn-sm" disabled={pending}>Create &amp; send to client</button>
         <button type="submit" name="intent" value="draft" className="btn btn-secondary btn-sm" disabled={pending}>Save draft</button>
         {state?.error && <span className="text-small text-danger" role="alert">{state.error}</span>}
       </div>

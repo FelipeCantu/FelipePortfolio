@@ -3,7 +3,7 @@ import { FiArrowRight, FiFileText } from 'react-icons/fi'
 import { requireClient } from '@/lib/portal/session'
 import { invoiceTotal, listInvoices } from '@/lib/portal/db'
 import { INVOICE_STATUS, fmtDate, isOverdue, money } from '@/lib/portal/format'
-import { Badge, Empty, PageHeader, Stat } from '@/components/portal/ui'
+import { Badge, Empty, PageHeader } from '@/components/portal/ui'
 
 export const metadata = { title: 'Invoices' }
 
@@ -15,20 +15,19 @@ export default async function InvoicesPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Billing" title="Invoices">Pay securely online with card, Apple Pay or Google Pay.</PageHeader>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Balance due" value={money(due.reduce((s, i) => s + invoiceTotal(i), 0))} tone={due.length ? 'warning' : 'success'} />
-        <Stat label="Paid to date" value={money(paid.reduce((s, i) => s + invoiceTotal(i), 0))} />
-        <Stat label="Invoices" value={invoices.length} />
-      </div>
+      <PageHeader title="Invoices">Pay securely online with card, Apple Pay or Google Pay.</PageHeader>
+      <p className="mb-6 mt-4 flex flex-wrap gap-x-6 gap-y-1 text-small text-muted">
+        <span>Balance due <strong className="ml-1 font-semibold text-fg">{money(due.reduce((s, i) => s + invoiceTotal(i), 0))}</strong></span>
+        <span>Paid to date <strong className="ml-1 font-semibold text-fg">{money(paid.reduce((s, i) => s + invoiceTotal(i), 0))}</strong></span>
+      </p>
       {invoices.length ? (
-        <ul className="grid gap-2">
+        <ul className="card divide-y divide-line/10 px-4 sm:px-5">
           {invoices.map((inv) => {
             const late = inv.status === 'open' && isOverdue(inv.dueDate)
             const st = INVOICE_STATUS[inv.status]
             return (
               <li key={inv.id}>
-                <Link href={`/portal/invoices/${inv.id}`} className="card-interactive group flex flex-wrap items-center gap-4 p-4 no-underline sm:p-5">
+                <Link href={`/portal/invoices/${inv.id}`} className="group flex flex-wrap items-center gap-4 py-4 no-underline">
                   <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control bg-accent/10 text-accent-light" aria-hidden="true">
                     <FiFileText />
                   </span>

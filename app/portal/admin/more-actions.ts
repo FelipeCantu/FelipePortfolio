@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import {
-  changeOrders, createContact, getClient, getContact, getContactByEmail, getProject, getSettings, logActivity, newId, previews, proposals,
+  changeOrders, createContact, getClient, getContact, getContactByEmail, getProject, getSettings, logActivity, markRead, newId, previews, proposals,
   removeContact, resetContactCode, saveProject, saveSettings, tickets,
 } from '@/lib/portal/db'
 import { requireAdmin, siteOrigin, startClientSession } from '@/lib/portal/session'
@@ -457,4 +457,12 @@ async function checkProperty(propertyId: string) {
   } catch (err) {
     return { ok: false, message: explainError(err) }
   }
+}
+
+/* ───────────── messages ───────────── */
+
+/** Called when the conversation is on screen (components/portal/MarkRead.tsx) */
+export async function markReadAction(projectId: string) {
+  await requireAdmin()
+  if (await getProject(projectId)) await markRead(projectId, 'admin')
 }

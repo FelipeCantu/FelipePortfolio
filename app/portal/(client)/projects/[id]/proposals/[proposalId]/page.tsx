@@ -45,7 +45,7 @@ export default async function ClientProposalPage({ params }: { params: Promise<{
           </p>
           <div className="flex flex-wrap gap-2">
             {contract?.status === 'sent' && (
-              <Link href={`/portal/contracts/${contract.id}`} className="btn btn-gold btn-sm">
+              <Link href={`/portal/contracts/${contract.id}`} className="btn btn-primary btn-sm">
                 <FiPenTool aria-hidden="true" /> Sign the agreement <FiArrowRight aria-hidden="true" />
               </Link>
             )}

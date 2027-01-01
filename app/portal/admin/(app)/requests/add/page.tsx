@@ -14,7 +14,7 @@ export default function AddLeadPage() {
       <Link href="/portal/admin/requests?show=outreach" className="btn btn-ghost btn-sm w-fit !pl-2">
         <FiArrowLeft aria-hidden="true" /> Leads
       </Link>
-      <PageHeader eyebrow="Leads" title="Add someone you reached out to">
+      <PageHeader title="Add someone you reached out to">
         A business or person you&apos;ve contacted, or plan to. Only the name is required; fill in the rest as you learn it. Nothing is sent to them.
       </PageHeader>
 

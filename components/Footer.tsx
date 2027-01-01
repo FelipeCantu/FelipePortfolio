@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { inPortal } from './portalPaths'
 import { NAV_LINKS, PORTAL_LINK, SOCIAL } from './siteLinks'
 
 const NAV = [...NAV_LINKS, PORTAL_LINK]
@@ -12,6 +13,17 @@ const HIDDEN_ON = ['/admin']
 export default function Footer() {
   const pathname = usePathname()
   if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null
+
+  const legal = (
+    <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-[0.8rem] text-subtle">
+      <p>&copy; {new Date().getFullYear()} Felipe Cantu Jr. All rights reserved.</p>
+      <Link href="/privacy" className="inline-flex min-h-6 items-center text-muted underline decoration-line/40 underline-offset-4 transition-colors hover:text-fg">
+        Privacy Policy
+      </Link>
+    </div>
+  )
+  // The portal keeps to the essentials
+  if (inPortal(pathname)) return <footer className="mt-auto border-t border-line/10">{legal}</footer>
 
   return (
     <footer className="mt-auto border-t border-line/15 bg-bg/60">
@@ -62,14 +74,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-line/10">
-        <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-[0.8rem] text-subtle">
-          <p>&copy; {new Date().getFullYear()} Felipe Cantu Jr. All rights reserved.</p>
-          <Link href="/privacy" className="inline-flex min-h-6 items-center text-muted underline decoration-line/40 underline-offset-4 transition-colors hover:text-fg">
-            Privacy Policy
-          </Link>
-        </div>
-      </div>
+      <div className="border-t border-line/10">{legal}</div>
     </footer>
   )
 }

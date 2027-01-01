@@ -27,7 +27,7 @@ export default function ContractEditor({
         This is a plain-English starting template, not legal advice. Edit it to fit the project, and consider having a lawyer review your standard version once.
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" name="intent" value="send" className="btn btn-gold btn-sm" disabled={pending}>Send to client to sign</button>
+        <button type="submit" name="intent" value="send" className="btn btn-primary btn-sm" disabled={pending}>Send to client to sign</button>
         <button type="submit" name="intent" value="draft" className="btn btn-secondary btn-sm" disabled={pending}>Save draft</button>
         {state?.ok && <span className="flex items-center gap-1 text-small text-success" role="status"><FiCheck aria-hidden="true" /> {state.ok}</span>}
         {state?.error && <span className="text-small text-danger" role="alert">{state.error}</span>}
