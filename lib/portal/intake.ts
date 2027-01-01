@@ -4,6 +4,8 @@
  * No server-only imports here.
  */
 
+import { encodePlan, parsePlan, planPrice, planText, planType } from '@/lib/plan'
+
 export interface IntakeData {
   name: string
   email: string
@@ -29,6 +31,10 @@ export interface IntakeData {
   problem?: string
   /** How they'd like to be contacted: one of CONTACT_METHODS. */
   contactMethod?: string
+  /** What they picked on /services, as a code (lib/plan.ts). */
+  plan?: string
+  /** The same plan in words, with the prices on the day they sent it. Written by cleanIntake, never by the browser. */
+  planText?: string
   /** Anakupto (bands & musicians) only: what they picked under "What do you need?" */
   musicNeeds?: string[]
 }
@@ -39,7 +45,7 @@ export const EMPTY_INTAKE: IntakeData = {
   description: '', goals: '', budget: '', timeline: '', deadline: '', deadlineReason: '',
   pages: [], features: [], assets: [], inspiration: '', techNotes: '',
   preferredDays: [], preferredTime: '', additionalNotes: '',
-  problem: '', contactMethod: '', musicNeeds: [],
+  problem: '', contactMethod: '', musicNeeds: [], plan: '',
 }
 
 /** Every service Felipe offers, as Get Started project types (plain English for clients). */
@@ -212,6 +218,12 @@ export function cleanIntake(raw: unknown, opts: { partial?: boolean } = {}): { d
     ;(data as unknown as Record<string, unknown>)[k] = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && allowed.includes(x)) : []
   }
   if (!CONTACT_METHODS.includes(data.contactMethod ?? '')) data.contactMethod = ''
+  // A plan only counts with the project type it belongs to. Its price stands in for the budget question.
+  const plan = parsePlan(r.plan)
+  const planned = plan && planType(plan) === data.projectType ? plan : null
+  data.plan = planned ? encodePlan(planned) : ''
+  data.planText = planned ? planText(planned) : ''
+  if (planned) data.budget = planPrice(planned)
   if (!data.name) return { error: 'Please enter your name.' }
   if (!isValidEmail(data.email)) return { error: 'Please enter a valid email address.' }
   if (data.phone && !isValidPhone(data.phone)) return { error: 'Please check your phone number (include the area code).' }
@@ -267,7 +279,10 @@ Phone: ${d.phone || '—'}
 ${reach}
 Current website: ${d.currentWebsite || '—'}
 
-PROJECT
+${d.planText ? `PLAN THEY PICKED
+${d.planText}
+
+` : ''}PROJECT
 Type: ${PROJECT_TYPE_LABELS[d.projectType] ?? (d.projectType || 'Not chosen yet')}${d.musicNeeds?.length ? `\nNeeds: ${d.musicNeeds.join(', ')}` : ''}
 Budget: ${d.budget || '—'}
 Timeline: ${d.timeline || '—'}${d.deadline ? `\nHard deadline: ${d.deadline}${d.deadlineReason ? ` (${d.deadlineReason})` : ''}` : ''}
@@ -314,10 +329,14 @@ export function visitorSections(d: IntakeData): { title: string; rows: [string, 
     ]))
     return out
   }
+  add('Your plan', (d.planText ?? '').split('\n').filter(Boolean).map((l): [string, string] => {
+    const at = l.indexOf(': ')
+    return [l.slice(0, at), l.slice(at + 2).replace('they set up their own', 'you set up your own')]
+  }))
   add('Your project', rows([
     ['Type', PROJECT_TYPE_LABELS[d.projectType] ?? d.projectType],
     ['Current website', d.currentWebsite],
-    ['Budget', d.budget], ['Timeline', d.timeline],
+    ['Budget', d.planText ? '' : d.budget], ['Timeline', d.timeline],
     ['Hard deadline', d.deadline ? `${d.deadline}${d.deadlineReason ? ` (${d.deadlineReason})` : ''}` : ''],
     ['Description', d.description], ['What success looks like', d.goals],
   ]))

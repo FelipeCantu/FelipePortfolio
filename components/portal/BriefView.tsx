@@ -50,7 +50,8 @@ export default function BriefView({ data, showContact = true }: { data: IntakeDa
       {/* Skip the description when it just repeats the first answer */}
       <Row label={audit ? 'Business' : 'Description'}>{data.description === data.problem ? '' : data.description}</Row>
       <Row label={audit ? 'Look at' : 'Success looks like'}>{data.goals}</Row>
-      <Row label="Budget">{data.budget}</Row>
+      <Row label="Plan they picked">{data.planText}</Row>
+      <Row label="Budget">{data.planText ? '' : data.budget}</Row>
       <Row label="Timeline">{data.timeline}</Row>
       <Row label="Hard deadline">{data.deadline ? `${fmtDate(data.deadline)}${data.deadlineReason ? ` — ${data.deadlineReason}` : ''}` : ''}</Row>
       <Row label="Pages">{data.pages.length ? <Chips items={data.pages} /> : ''}</Row>

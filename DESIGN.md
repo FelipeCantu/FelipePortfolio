@@ -39,3 +39,27 @@ System (inside the site's "Midnight Signal" tokens, nothing new added to the pal
 - Performance: the paint wipe is two opposing translates, never clip-path, so it stays
   on the compositor. Hidden screens pause their pan.
 - Reduced motion: no pan, no wipes or typing; every screen and line shows at once.
+
+## Services (`/services`, `components/PlanBuilder.tsx` + `PlanPreview.tsx`)
+
+Concept card:
+
+```
+Idea:        The website builds itself as you pick. Every extra adds a part to a sample
+             site, and the price adds up beside it.
+Signature:   The sample site (a made-up hair salon): booking swaps the contact form for a
+             calendar, chat opens a chat, more pages fill the menu, and so on.
+Motion verb: Load and paint, same as the portfolio monitor. Removed parts roll back up.
+Screenshot:  "Pick a website. Add only what you need." beside the finished sample site.
+```
+
+Driver: one variable, the plan (`lib/plan.ts`). It draws the picture and the receipt, and it
+travels as a short code: in the address bar, in the link to Get Started, and in the saved request.
+Prices always come from `components/servicesData.ts`, never from the link.
+
+- The receipt says so when the next website up covers the same picks for the same price or less.
+- Phones: the picture sticks under the top bar while you pick, and the total follows in a bottom bar.
+- Get Started: a plan sets the project type, so that step and the budget question are skipped.
+  The server works out the price again and saves it in words with the request (`planText`).
+- The picture is hidden from screen readers. The picks are real checkboxes and radio buttons, and
+  the new total is announced.

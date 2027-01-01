@@ -14,6 +14,8 @@ import {
   CONTACT_METHODS, PROBLEM_STARTERS, isValidEmail, isValidPhone, needsPhone,
 } from '@/lib/portal/intake'
 import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
+import Link from 'next/link'
+import { encodePlan, parsePlan, planEditLink, planFeatures, planLines, planName, planPages, planTotals, planType, priceOf, usd } from '@/lib/plan'
 
 // ─── Static data ──────────────────────────────────────────────────────────────
 
@@ -33,7 +35,9 @@ const PROJECT_STEPS: { id: StepId; label: string }[] = [
 const AUDIT_STEPS: { id: StepId; label: string }[] = [
   { id: 'goal', label: 'Your Goal' }, { id: 'contact', label: 'Contact' }, { id: 'site', label: 'Your Site' },
 ]
-const stepsFor = (type: string) => (type === 'audit' ? AUDIT_STEPS : PROJECT_STEPS)
+// A plan from /services already says what kind of project it is
+const PLAN_STEPS = PROJECT_STEPS.filter((s) => s.id !== 'type')
+const stepsFor = (type: string, plan?: string) => (type === 'audit' ? AUDIT_STEPS : plan ? PLAN_STEPS : PROJECT_STEPS)
 /** Starters that suggest their current site is the problem: offer the free audit when one is picked */
 const AUDIT_STARTERS = ['My website looks outdated', "My site isn't bringing in customers", 'Something on my site is broken or slow']
 /** Finishing this step starts an unfinished request; every later step updates it */
@@ -70,6 +74,14 @@ interface StepProps {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/** Puts a plan in the answers (or takes it out), along with the project type and features it stands for. */
+function withPlan(data: WizardData, code: string): WizardData {
+  const before = planFeatures(parsePlan(data.plan))
+  const plan = parsePlan(code)
+  const features = [...new Set([...data.features.filter((f) => !before.includes(f)), ...planFeatures(plan)])]
+  return { ...data, plan: code, features, projectType: plan ? planType(plan) : data.projectType }
+}
+
 function contactProblems(data: WizardData) {
   return {
     name: data.name.trim() === '',
@@ -105,7 +117,7 @@ function answerFor(id: StepId, d: WizardData): string {
     case 'contact': return join([d.name.trim(), d.email.trim()])
     case 'type': return PROJECT_TYPE_LABELS[d.projectType] ?? ''
     case 'site': return d.currentWebsite.trim()
-    case 'scope': return join([d.budget, d.timeline]) || d.description.trim() || d.goals.trim()
+    case 'scope': return join([d.plan ? '' : d.budget, d.timeline]) || d.description.trim() || d.goals.trim()
     case 'needs': return count([...(NO_PAGES_TYPES.includes(d.projectType) ? [] : d.pages), ...d.features])
     case 'assets': return count(d.assets)
     case 'schedule': return join([d.preferredDays.join(', '), d.preferredTime])
@@ -174,6 +186,45 @@ function StepList({ steps, step, reached, data, onGo }: {
         )
       })}
     </ol>
+  )
+}
+
+// ─── Plan picked on /services ─────────────────────────────────────────────────
+
+function PlanCard({ code, onRemove }: { code: string; onRemove: () => void }) {
+  const plan = parsePlan(code)
+  if (!plan) return null
+  const total = planTotals(plan)
+  const added = planLines(plan).length - 1
+  const link = 'inline-flex min-h-[2.75rem] items-center font-semibold text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white'
+  return (
+    <details className="group mb-7 rounded-control border border-accent-light/30 bg-accent/[0.08]">
+      <summary className="flex min-h-[3.5rem] cursor-pointer list-none items-center gap-4 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.8rem] text-muted">Your plan</span>
+          <span className="block font-semibold text-fg">{planName(plan)}{added > 0 && ` and ${added} more`}</span>
+        </span>
+        <span className="text-right font-semibold tabular-nums text-fg">
+          {total.from ? 'From ' : ''}{usd(total.once)}
+          {total.monthly > 0 && <span className="block text-[0.8rem] font-normal text-muted">+ {usd(total.monthly)} a month</span>}
+        </span>
+        <FaChevronDown size={12} className="flex-shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="px-4 pb-2 text-small">
+        <ul className="m-0 grid list-none gap-1.5 border-t border-line/15 p-0 pt-3 text-muted">
+          {planLines(plan).map((l) => (
+            <li key={l.id} className="flex justify-between gap-4">
+              <span>{l.name}</span>
+              <span className="flex-shrink-0 tabular-nums text-fg">{priceOf(l)}{l.monthly && ' a month'}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 mt-2 flex flex-wrap gap-x-5">
+          <Link href={planEditLink(plan)} className={link}>Change my plan</Link>
+          <button type="button" onClick={onRemove} className={link}>Go without a plan</button>
+        </p>
+      </div>
+    </details>
   )
 }
 
@@ -385,9 +436,12 @@ function Step3({ data, set }: Omit<StepProps, 'showErrors'>) {
       <FieldGroup label="What would make this project a success?" id="wizard-goals" optional>
         <FieldTextarea id="wizard-goals" rows={2} placeholder="e.g. More bookings, look more professional, sell online, save time on admin…" value={data.goals} onChange={e => set('goals', e.target.value)} />
       </FieldGroup>
-      <FieldGroup label="Budget Range" optional>
-        <PillRow options={BUDGET_OPTIONS} selected={data.budget} onSelect={v => pick('budget', v)} radioGroup grid="grid-cols-2 sm:grid-cols-3" aria-label="Budget range" />
-      </FieldGroup>
+      {/* A plan already has its price */}
+      {!data.plan && (
+        <FieldGroup label="Budget Range" optional>
+          <PillRow options={BUDGET_OPTIONS} selected={data.budget} onSelect={v => pick('budget', v)} radioGroup grid="grid-cols-2 sm:grid-cols-3" aria-label="Budget range" />
+        </FieldGroup>
+      )}
       <FieldGroup label="Timeline" optional>
         <PillRow options={TIMELINE_OPTIONS} selected={data.timeline} onSelect={v => pick('timeline', v)} radioGroup grid="grid-cols-2 sm:grid-cols-3" aria-label="Timeline" />
       </FieldGroup>
@@ -430,11 +484,13 @@ function StepAudit({ data, set, showErrors, onSwitch }: StepProps & { onSwitch: 
 // ─── Step 4 ───────────────────────────────────────────────────────────────────
 
 function Step4({ data, set, toggleArrayItem }: Pick<StepProps, 'data' | 'set'> & { toggleArrayItem: ToggleItem }) {
+  const plan = parsePlan(data.plan)
+  const pages = plan ? planPages(plan) : 0
   return (
     <div className="flex flex-col gap-6">
-      <StepHeading title="What You Need" sub="Pick everything that sounds useful. Not sure? Leave it — we'll figure it out together on the call." />
+      <StepHeading title="What You Need" sub={plan ? "What's in your plan is already ticked. If you tick anything more, I'll give you its price before we start." : "Pick everything that sounds useful. Not sure? Leave it — we'll figure it out together on the call."} />
       {!NO_PAGES_TYPES.includes(data.projectType) && (
-        <FieldGroup label={data.projectType === 'mobile' ? 'Screens / Sections' : 'Pages / Sections'}>
+        <FieldGroup label={data.projectType === 'mobile' ? 'Screens / Sections' : pages === 1 ? 'Sections on your page' : pages ? `Pages (your plan has up to ${pages})` : 'Pages / Sections'}>
           <PillRow options={PAGE_OPTIONS} hints={PAGE_INFO} selected={data.pages} onToggle={v => toggleArrayItem('pages', v)} multiSelect aria-label="Pages needed" />
         </FieldGroup>
       )}
@@ -765,26 +821,39 @@ export default function ClientIntakeWizard() {
 
   // Pick up where they left off (same browser), then apply /get-started?type=… from the Services section
   useEffect(() => {
+    if (loaded.current) return
     let next: Partial<{ data: WizardData; step: number; leadId: string; editKey: string; savedAt: number }> = {}
     try {
       next = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
     } catch { /* storage blocked or corrupt: start fresh */ }
     const fresh = next.savedAt && Date.now() - next.savedAt < STORAGE_DAYS * 86400000
-    const type = new URLSearchParams(window.location.search).get('type')
+    const params = new URLSearchParams(window.location.search)
+    const plan = parsePlan(params.get('plan'))
+    const type = plan ? planType(plan) : params.get('type')
     const validType = type && PROJECT_TYPES.some(t => t.id === type) ? type : ''
     if (fresh && next.data) {
       const saved = { ...EMPTY_INTAKE, ...next.data }
-      setData(validType && !saved.projectType ? { ...saved, projectType: validType } : saved)
+      // The link they just followed is their latest answer, so it wins over the saved one
+      const merged = plan ? withPlan(saved, encodePlan(plan)) : validType && validType !== saved.projectType ? { ...withPlan(saved, ''), projectType: validType } : saved
+      setData(merged)
       if (next.step && next.step > 1) {
-        const at = Math.min(next.step, stepsFor(saved.projectType).length)
+        // Same step as before, by name: a plan or an audit has a different number of steps
+        const was = stepsFor(saved.projectType, saved.plan)[next.step - 1]?.id
+        const steps = stepsFor(merged.projectType, merged.plan)
+        const same = steps.findIndex((s) => s.id === was) + 1
+        const at = same || Math.min(next.step, CONTACT_STEP + 1)
         setStep(at)
         setReached(at)
       }
       lead.current = { leadId: next.leadId, editKey: next.editKey }
       setRestored(Boolean((next.data.problem ?? '').trim() || next.data.name))
+    } else if (plan) {
+      setData(prev => withPlan(prev, encodePlan(plan)))
     } else if (validType) {
       setData(prev => (prev.projectType ? prev : { ...prev, projectType: validType }))
     }
+    // Used up: a refresh later must not undo what they change in the form
+    if (params.has('type') || params.has('plan')) window.history.replaceState(null, '', window.location.pathname)
     loaded.current = true
   }, [])
 
@@ -861,7 +930,7 @@ export default function ClientIntakeWizard() {
   }
 
   /** Reveals inline errors and focuses the first problem; true when the step can't continue. */
-  const steps = stepsFor(data.projectType)
+  const steps = stepsFor(data.projectType, data.plan)
   const current = steps[step - 1]?.id
 
   const blockIfInvalid = () => {
@@ -916,9 +985,17 @@ export default function ClientIntakeWizard() {
     if (step > TYPE_STEP) move(TYPE_STEP)
   }
 
+  // Without the plan they pick a project type themselves, so that step comes back
+  const removePlan = () => {
+    setData(prev => ({ ...withPlan(prev, ''), projectType: '' }))
+    setShowErrors(false)
+    setReached(Math.min(step, TYPE_STEP))
+    if (step > TYPE_STEP) move(TYPE_STEP)
+  }
+
   // The free audit: keeps everything typed so far. From the type step, jump to "Which site?"
   const switchToAudit = () => {
-    set('projectType', 'audit')
+    setData(prev => ({ ...withPlan(prev, ''), projectType: 'audit' }))
     setShowErrors(false)
     trackEvent('get_started_audit_offer', { from_step: step })
     // The audit has fewer steps, so forget how far they got in the longer form
@@ -978,7 +1055,7 @@ export default function ClientIntakeWizard() {
   const labels = steps.map((x) => x.label)
   const totalSteps = labels.length
 
-  const optional = !isAudit && step > TYPE_STEP
+  const optional = !isAudit && step > (data.plan ? CONTACT_STEP : TYPE_STEP)
   const skipping = optional && current && !hasAnswer(current, data)
 
   if (submitted) {
@@ -1012,6 +1089,7 @@ export default function ClientIntakeWizard() {
           </button>
         </p>
       )}
+      {data.plan && !isAudit && <PlanCard code={data.plan} onRemove={removePlan} />}
       {isAudit && current !== 'site' && (
         <p className="mb-6 rounded-control border border-accent-light/30 bg-accent/[0.08] px-4 py-3 text-small text-muted">
           You&apos;re requesting a <strong className="font-semibold text-fg">free website audit</strong>: three quick steps.{' '}

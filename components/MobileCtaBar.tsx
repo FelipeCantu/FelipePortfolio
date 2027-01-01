@@ -6,8 +6,8 @@ import { usePathname } from 'next/navigation'
 import { FiArrowRight, FiCalendar } from 'react-icons/fi'
 import { DEFAULT_BOOKING_URL } from '@/lib/portal/booking'
 
-// Pages that are already the goal, tools, or that bring their own bottom bar (case studies)
-const HIDDEN_ON = ['/get-started', '/contact', '/portal', '/admin', '/project']
+// Pages that are already the goal, tools, or that bring their own bottom bar (case studies, services)
+const HIDDEN_ON = ['/services', '/get-started', '/contact', '/portal', '/admin', '/project']
 
 /**
  * Phones only: a small action bar that rises once the first screen has
