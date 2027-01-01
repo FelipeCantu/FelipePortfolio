@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import PortalNav from '@/components/portal/PortalNav'
 import { requireClient } from '@/lib/portal/session'
@@ -18,7 +17,6 @@ export default async function ClientPortalLayout({ children }: { children: React
       <PortalNav
         home="/portal"
         label="Portal"
-        layout={(await cookies()).get('nav')?.value === 'side' ? 'side' : 'top'}
         name={client.name}
         signOut={logoutAction}
         account={{ href: '/portal/account', label: 'Account', icon: 'user' }}

@@ -2,7 +2,6 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import clsx from 'clsx'
 import {
   FiChevronDown, FiDollarSign, FiExternalLink, FiFileText, FiFolder, FiHome, FiInbox, FiLogOut, FiSettings, FiStar, FiUser, FiUsers,
 } from 'react-icons/fi'
@@ -29,15 +28,14 @@ interface Props {
   account: NavItem
   name: string
   signOut: () => Promise<void>
-  layout: 'top' | 'side'
 }
 
 /**
  * The signed-in portal's only navigation: it replaces the website's top bar and
- * menu (see `.portal-nav` in globals.css). Phones get a bar along the bottom with
- * every page in reach; account, website and sign out share one menu.
+ * menu (see `.portal-nav` in globals.css). A menu down the left on wide screens; on
+ * phones a bar along the bottom, with account, website and sign out in a small menu.
  */
-export default function PortalNav({ home, label, items, account, name, signOut, layout }: Props) {
+export default function PortalNav({ home, label, items, account, name, signOut }: Props) {
   const pathname = usePathname()
   const menu = useRef<HTMLDetailsElement>(null)
   const within = (base: string) => pathname === base || pathname.startsWith(`${base}/`)
@@ -76,7 +74,7 @@ export default function PortalNav({ home, label, items, account, name, signOut, 
   )
 
   return (
-    <div className={clsx('portal-nav', layout === 'side' && 'portal-nav-side')}>
+    <div className="portal-nav">
       <header className="portal-bar">
         <Link href={home} aria-label="Portal home" className="portal-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,7 +105,7 @@ export default function PortalNav({ home, label, items, account, name, signOut, 
           </summary>
           <div className="portal-menu">{accountLinks}</div>
         </details>
-        {layout === 'side' && <div className="portal-side-foot">{accountLinks}</div>}
+        <div className="portal-side-foot">{accountLinks}</div>
       </header>
     </div>
   )

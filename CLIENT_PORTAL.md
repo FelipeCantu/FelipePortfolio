@@ -17,6 +17,7 @@ A private portal at **felipecantujr.com/portal** where clients follow their proj
 
 - Dashboard: **Needs you** (unread messages, change requests, overdue milestones and invoices, most urgent first), active projects, money owed and received, and recent client activity
 - Clients: everyone you work with, and the form to add a new one
+- Navigation is one menu (`components/portal/PortalNav.tsx`): down the left side on computers, along the bottom on phones. It replaces the public site's bar and menu once someone is signed in. Add a page to it in the two portal layouts
 - Project pages are split into tabs (Overview, Messages, Files, Billing, Access, Settings). A number on a tab means something in it is waiting. Links like `/portal/admin/projects/x#files` open the right tab (`components/portal/Sections.tsx`). Messages count as read once the Messages tab is opened
 - Create a client, which generates an access code, a sign-in link and a ready-to-send text message. A new code can be generated at any time (this signs the client out everywhere).
 - Projects from templates (website, web app or redesign, each with 7 milestones and starter requests), or a blank one

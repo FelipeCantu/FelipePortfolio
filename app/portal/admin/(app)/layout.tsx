@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers'
 import PortalNav from '@/components/portal/PortalNav'
 import { requireAdmin } from '@/lib/portal/session'
 import { isDue, today } from '@/lib/portal/outreach'
@@ -17,7 +16,6 @@ export default async function AdminPortalLayout({ children }: { children: React.
       <PortalNav
         home="/portal/admin"
         label="Portal admin"
-        layout={(await cookies()).get('nav')?.value === 'side' ? 'side' : 'top'}
         name="Felipe"
         signOut={adminLogoutAction}
         account={{ href: '/portal/admin/settings', label: 'Settings', icon: 'settings' }}
