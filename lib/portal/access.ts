@@ -16,6 +16,10 @@ export interface AccessService {
   /** permission level to pick, in the provider's own words */
   role: string
   steps: string[]
+  /** what the client pays the provider, shown before the steps */
+  cost?: string
+  /** optional extra guides, each shown collapsed under the main steps */
+  more?: { title: string; steps: string[] }[]
   help?: string
   /** domain-style services can instead be handled by adding DNS records */
   supportsRecords?: boolean
@@ -308,13 +312,35 @@ export const ACCESS_SERVICES: AccessService[] = [
   {
     key: 'netlify',
     name: 'Netlify (hosting)',
-    why: 'So Felipe can deploy and manage your site on your own Netlify account.',
+    why: 'Your website lives on this account. It’s in your name, so you keep control of it.',
+    cost: 'Netlify charges you directly. The Pro plan is $20 a month plus any tax, and inviting Felipe is included. Very busy sites can cost more.',
     role: 'Developer',
     steps: [
-      'Log in at app.netlify.com and open “Team settings” → “Members”.',
-      'Click “Invite members”, enter Felipe’s email and pick “Developer”.',
+      'Go to app.netlify.com and sign up with your business email. Use an address you’ll always be able to open. If you already have an account, log in and ask Felipe before you change your plan, because some changes can’t be undone.',
+      'Open “Usage & billing” and choose the Pro plan with your own card. The free plan doesn’t let you invite Felipe.',
+      'Go to “Team settings” → “Members” and click “Add members”. Enter Felipe’s email and choose “Developer”.',
+      'Come back here and click “I’ve sent the invite”. Never send Felipe your password or card details.',
     ],
-    help: 'https://docs.netlify.com/accounts-and-billing/team-management/manage-team-members/',
+    more: [
+      {
+        title: 'Keep your site online in a busy month',
+        steps: [
+          'Your plan includes a set number of credits each month. If they run out, your site goes offline until the next billing cycle.',
+          'To prevent that, open “Usage & billing”. Under “Credit balance”, choose “Configure auto recharge”.',
+          'Choose “Enabled” and confirm. Netlify then adds 1,500 credits for $10 whenever you run out.',
+        ],
+      },
+      {
+        title: 'If you stop working with Felipe',
+        steps: [
+          'Make sure you can log in and that your own card is on the account.',
+          'Ask Felipe for the website’s code and a short list of anything else the site uses.',
+          'Go to “Team settings” → “Members”. Beside Felipe’s name, choose “Options”, then “Remove from team”.',
+          'Keep your plan active so your site stays online.',
+        ],
+      },
+    ],
+    help: 'https://docs.netlify.com/manage/workspaces-and-account/members/invite-members/',
   },
   {
     key: 'wordpress',
