@@ -313,7 +313,7 @@ export const ACCESS_SERVICES: AccessService[] = [
     key: 'netlify',
     name: 'Netlify (hosting)',
     why: 'Your website lives on this account. It’s in your name, so you keep control of it.',
-    cost: 'Netlify charges you directly. The Pro plan is $20 a month plus any tax, and inviting Felipe is included. Very busy sites can cost more.',
+    cost: 'Netlify charges you directly. The Pro plan is $20 a month plus any tax, and inviting Felipe is included. Very busy sites can cost more. Prefer another host? Tell Felipe before you sign up, so he can check it will run your site.',
     role: 'Developer',
     steps: [
       'Go to app.netlify.com and sign up with your business email. Use an address you’ll always be able to open. If you already have an account, log in and ask Felipe before you change your plan, because some changes can’t be undone.',

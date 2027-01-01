@@ -25,7 +25,7 @@ export default function AccessSection({ project, inviteEmail }: { project: Proje
         <FiShield className="mt-0.5 flex-shrink-0 text-accent-light" size={18} aria-hidden="true" />
         <p className="m-0 text-fg/90">
           <strong className="text-fg">You stay the owner of every account.</strong> Instead of sharing passwords, you invite Felipe as a team member with limited
-          access. You can remove him any time, and he&apos;ll remove himself when the project is done.{' '}
+          access. You can remove him any time, and he&apos;ll remove himself when the project or your monthly plan ends.{' '}
           <span className="font-semibold text-fg">Never send passwords in messages.</span>
         </p>
       </div>
