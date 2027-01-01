@@ -274,7 +274,13 @@ function StepContact({ data, set, showErrors }: StepProps) {
   const wantsPhone = needsPhone(data.contactMethod)
   return (
     <div className="flex flex-col gap-6">
-      <StepHeading title="How can I reach you?" sub="So I can get back to you, even if you don't finish the rest. I never share your details." />
+      <StepHeading title="How can I reach you?" sub="So I can get back to you, even if you don't finish the rest. I never sell your details." />
+      <p className="-mt-3 text-small text-subtle">
+        Your answers are saved with me when you press Next.{' '}
+        <a href="/privacy" target="_blank" rel="noopener" className="text-accent-light underline decoration-accent/40 underline-offset-4 hover:text-white">
+          Privacy Policy
+        </a>
+      </p>
       <FieldGroup label="Your name" id="wizard-name" required>
         <FieldInput id="wizard-name" type="text" placeholder="e.g. Jane Smith" value={data.name} onChange={e => set('name', e.target.value)} autoComplete="name" required invalid={nameErr} />
         {nameErr && <FieldError id="wizard-name-error">Please enter your name.</FieldError>}

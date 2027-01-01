@@ -63,9 +63,12 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-line/10">
-        <p className="container-page py-5 text-[0.8rem] text-subtle">
-          &copy; {new Date().getFullYear()} Felipe Cantu Jr. All rights reserved.
-        </p>
+        <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-[0.8rem] text-subtle">
+          <p>&copy; {new Date().getFullYear()} Felipe Cantu Jr. All rights reserved.</p>
+          <Link href="/privacy" className="inline-flex min-h-6 items-center text-muted underline decoration-line/40 underline-offset-4 transition-colors hover:text-fg">
+            Privacy Policy
+          </Link>
+        </div>
       </div>
     </footer>
   )
