@@ -1175,6 +1175,9 @@ body:has(.portal-nav) .site-chrome { display: none; }
   font-size: 0.9rem;
   transition: background-color 0.25s, border-color 0.25s, color 0.25s;
 }
+.pick-box-add { border-style: dashed; color: rgb(var(--c-muted)); }
+.pick-with { display: inline-block; margin-top: 0.4rem; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-accent-light)); text-decoration: underline; text-decoration-color: rgb(var(--c-accent) / 0.4); text-underline-offset: 4px; }
+a.pick:focus-visible, button.pick:focus-visible { outline-offset: -2px; }
 .pick-box[data-type='radio'] { border-radius: 999px; }
 .pick[data-on='true'] .pick-box { border-color: transparent; background: rgb(var(--c-accent)); color: rgb(var(--c-accent-ink)); }
 .pick[data-off='true'] .pick-box { border-color: rgb(var(--c-line) / 0.3); }

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useReducedMotion } from 'framer-motion'
 import { FiArrowRight, FiCheck, FiMinus, FiPlus } from 'react-icons/fi'
 import PlanPreview from '@/components/PlanPreview'
-import { EXTRAS, HOSTING, MONTHLY, TIERS } from '@/components/servicesData'
+import { EXTRAS, HOSTING, MONTHLY, PROJECTS, TIERS, type MonthlyRow } from '@/components/servicesData'
 import { trackEvent } from '@/lib/analytics'
 import {
   EMPTY_PLAN, MAX_EXTRA_PAGES, MONTHLY_PICKS, SWITCH_EXTRAS, betterPlan, encodePlan, monthlyFits, parsePlan, planLines, planLink, planPrice,
@@ -48,9 +48,9 @@ function Step({ id, title, lead, children }: { id: string; title: string; lead?:
 }
 
 /** One line you can pick: the whole row is the label of a real checkbox or radio button. */
-function Pick({ type, name, checked, disabled, onChange, title, detail, price, note }: {
+function Pick({ type, name, checked, disabled, onChange, title, detail, price }: {
   type: 'checkbox' | 'radio'; name: string; checked: boolean; disabled?: boolean; onChange: () => void
-  title: string; detail?: string; price: ReactNode; note?: string
+  title: string; detail?: string; price: ReactNode
 }) {
   return (
     <label className="pick" data-on={checked} data-off={disabled}>
@@ -59,11 +59,35 @@ function Pick({ type, name, checked, disabled, onChange, title, detail, price, n
       <span className="min-w-0">
         <span className="block font-semibold text-fg">{title}</span>
         {detail && <span className="mt-1 block text-small text-muted">{detail}</span>}
-        {note && <span className="mt-1 block text-small text-subtle">{note}</span>}
       </span>
       <span className="pick-price">{price}</span>
     </label>
   )
+}
+
+/**
+ * Upkeep for something the website doesn't have yet. It still answers a click: one press adds both,
+ * with the price of the other part in plain view. A store is its own project, so that one opens the form.
+ */
+function PickWith({ row, onAdd }: { row: MonthlyRow; onAdd: (id: string) => void }) {
+  const id = row.needs![0]
+  const other = [...EXTRAS, ...PROJECTS].find((x) => x.id === id)!
+  const price = `${other.from ? 'from ' : ''}${usd(other.amount)}`
+  const body = (
+    <>
+      <span className="pick-box pick-box-add" aria-hidden="true"><FiPlus /></span>
+      <span className="min-w-0">
+        <span className="block font-semibold text-fg">{row.name}</span>
+        <span className="mt-1 block text-small text-muted">{row.detail}</span>
+        <span className="pick-with">{row.needsText}, {price}</span>
+      </span>
+      <span className="pick-price">{usd(row.amount)}<span className="font-normal text-subtle"> a month</span></span>
+    </>
+  )
+  if (PROJECTS.some((p) => p.id === id)) {
+    return <Link href={planLink(tidyPlan({ ...EMPTY_PLAN, base: id, monthly: [row.id] }))} className="pick no-underline">{body}</Link>
+  }
+  return <button type="button" onClick={() => onAdd(id)} className="pick w-full text-left">{body}</button>
 }
 
 function StartLink({ plan, className = '', children }: { plan: Plan; className?: string; children: ReactNode }) {
@@ -226,11 +250,17 @@ export default function PlanBuilder({ children }: { children: ReactNode }) {
 
         <Step id="monthly" title="Build your own monthly plan" lead="Nothing here is required. You can add, drop or cancel before any month’s bill. Unused time doesn’t carry over.">
           {MONTHLY_PICKS.map((m) => {
-            const fits = monthlyFits(plan, m.id)
+            if (!monthlyFits(plan, m.id)) {
+              return <PickWith key={m.id} row={m} onAdd={(id) => {
+                change({ extras: [...plan.extras, id], monthly: [...plan.monthly, m.id] })
+                // The button turns into a checkbox: keep the keyboard on it
+                requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`input[name="${m.id}"]`)?.focus({ preventScroll: true }))
+              }} />
+            }
             return (
               <Pick
-                key={m.id} type="checkbox" name={m.id} checked={plan.monthly.includes(m.id)} disabled={!fits} onChange={() => toggle('monthly', m.id)}
-                title={m.name} detail={m.detail} note={fits ? undefined : m.needsText}
+                key={m.id} type="checkbox" name={m.id} checked={plan.monthly.includes(m.id)} onChange={() => toggle('monthly', m.id)}
+                title={m.name} detail={m.detail}
                 price={<>{usd(m.amount)}<span className="font-normal text-subtle"> a month</span></>}
               />
             )

@@ -50,7 +50,7 @@ export const TIERS: Tier[] = [
 
 /** `from`: the price is a starting point. */
 export type Row = { id: string; name: string; detail?: string; amount: number; from?: boolean }
-/** `needs`: only useful when the website has one of these extras. */
+/** `needs`: only useful when the website has one of these. Picking it without one offers the first, in the words of `needsText`. */
 export type MonthlyRow = Row & { needs?: string[]; needsText?: string }
 /** `type`: the Get Started project type it opens. */
 export type ProjectRow = Row & { type: string; example?: { href: string; label: string } }
@@ -78,12 +78,12 @@ export const MONTHLY: MonthlyRow[] = [
   { id: 'changes', name: 'Small changes', detail: '1 hour of edits each month', amount: 40 },
   { id: 'bugs', name: 'Bug tracking', detail: 'An alert to me when something on your site breaks, plus up to 30 minutes of checking and fixing each month', amount: 40 },
   { id: 'analytics', name: 'Analytics report', detail: 'A short summary of your visits and your calls or form clicks, with one recommendation', amount: 40 },
-  { id: 'customers-care', name: 'Customer list upkeep', detail: 'Duplicates cleaned up, fields adjusted and a backup copy for you, up to 30 minutes each month', amount: 40, needs: ['customers'], needsText: 'For a website with a customer list' },
+  { id: 'customers-care', name: 'Customer list upkeep', detail: 'Duplicates cleaned up, fields adjusted and a backup copy for you, up to 30 minutes each month', amount: 40, needs: ['customers'], needsText: 'Add it with a simple customer list' },
   { id: 'google-care', name: 'Google profile updates', detail: '1 post a month, plus new hours and photos you send me', amount: 40 },
   { id: 'seo', name: 'Monthly SEO', detail: 'About 2 hours of work on your website: one page improved for the local searches you choose, a check for problems Google reports, and a short report. Month 1 is setup and a plan', amount: 150 },
-  { id: 'booking-care', name: 'Booking and email upkeep', detail: 'A monthly test of your calendar and emails, plus up to 30 minutes of changes', amount: 40, needs: ['calendar', 'emails'], needsText: 'For a website with a booking calendar or automatic emails' },
-  { id: 'store-care', name: 'Store upkeep', detail: 'A monthly test of your checkout, plus up to 3 products added or updated', amount: 40, needs: ['store'], needsText: 'For an online store' },
-  { id: 'chat-care', name: 'Chat upkeep', detail: 'A monthly look at what the chat couldn’t answer, plus better answers', amount: 40, needs: ['chat'], needsText: 'For a website with chat' },
+  { id: 'booking-care', name: 'Booking and email upkeep', detail: 'A monthly test of your calendar and emails, plus up to 30 minutes of changes', amount: 40, needs: ['calendar', 'emails'], needsText: 'Add it with a live booking calendar' },
+  { id: 'store-care', name: 'Store upkeep', detail: 'A monthly test of your checkout, plus up to 3 products added or updated', amount: 40, needs: ['store'], needsText: 'Start an online store with upkeep' },
+  { id: 'chat-care', name: 'Chat upkeep', detail: 'A monthly look at what the chat couldn’t answer, plus better answers', amount: 40, needs: ['chat'], needsText: 'Add it with website chat' },
 ]
 
 export type Hosting = { id: string; choice: string; setup: string; monthly: string; amount: number; monthlyAmount: number }

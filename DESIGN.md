@@ -63,3 +63,4 @@ Prices always come from `components/servicesData.ts`, never from the link.
   The server works out the price again and saves it in words with the request (`planText`).
 - The picture is hidden from screen readers. The picks are real checkboxes and radio buttons, and
   the new total is announced.
+- Every row answers a click. Upkeep for something the website lacks adds both parts in one press, with the price shown; Store upkeep opens the form with an Online Store picked.
