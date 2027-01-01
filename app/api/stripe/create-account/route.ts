@@ -1,5 +1,6 @@
 import Stripe from 'stripe'
-import { denyUnlessAdmin, safeBaseUrl } from '@/lib/adminAuth'
+import { denyUnlessAdmin } from '@/lib/adminAuth'
+import { safeBaseUrl } from '@/lib/siteUrl'
 
 export async function POST(request: Request) {
   const denied = await denyUnlessAdmin(request)

@@ -3,17 +3,21 @@ import { createHmac, timingSafeEqual } from 'crypto'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { asViewer, getClient, getContact, getProject, getInvoice } from './db'
-import { safeBaseUrl } from '@/lib/adminAuth'
+import { safeBaseUrl } from '@/lib/siteUrl'
+import { twoStepId } from './twoStep'
 import type { Role } from './types'
 
 const COOKIE = 'fc_portal'
 const ADMIN_COOKIE = 'fc_portal_admin'
+/** Set after the right admin password, while the two-step code is still needed. Opens nothing by itself. */
+const ADMIN_STEP_COOKIE = 'fc_portal_admin_step'
+const ADMIN_STEP_TTL = 60 * 5
 const CLIENT_TTL = 60 * 60 * 24 * 30 // 30 days
 const ADMIN_TTL = 60 * 60 * 12 // 12 hours
 const ADMIN_REMEMBER_TTL = 60 * 60 * 24 * 30 // 30 days, only when "Keep me signed in" is ticked
 
 interface Payload {
-  r: Role
+  r: Role | 'admin-step'
   id: string
   v: number
   exp: number
@@ -21,6 +25,10 @@ interface Payload {
   c?: string
   /** admin only: fingerprint of the admin password this session was started with */
   k?: string
+  /** admin only: two-step setup this session passed, missing when it was off */
+  m?: string
+  /** admin-step only: "Keep me signed in" was ticked */
+  rem?: boolean
 }
 
 function secret() {
@@ -67,10 +75,22 @@ export async function startClientSession(clientId: string, version: number, cont
 /** Changes with ADMIN_SECRET, so a new admin password signs out every browser. */
 const adminKey = () => sign(`admin-password:${process.env.ADMIN_SECRET ?? ''}`)
 
-export async function startAdminSession(remember = false) {
+export async function startAdminSession(remember = false, twoStep?: string) {
   const ttl = remember ? ADMIN_REMEMBER_TTL : ADMIN_TTL
   const exp = Math.floor(Date.now() / 1000) + ttl
-  ;(await cookies()).set(ADMIN_COOKIE, encode({ r: 'admin', id: 'admin', v: 1, exp, k: adminKey() }), cookieOpts(ttl))
+  ;(await cookies()).set(ADMIN_COOKIE, encode({ r: 'admin', id: 'admin', v: 1, exp, k: adminKey(), m: twoStep }), cookieOpts(ttl))
+  ;(await cookies()).delete(ADMIN_STEP_COOKIE)
+}
+
+/** The password was right; remember that for 5 minutes while they enter the code. */
+export async function startAdminStep(remember: boolean) {
+  const exp = Math.floor(Date.now() / 1000) + ADMIN_STEP_TTL
+  ;(await cookies()).set(ADMIN_STEP_COOKIE, encode({ r: 'admin-step', id: 'admin', v: 1, exp, k: adminKey(), rem: remember }), cookieOpts(ADMIN_STEP_TTL))
+}
+
+export async function pendingAdminStep() {
+  const p = decode((await cookies()).get(ADMIN_STEP_COOKIE)?.value)
+  return p?.r === 'admin-step' && p.k === adminKey() ? { remember: p.rem === true } : null
 }
 
 export async function endSession(role: Role) {
@@ -92,7 +112,10 @@ export async function currentClient() {
 
 export async function isAdminSession() {
   const p = decode((await cookies()).get(ADMIN_COOKIE)?.value)
-  return p?.r === 'admin' && !!process.env.ADMIN_SECRET && p.k === adminKey()
+  if (p?.r !== 'admin' || !process.env.ADMIN_SECRET || p.k !== adminKey()) return false
+  // With two-step on, only sessions that passed this setup's code count
+  const required = await twoStepId()
+  return !required || p.m === required
 }
 
 export async function requireClient() {
