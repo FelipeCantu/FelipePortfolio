@@ -407,7 +407,7 @@ Ask any web designer to list these up front, so nothing surprises you later.
 
 ## How I put together a quote
 
-I don’t work from a price list, because two “websites” can be completely different projects. Instead, you [fill out a short project form](/get-started), which takes about five minutes. Then we go over what you need on a free call, with no pressure to commit, and you get a quote for exactly what we talked about. If we move forward, you can follow the project, share files and pay invoices in your own client portal.
+My [starting prices are on the services page](/services), so you can see what fits before we talk. To get an exact quote, [fill out a short project form](/get-started), which takes about five minutes. Then we go over what you need on a free call, with no pressure to commit, and you get a written price for exactly what we talked about. If we move forward, you can follow the project, share files and pay invoices in your own client portal.
 `,
   },
 ]

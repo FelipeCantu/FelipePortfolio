@@ -6,6 +6,7 @@ import { FaGithub, FaLinkedin, FaInstagram, FaFacebook } from 'react-icons/fa'
  */
 export const NAV_LINKS: Array<{ href: string; label: string; also?: string }> = [
   { href: '/', label: 'Home' },
+  { href: '/services', label: 'Services' },
   { href: '/portfolio', label: 'Portfolio', also: '/project' },
   { href: '/blog', label: 'Blog', also: '/post' },
   { href: '/about', label: 'About' },
