@@ -33,7 +33,7 @@ Give Back Jojo is a full-stack nonprofit platform dedicated to mental health awa
 - **Database:** Cloud Firestore.
 - **CMS:** Sanity, with GROQ and Portable Text.
 - **Payments:** Stripe PaymentIntents, Checkout Sessions and webhooks.
-- **Hosting:** Firebase Hosting.
+- **Hosting:** Netlify, on the client's own account.
 
 ## Security
 
