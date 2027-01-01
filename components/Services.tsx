@@ -45,10 +45,10 @@ const NEEDS: Need[] = [
   },
   {
     need: 'I want someone to look after my site',
-    answer: 'One monthly price covers updates, backups, monitoring and small changes, so you don’t have to think about it.',
-    includes: ['Hosting setup', 'Security updates', 'Daily backups', 'Visitor and lead stats'],
-    cta: 'Ask about monthly care',
-    href: '/get-started?type=care',
+    answer: 'Pick only the help you want, from small changes to a monthly visitor report, and pay only for what you pick.',
+    includes: ['Hosting and security updates', 'Small changes', 'Bug tracking', 'Visitor and lead reports'],
+    cta: 'See monthly prices',
+    href: '/services#monthly',
   },
 ]
 
@@ -61,6 +61,10 @@ export default function Services() {
         <header className="lg:sticky lg:top-[calc(var(--navbar-h)+3rem)] lg:self-start">
           <h2 id="services-heading" className="scroll-paint text-h1 text-fg [text-wrap:balance]">What do you need help with?</h2>
           <p className="lead mt-4 max-w-md">Pick the one that sounds like you.</p>
+          <Link href="/services" className="btn btn-secondary mt-6">
+            See services and prices
+            <FiArrowRight aria-hidden="true" />
+          </Link>
         </header>
 
         <ul className="m-0 list-none border-t border-line/20 p-0">
