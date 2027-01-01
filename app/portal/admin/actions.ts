@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { del } from '@vercel/blob'
+import { renderSVG } from 'uqr'
 import {
   addFile, addMessage, billingSummary, createClient, createContract, createInvoice, createProject, deleteClient,
   deleteContract, deleteInvoice, deleteProject, deleteReview, getClient, getContract, getFile, getInvoice, getProject,
@@ -17,7 +18,8 @@ import { DAYS_BEFORE_MESSAGE, DAYS_BEFORE_NUDGE, FOUND_VIA, LEAD_STAGES, TOUCH_C
 import { ACCESS_BY_KEY, parseRecords, suggestAccess } from '@/lib/portal/access'
 import { sendInvoiceReminder } from '@/lib/portal/reminders'
 import { CARE_DEFAULT_INCLUDES, billCarePlan, firstBillingMonth } from '@/lib/portal/carePlans'
-import { endSession, requireAdmin, siteOrigin, startAdminSession } from '@/lib/portal/session'
+import { endSession, pendingAdminStep, requireAdmin, siteOrigin, startAdminSession, startAdminStep } from '@/lib/portal/session'
+import { beginTwoStep, checkTwoStep, confirmTwoStep, turnOffTwoStep, twoStepId } from '@/lib/portal/twoStep'
 import { emailEnabled, sendEmail } from '@/lib/portal/notify'
 import { inviteNote } from '@/lib/portal/invites'
 import { emailPeople } from '@/lib/portal/people'
@@ -53,8 +55,56 @@ export async function adminLoginAction(_: FormState, form: FormData): Promise<Fo
   const ok = !!secret && given.length === Buffer.byteLength(secret) && timingSafeEqual(given, Buffer.from(secret))
   if (!ok) return { error: 'Wrong password.' }
 
-  await startAdminSession(form.get('remember') === 'on')
+  const remember = form.get('remember') === 'on'
+  if (await twoStepId()) {
+    await startAdminStep(remember)
+    redirect('/portal/admin/login')
+  }
+  await startAdminSession(remember)
   redirect('/portal/admin')
+}
+
+/** Guesses are limited across all visitors, because a 6-digit code is short. */
+const codeAttemptAllowed = () => rateLimit('admin-code', 10, 15 * 60)
+
+export async function adminCodeAction(_: FormState, form: FormData): Promise<FormState> {
+  const step = await pendingAdminStep()
+  if (!step) redirect('/portal/admin/login')
+  if (!(await codeAttemptAllowed())) return { error: 'Too many attempts. Try again in 15 minutes.' }
+  const id = await checkTwoStep(str(form, 'code'))
+  if (!id) return { error: 'That code didn’t work. Wait for a new one and try again.' }
+  await startAdminSession(step.remember, id)
+  redirect('/portal/admin')
+}
+
+/* ───────────── two-step sign-in settings ───────────── */
+
+export type TwoStepState = { error?: string; secret?: string; qr?: string; codes?: string[]; off?: boolean } | undefined
+
+export async function beginTwoStepAction(): Promise<TwoStepState> {
+  await requireAdmin()
+  if (await twoStepId()) return { error: 'Two-step sign-in is already on.' }
+  const { secret, uri } = await beginTwoStep()
+  return { secret, qr: renderSVG(uri, { border: 2 }) }
+}
+
+export async function confirmTwoStepAction(prev: TwoStepState, form: FormData): Promise<TwoStepState> {
+  await requireAdmin()
+  if (await twoStepId()) return { error: 'Two-step sign-in is already on.' }
+  if (!(await codeAttemptAllowed())) return { ...prev, error: 'Too many attempts. Try again in 15 minutes.' }
+  const result = await confirmTwoStep(str(form, 'code'))
+  if (!result.codes) return { error: result.error }
+  // Keep this browser signed in; every other admin session now needs a code
+  await startAdminSession(false, result.id)
+  return { codes: result.codes }
+}
+
+export async function turnOffTwoStepAction(_: TwoStepState, form: FormData): Promise<TwoStepState> {
+  await requireAdmin()
+  if (!(await codeAttemptAllowed())) return { error: 'Too many attempts. Try again in 15 minutes.' }
+  if (!(await checkTwoStep(str(form, 'code')))) return { error: 'That code didn’t work.' }
+  await turnOffTwoStep()
+  return { off: true }
 }
 
 export async function adminLogoutAction() {

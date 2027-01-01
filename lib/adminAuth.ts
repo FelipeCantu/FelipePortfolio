@@ -1,15 +1,6 @@
 import { timingSafeEqual } from 'crypto'
 import { rateLimit, rateLimited } from '@/lib/portal/db'
-
-const SITE_URL = 'https://felipecantujr.com'
-
-// Origins Stripe onboarding may redirect back to. Anything else falls back to SITE_URL,
-// so a request can't turn the onboarding link into a redirect to an arbitrary site.
-const ALLOWED_ORIGINS = new Set([
-  SITE_URL,
-  'https://www.felipecantujr.com',
-  ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3000'] : []),
-])
+import { isAdminSession } from '@/lib/portal/session'
 
 function unauthorized() {
   return Response.json({ error: 'Unauthorized' }, { status: 401 })
@@ -20,8 +11,12 @@ const MAX_WRONG = 8
 /**
  * Returns the error response for a request without the right x-admin-key, or null when it may go on.
  * Wrong passwords are limited per visitor, like the portal's admin sign-in, so ADMIN_SECRET can't be guessed here.
+ * The portal admin sign-in (with its two-step code, when on) is required as well, so this can't be used to skip it.
  */
 export async function denyUnlessAdmin(request: Request): Promise<Response | null> {
+  if (!(await isAdminSession().catch(() => false))) {
+    return Response.json({ error: 'Sign in to the portal admin first.' }, { status: 403 })
+  }
   const bucket = `stripe-admin:${request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'}`
   try {
     if (await rateLimited(bucket, MAX_WRONG)) {
@@ -46,14 +41,4 @@ function isAdmin(request: Request): boolean {
   const a = Buffer.from(key)
   const b = Buffer.from(secret)
   return a.length === b.length && timingSafeEqual(a, b)
-}
-
-export function safeBaseUrl(appUrl: unknown): string {
-  if (typeof appUrl !== 'string') return SITE_URL
-  try {
-    const origin = new URL(appUrl).origin
-    return ALLOWED_ORIGINS.has(origin) ? origin : SITE_URL
-  } catch {
-    return SITE_URL
-  }
 }

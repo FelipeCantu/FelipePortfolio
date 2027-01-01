@@ -51,6 +51,7 @@ PORTAL_DEV_MEMORY=1 PORTAL_SECRET=dev-secret-at-least-32-characters-long ADMIN_S
 
 - Access codes are stored as scrypt hashes, and sessions are HMAC-signed httpOnly cookies
 - Admin sessions last 12 hours, or 30 days in a browser where "Keep me signed in" was ticked. Changing `ADMIN_SECRET` (and redeploying) signs out every browser
+- Two-step sign-in for the admin: turn it on in Settings with an authenticator app. It also protects the Stripe tools at `/admin`. Turning it on signs out every other admin browser. Backup codes work once each. Lost the phone and the codes? Delete the Redis key `portal:admin-two-step` in the Upstash dashboard. Changing `PORTAL_SECRET` also means deleting that key and setting it up again
 - Login is rate-limited (10 attempts per 15 minutes per IP; 8 for admin)
 - Every page, action and download checks that the project belongs to the signed-in client
 - Files are private blobs that are only served through `/api/portal/files/…` after an access check, sandboxed so uploaded HTML or SVG can't run
