@@ -21,9 +21,10 @@ nav a{text-decoration:none;padding:14px 0;white-space:nowrap}
 nav a:hover{text-decoration:underline}
 
 /* the record: a still, lit vinyl with a label that turns on top of it, so the shine stays put */
-.rec{position:absolute;display:block;width:var(--d);height:var(--d);will-change:transform;font-style:normal}
+.rec{position:absolute;display:block;width:var(--d);height:var(--d);font-style:normal}
+.go .set .rec,.go .track .rec,.go .set .lb,.go .track .lb,.go .iris,.go .iris img{will-change:transform}
 .rec img{position:absolute;inset:0;object-fit:contain}
-.rec .lb{inset:33.48%;width:33.05%;height:33.05%;will-change:transform}
+.rec .lb{inset:33.48%;width:33.05%;height:33.05%}
 .rail{position:absolute;left:0;right:0;height:7px;background:var(--steel)}
 .board{background:var(--sign);color:var(--ink);display:inline-block;padding:.2em .32em .1em;border-block:2px solid #c9ccc4;outline:5px solid #111;box-shadow:0 18px 50px rgba(0,0,0,.45);letter-spacing:.015em}
 .board b{font-weight:400;color:var(--red)}
@@ -96,7 +97,8 @@ h3{font-size:clamp(1.4rem,2.3vw,2rem);line-height:1.15;margin-bottom:.5em;text-w
 .go .stage .rec,.go .stage .rail{display:block}
 .go .stage .rec{left:calc(50% - var(--d)/2);top:calc(50% - var(--d)/2)}
 .go .stage .rail{top:calc(50% + var(--d)*.489)}
-.go .iris{clip-path:circle(0 at 50% 50%)}
+.go .iris{inset:auto;border-radius:50%;overflow:hidden;visibility:hidden}
+.go .iris img{position:absolute;max-width:none}
 .go .say,.go .stage small{opacity:0}
 
 .visit{display:grid;grid-template-columns:1.15fr 1.3fr .8fr;gap:clamp(28px,5vw,80px);padding:clamp(56px,8vw,120px) var(--pad);overflow:clip}

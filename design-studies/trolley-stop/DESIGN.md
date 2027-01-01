@@ -17,3 +17,7 @@ Fallbacks: reduced motion or no JavaScript gets the lit marquee as a still and a
 
 Type: League Gothic, Libre Franklin. Colour: divider yellow #f0be2e, sleeve #eff0ec, sign #fbfcf8, letter red #b3231b, night #030303.
 Facts: TravelOK, Google, Oklahoma Gazette, read December 31, 2026. No invented stock, prices, reviews or history.
+
+## Smoothness (Dec 31, v3)
+Desktop scroll film: 227 pictures (113 in-between ones, `NNNh.webp`, fetched only once somebody scrolls); phones keep 114. Pictures are decoded ahead off the main thread, at most 26 held. Between two pictures the nearest one is moved by the camera travel in `move.json`, never cross-faded, so it stays sharp; at rest it always lands on a whole picture. A slow computer first loses the moving, then the in-between pictures. No scroll hijacking.
+Measured at 1920x950 without a graphics card, processor slowed 4 times: film 21 to 58 refreshes a second, different pictures shown 71 to 209.
