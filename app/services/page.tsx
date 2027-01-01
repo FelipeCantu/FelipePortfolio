@@ -104,6 +104,10 @@ export default function ServicesPage() {
 
       <Split id="projects" title="Other projects" lead="Not sure what you need? I’ll send you a free video of the three fixes that matter most on your current site, within 2 business days.">
         <PriceList rows={PROJECTS} />
+        <p className="mt-5 max-w-2xl text-small text-muted">
+          The tune-up suits a site of up to 5 pages that I can log in to. If it won’t help your site, I’ll tell you before
+          you pay. I can’t promise a speed score or a place on Google.
+        </p>
         <Link href="/get-started?type=audit" className="btn btn-secondary mt-7">
           Get a free site review
           <FiArrowRight aria-hidden="true" />
@@ -116,6 +120,10 @@ export default function ServicesPage() {
           For example, hosting with me plus small changes is <strong className="text-fg">$65 a month</strong>. Upkeep for
           a booking calendar, customer list, store or chat only applies if your site has one. If a change needs more time
           than your pick covers, I’ll give you a price first.
+        </p>
+        <p className="mt-4 max-w-2xl text-small text-muted">
+          Monthly SEO is work on your website’s pages. Google profile updates are for your business listing on Google
+          Search and Maps. The analytics report explains all your visitors, not only the ones from Google.
         </p>
       </Split>
 

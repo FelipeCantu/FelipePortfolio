@@ -53,7 +53,7 @@ export const EXTRAS: Row[] = [
 ]
 
 export const PROJECTS: Row[] = [
-  { name: 'Site Tune-Up', detail: 'Up to 4 hours of fixes to a site you already have', price: '$300' },
+  { name: 'Speed and SEO Tune-Up', detail: 'Up to 4 hours on a site you already have. I test it, fix what slows it down or makes it hard for Google to read, then test it again and show you both results', price: '$300' },
   { name: 'Band Site and Press Kit', detail: 'One page with music, video, show dates, press kit, booking form and mailing list', price: '$500' },
   { name: 'Online Store', detail: '4 pages, secure checkout, shipping and tax settings, and 25 products added', price: 'From $2,500' },
   { name: '3D or Animated Site', detail: '4 pages with a custom animated scene', price: 'From $3,000' },
@@ -67,6 +67,7 @@ export const MONTHLY: Row[] = [
   { name: 'Analytics report', detail: 'A short summary of your visits and your calls or form clicks, with one recommendation', price: '$40' },
   { name: 'Customer list upkeep', detail: 'Duplicates cleaned up, fields adjusted and a backup copy for you, up to 30 minutes each month', price: '$40' },
   { name: 'Google profile updates', detail: '1 post a month, plus new hours and photos you send me', price: '$40' },
+  { name: 'Monthly SEO', detail: 'About 2 hours of work on your website: one page improved for the local searches you choose, a check for problems Google reports, and a short report. Month 1 is setup and a plan', price: '$150' },
   { name: 'Booking and email upkeep', detail: 'A monthly test of your calendar and emails, plus up to 30 minutes of changes', price: '$40' },
   { name: 'Store upkeep', detail: 'A monthly test of your checkout, plus up to 3 products added or updated', price: '$40' },
   { name: 'Chat upkeep', detail: 'A monthly look at what the chat couldn’t answer, plus better answers', price: '$40' },
