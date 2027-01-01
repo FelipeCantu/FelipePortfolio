@@ -77,7 +77,7 @@ export default function Sidebar({ open, onClose }: Props) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={(e) => endDrag(e, true)}
-        className="menu-panel fixed right-0 top-0 z-[1300] flex h-dvh w-[min(88vw,24rem)] flex-col overflow-y-auto overscroll-contain border-l border-line/20 bg-bg px-6 shadow-[-16px_0_48px_rgba(0,0,0,0.6)] lg:hidden"
+        className="site-chrome menu-panel fixed right-0 top-0 z-[1300] flex h-dvh w-[min(88vw,24rem)] flex-col overflow-y-auto overscroll-contain border-l border-line/20 bg-bg px-6 shadow-[-16px_0_48px_rgba(0,0,0,0.6)] lg:hidden"
       >
         {/* Same height as the top bar, so the brand lines up with the close button */}
         <Link

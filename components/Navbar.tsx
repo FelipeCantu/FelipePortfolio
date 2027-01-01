@@ -33,7 +33,7 @@ export default function Navbar() {
 
   return (
     <header
-      className="pl-nav-gutter fixed inset-x-0 top-0 z-[1000] flex h-nav items-center justify-between"
+      className="site-chrome pl-nav-gutter fixed inset-x-0 top-0 z-[1000] flex h-nav items-center justify-between"
     >
       <div
         aria-hidden="true"
