@@ -9,15 +9,20 @@ import StateForm from '@/components/portal/admin/StateForm'
 import { saveSettingsAction } from '@/app/portal/admin/actions'
 import { createDemoAction, removeDemoAction, setWeeklyUpdatesAction, viewDemoAsClientAction } from '@/app/portal/admin/more-actions'
 import { Badge } from '@/components/portal/ui'
+import TwoStepPanel from '@/components/portal/admin/TwoStepPanel'
+import { backupCodesLeft, twoStepId } from '@/lib/portal/twoStep'
 import ConfirmButton from '@/components/portal/ConfirmButton'
 
 export const metadata = { title: 'Portal settings' }
 
 export default async function SettingsPage() {
-  const [settings, demo] = await Promise.all([getSettings(), findDemoClient()])
+  const [settings, demo, twoStep, codesLeft] = await Promise.all([getSettings(), findDemoClient(), twoStepId(), backupCodesLeft()])
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <PageHeader eyebrow="Portal admin" title="Settings" />
+      <Panel id="two-step" title="Two-step sign-in" action={<Badge tone={twoStep ? 'success' : 'neutral'}>{twoStep ? 'On' : 'Off'}</Badge>}>
+        <TwoStepPanel on={!!twoStep} codesLeft={codesLeft} />
+      </Panel>
       <Panel title="Booking & billing">
         <StateForm action={saveSettingsAction}>
           <label className="text-small text-muted">

@@ -10,6 +10,7 @@ const STATIC_PAGES = [
   { loc: '/blog',        changefreq: 'weekly',  priority: '0.8' },
   { loc: '/contact',     changefreq: 'monthly', priority: '0.7' },
   { loc: '/get-started', changefreq: 'monthly', priority: '0.9' },
+  { loc: '/privacy',     changefreq: 'yearly',  priority: '0.3' },
 ]
 
 export async function GET() {
