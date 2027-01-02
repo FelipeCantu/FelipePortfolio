@@ -13,7 +13,7 @@ FIRST, LAST, STEP = int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
 W = int(sys.argv[6]) if len(sys.argv) > 6 else (1600 if KIND == 'd' else 720)
 H = int(sys.argv[7]) if len(sys.argv) > 7 else (900 if KIND == 'd' else 1280)
 SAMPLES = int(sys.argv[8]) if len(sys.argv) > 8 else 28
-N = 150  # frames in the film, 0..149
+N = 180  # frames in the film, 0..179
 os.makedirs(OUT, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -261,12 +261,6 @@ for i in range(7):
     ln.rotation_euler = (0, -0.04, 0.18)
 pen = cyl('pencil', (0.0, -0.45, 0.935), 0.005, 0.17, mat('pencil', (0.85, 0.62, 0.12), 0.5), rot=(0, math.pi / 2, 0.5))
 
-# two record sleeves leaning on the frame, right
-sleeve1 = mat('sleeve1', (0.75, 0.42, 0.2), 0.7)
-sleeve2 = mat('sleeve2', (0.1, 0.3, 0.27), 0.7)
-s1 = box('sleeve1', (1.2, -0.07, 1.08), (0.31, 0.006, 0.31), sleeve1); s1.rotation_euler = (math.radians(-12), 0, 0)
-s2 = box('sleeve2', (1.28, -0.1, 1.07), (0.31, 0.006, 0.31), sleeve2); s2.rotation_euler = (math.radians(-16), 0, math.radians(-4))
-
 # small plant in a clay pot, far left
 cyl('pot', (-1.1, -0.25, 0.97), 0.06, 0.1, mat('clay', (0.5, 0.22, 0.12), 0.8))
 leaf_m = mat('leaf', (0.05, 0.22, 0.08), 0.5)
@@ -305,17 +299,17 @@ g.location = (1.18, -0.9, 0.3)
 g.rotation_euler = (math.radians(-16), math.radians(-8), math.radians(-22))
 
 # fairy lights along the top of the window and down the left side
-bulb_m = emis('bulb', (1.0, 0.62, 0.3), 14.0)
+bulb_ms = [emis('bulb%d' % k, (1.0, 0.62, 0.3), 14.0) for k in range(4)]
 wire_m = mat('wire', (0.02, 0.02, 0.02), 0.6)
 bulbs = []
 for i in range(23):
     t = i / 22
     x = lerp(WX0 - 0.1, WX1 + 0.1, t)
     z = WZ1 + 0.1 - 0.09 * math.sin(t * math.pi * 3) ** 2
-    bulbs.append(sph('bulb%d' % i, (x, -0.06, z), 0.014, bulb_m, 10))
+    bulbs.append(sph('bulb%d' % i, (x, -0.06, z), 0.014, bulb_ms[i % 4], 10))
 for i in range(8):
     z = lerp(WZ1, WZ0 + 0.3, i / 7)
-    bulbs.append(sph('bulbL%d' % i, (WX0 - 0.13, -0.06, z - 0.03 * math.sin(i)), 0.014, bulb_m, 10))
+    bulbs.append(sph('bulbL%d' % i, (WX0 - 0.13, -0.06, z - 0.03 * math.sin(i)), 0.014, bulb_ms[(i + 1) % 4], 10))
 
 # interior key light: warm, from a lamp off to the left
 bpy.ops.object.light_add(type='AREA', location=(-2.6, -2.2, 2.8))
@@ -330,6 +324,105 @@ winl = bpy.context.active_object; winl.data.shape = 'RECTANGLE'; winl.data.size 
 winl.rotation_euler = (math.radians(-90), 0, 0); winl.data.energy = 40
 for L in (winl, key, fill):
     L.visible_camera = False; L.visible_transmission = False; L.visible_glossy = False
+
+
+# ---------- things in the room that move with the scroll ----------
+walnut = wood('walnut', (0.12, 0.06, 0.03), (0.26, 0.14, 0.07), 16, 0.35)
+# a turntable on the right of the seat; the record turns as you scroll
+TT = Vector((0.98, -0.3, 0.92))
+box('tt_base', TT + Vector((0, 0, 0.04)), (0.44, 0.34, 0.08), walnut, bevel=0.01)
+cyl('tt_platter', TT + Vector((-0.04, 0, 0.088)), 0.145, 0.016, steel, verts=64)
+rec = cyl('tt_record', TT + Vector((-0.04, 0, 0.098)), 0.138, 0.004, mat('vinyl', (0.012, 0.012, 0.014), 0.22), verts=64)
+lab = cyl('tt_label', (0, 0, 0.0025), 0.046, 0.001, mat('label', (0.12, 0.45, 0.34), 0.5), verts=48); lab.parent = rec
+mark = box('tt_mark', (0.028, 0, 0.0032), (0.03, 0.008, 0.0008), mat('labelmark', (0.9, 0.85, 0.75), 0.5)); mark.parent = rec
+arm = cyl('tt_arm', TT + Vector((0.1, 0.05, 0.13)), 0.004, 0.24, steel, rot=(math.radians(90), 0, math.radians(35)), verts=8)
+cyl('tt_pivot', TT + Vector((0.16, 0.11, 0.11)), 0.016, 0.04, steel, verts=16)
+box('tt_head', TT + Vector((0.03, -0.045, 0.12)), (0.025, 0.04, 0.012), dark)
+
+# curtains either side of the window, swaying a little
+velvet = mat('velvet', (0.018, 0.075, 0.058), 0.9)
+curtains = []
+def curtain(x0, side):
+    nx, nz = 14, 26; wdt, hgt = 0.62, 2.55
+    verts, faces, base = [], [], []
+    for j in range(nz):
+        for i in range(nx):
+            x = x0 + side * (i / (nx - 1)) * wdt; z = 3.15 - (j / (nz - 1)) * hgt
+            base.append((x, z, i / (nx - 1), j / (nz - 1))); verts.append((x, -0.16, z))
+    for j in range(nz - 1):
+        for i in range(nx - 1):
+            a = j * nx + i; faces.append((a, a + 1, a + nx + 1, a + nx))
+    me = bpy.data.meshes.new('curtain'); me.from_pydata(verts, [], faces); me.update()
+    o = bpy.data.objects.new('curtain', me); sc.collection.objects.link(o); o.data.materials.append(velvet)
+    for p in me.polygons: p.use_smooth = True
+    curtains.append((o, base, side))
+curtain(WX0 - 0.02, -1)
+curtain(WX1 + 0.02, 1)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.015, depth=4.0, location=(0, -0.16, 3.18), rotation=(0, math.pi / 2, 0), vertices=12)
+link(bpy.context.active_object, walnut)
+
+# steam rising from the mug
+steam_m = emis('steam', (1.0, 0.95, 0.9), 0.5)
+for n in steam_m.node_tree.nodes:
+    if n.type == 'MIX_SHADER':
+        n.inputs['Fac'].default_value = 0.1
+steams = []
+for k in range(3):
+    cu = bpy.data.curves.new('steam%d' % k, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.007; cu.bevel_resolution = 2
+    sp = cu.splines.new('NURBS'); sp.points.add(9); sp.use_endpoint_u = True; sp.order_u = 4
+    o = bpy.data.objects.new('steam%d' % k, cu); sc.collection.objects.link(o); cu.materials.append(steam_m)
+    steams.append((sp, k))
+
+# a small keepsake on the seat for each home; each one grows in with its chapter
+props = []
+def prop_group(k):
+    e = bpy.data.objects.new('prop%d' % k, None); sc.collection.objects.link(e)
+    e.location = (-0.22, -0.26, 0.92); props.append(e); return e
+def adopt(e, objs):
+    for o in objs:
+        o.location = o.location - e.location if o.parent is None else o.location
+        o.parent = e
+# Japan: a paper crane
+e = prop_group(0)
+paper_r = mat('paper_red', (0.72, 0.09, 0.08), 0.7)
+me = bpy.data.meshes.new('crane')
+v = [(0, 0, 0.03), (0.06, 0, 0.02), (-0.06, 0, 0.02), (0, 0.025, 0.0), (0, -0.025, 0.0), (0.09, 0, 0.07), (-0.075, 0, 0.06), (0.02, 0.09, 0.045), (0.02, -0.09, 0.045)]
+f = [(0, 1, 3), (0, 3, 2), (0, 4, 1), (0, 2, 4), (1, 5, 0), (2, 6, 0), (0, 3, 7), (0, 7, 1), (0, 4, 8), (0, 8, 1)]
+me.from_pydata(v, [], f); me.update(); crane = bpy.data.objects.new('crane', me); sc.collection.objects.link(crane); crane.data.materials.append(paper_r)
+crane.location = e.location + Vector((0, 0, 0.0)); adopt(e, [crane])
+# UK: a teacup on a saucer
+e = prop_group(1)
+china = mat('china', (0.92, 0.9, 0.86), 0.15, coat=0.5)
+band = mat('band', (0.1, 0.2, 0.55), 0.3)
+sau = cyl('saucer', e.location + Vector((0, 0, 0.004)), 0.06, 0.008, china)
+bpy.ops.mesh.primitive_cone_add(radius1=0.03, radius2=0.042, depth=0.045, location=e.location + Vector((0, 0, 0.03)), vertices=48)
+cup = bpy.context.active_object; cup.name = 'teacup'; bpy.ops.object.shade_smooth(); link(cup, china)
+bnd = cyl('cupband', e.location + Vector((0, 0, 0.046)), 0.0405, 0.006, band)
+tea = cyl('tea', e.location + Vector((0, 0, 0.05)), 0.037, 0.002, coffee)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.014, minor_radius=0.0035, location=e.location + Vector((0.045, 0, 0.03)), rotation=(math.pi / 2, 0, 0))
+hd = bpy.context.active_object; link(hd, china)
+adopt(e, [sau, cup, bnd, tea, hd])
+# California: a seashell and sunglasses
+e = prop_group(2)
+shell_m = mat('shell', (0.95, 0.72, 0.6), 0.35)
+sh = sph('shell', e.location + Vector((-0.02, 0, 0.012)), 0.045, shell_m, 24); sh.scale = (1, 0.75, 0.3)
+for r in range(7):
+    rb = cyl('rib', e.location + Vector((-0.02 + (r - 3) * 0.011, 0, 0.022)), 0.0025, 0.07, shell_m, rot=(math.pi / 2, 0, (r - 3) * 0.18), verts=6)
+    sh_r = rb
+lens = mat('lens', (0.02, 0.02, 0.03), 0.05)
+g1 = cyl('glassL', e.location + Vector((0.06, -0.04, 0.006)), 0.02, 0.004, lens)
+g2 = cyl('glassR', e.location + Vector((0.105, -0.04, 0.006)), 0.02, 0.004, lens)
+br = box('bridge', e.location + Vector((0.0825, -0.04, 0.007)), (0.012, 0.004, 0.003), lens)
+ribs = [o for o in bpy.data.objects if o.name.startswith('rib')]
+adopt(e, [sh, g1, g2, br] + ribs)
+# Oklahoma: a jar of little lights, like the fireflies outside
+e = prop_group(3)
+jar2 = cyl('lightjar', e.location + Vector((0, 0, 0.055)), 0.04, 0.11, mat('jar2', (1, 1, 1), 0.03, trans=1.0))
+lid = cyl('lid', e.location + Vector((0, 0, 0.113)), 0.042, 0.012, mat('lid', (0.6, 0.5, 0.3), 0.3, metal=1.0))
+glows = [sph('glow', e.location + Vector((rnd.uniform(-0.022, 0.022), rnd.uniform(-0.022, 0.022), rnd.uniform(0.02, 0.09))), 0.005, emis('jarglow', (1.0, 0.82, 0.35), 25.0), 8) for _ in range(6)]
+bpy.ops.object.light_add(type='POINT', location=e.location + Vector((0, 0, 0.06)))
+jl = bpy.context.active_object; jl.data.energy = 1.2; jl.data.color = (1.0, 0.8, 0.4); jl.data.shadow_soft_size = 0.03
+adopt(e, [jar2, lid, jl] + glows)
 
 # ---------- the world outside ----------
 sky = bpy.data.materials.new('sky'); sky.use_nodes = True
@@ -511,26 +604,30 @@ for o in bpy.data.objects:
 cam_d = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
 cam_d.dof.use_dof = True
 if KIND == 'd':
-    C0, T0, L0 = Vector((0.35, -4.2, 1.4)), Vector((0.1, 0.0, 1.42)), 30
-    C1, T1, L1 = Vector((-0.4, -1.55, 1.22)), Vector((-0.18, 1.0, 1.6)), 27
+    PATH = [((0.95, -4.1, 1.25), (0.05, 0.0, 1.45), 30), ((-0.7, -3.3, 1.55), (0.15, 0.0, 1.6), 30),
+            ((0.55, -2.35, 1.45), (-0.1, 0.5, 1.58), 28), ((-0.35, -1.55, 1.3), (-0.2, 1.0, 1.42), 27)]
 else:
-    C0, T0, L0 = Vector((0.08, -2.7, 1.55)), Vector((0.05, 0.0, 1.66)), 22
-    C1, T1, L1 = Vector((-0.42, -1.6, 1.2)), Vector((-0.28, 1.0, 1.62)), 22
+    PATH = [((0.55, -3.0, 1.45), (0.02, 0.0, 1.62), 22), ((-0.45, -2.6, 1.6), (0.1, 0.0, 1.66), 22),
+            ((0.35, -2.0, 1.45), (-0.1, 0.5, 1.6), 21), ((-0.4, -1.6, 1.25), (-0.26, 1.0, 1.45), 21)]
+
+def crom(p0, p1, p2, p3, t):
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t)
+
+def along(i, t):
+    pts = [Vector(p[i]) if i < 2 else p[i] for p in PATH]
+    pts = [pts[0]] + pts + [pts[-1]]
+    n = len(PATH) - 1; x = t * n; k = min(n - 1, int(x)); u = x - k
+    return crom(pts[k], pts[k + 1], pts[k + 2], pts[k + 3], u)
 
 def cam_at(f):
     t = f / (N - 1)
-    # slow start, steady middle, settle at the end
     e = 0.5 - 0.5 * math.cos(math.pi * t)
-    c = C0.lerp(C1, e); tg = T0.lerp(T1, e)
-    # a gentle drift across, so the room turns a little as we get close
-    c.x += 0.18 * math.sin(math.pi * t)
+    c = along(0, e); tg = along(1, e)
     cam.location = c
-    d = tg - c
-    cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    cam_d.lens = lerp(L0, L1, e)
-    # focus: the room at first, the window (and the mug) at the end
-    cam_d.dof.focus_distance = lerp((Vector((0, -0.3, 1.2)) - C0).length, (MUG - C1).length * 1.6, e)
-    cam_d.dof.aperture_fstop = lerp(5.6, 2.2, e)
+    cam.rotation_euler = (tg - c).to_track_quat('-Z', 'Y').to_euler()
+    cam_d.lens = along(2, e)
+    cam_d.dof.focus_distance = lerp((Vector((0, -0.3, 1.2)) - c).length, (MUG - c).length * 1.6, e)
+    cam_d.dof.aperture_fstop = lerp(5.6, 2.4, e)
 
 # ---------- per frame ----------
 def hide(o, h):
@@ -582,6 +679,33 @@ def state(f):
     for fl in flies:
         fl['o'].location = (fl['x'] + 0.3 * math.sin(secs * fl['sp'] + fl['ph']), fl['y'], fl['z'] + 0.15 * math.sin(secs * 1.3 * fl['sp'] + fl['ph'] * 2))
         fl['o'].hide_render = w[3] < 0.004 or math.sin(secs * 2.2 * fl['sp'] + fl['ph']) < -0.2
+    # the room moves too: record turns, lights twinkle, curtains sway, steam rises, keepsakes change
+    rec.rotation_euler = (0, 0, -f * 0.32)
+    for k, m in enumerate(bulb_ms):
+        for n in m.node_tree.nodes:
+            if n.type == 'EMISSION':
+                n.inputs['Strength'].default_value = 14.0 * (0.55 + 0.45 * (0.5 + 0.5 * math.sin(f * 0.28 + k * 1.57)))
+    for o, base, side in curtains:
+        me = o.data
+        for idx, (x, z, u, v) in enumerate(base):
+            sway = 0.035 * math.sin(u * 9.0 + f * 0.12) + 0.02 * v * math.sin(f * 0.09 + u * 3)
+            me.vertices[idx].co = (x + side * 0.02 * v * math.sin(f * 0.07), -0.16 + sway, z)
+        me.update()
+    for sp, k in steams:
+        for j, pt in enumerate(sp.points):
+            h = j / 9.0
+            ph = f * 0.11 + k * 2.1
+            pt.co = (MUG.x + 0.012 * (k - 1) + 0.025 * h * math.sin(ph + h * 5), MUG.y + 0.02 * h * math.cos(ph * 0.8 + h * 4), MUG.z + 0.1 + h * 0.2, 1.0)
+    S = N / 4.0
+    for k, e in enumerate(props):
+        a = k * S
+        sin_ = 1.0 if k == 0 else smooth((f - (a - 2)) / 8.0)
+        sout = 1.0 if k == 3 else 1 - smooth((f - ((k + 1) * S - 6)) / 8.0)
+        sc_ = max(0.0, min(sin_, sout))
+        sc_ *= 1.6
+        e.scale = (sc_, sc_, sc_) if sc_ > 0.001 else (0.001, 0.001, 0.001)
+        for ch in e.children:
+            ch.hide_render = sc_ < 0.016
     # candle flickers a little
     fl = 1.0 + 0.12 * math.sin(f * 1.7) + 0.06 * math.sin(f * 4.3)
     candle_l.data.energy = 6.0 * fl

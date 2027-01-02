@@ -20,26 +20,31 @@
 </head>
 <body>
 
+<a class="skip" href="#music">Skip to the music</a>
+
 <div class="concept" role="note">
   <details>
     <summary><strong>Concept preview.</strong> An unofficial website idea for Jade Castle, designed by Felipe Cantu Jr. This is not Jade's official site. <span class="more">Details</span></summary>
     <ul>
-      <li>Not affiliated with or endorsed by Jade Castle. Her name, music and story belong to her.</li>
-      <li>The window-seat film is a 3D scene made for this concept. Empty frames further down are spots for Jade's own photos, artwork and videos.</li>
-      <li>To confirm with Jade: her booking email, upcoming shows, latest releases, and whether she still teaches lessons.</li>
+      <li>Not affiliated with or endorsed by Jade Castle. Her name, music, videos and story belong to her.</li>
+      <li>The music and videos play through Spotify's, SoundCloud's and YouTube's own players, from her public pages. The window-seat film is an original 3D scene made for this concept.</li>
+      <li>The booking form is a demo: it sends nothing and saves nothing.</li>
+      <li>To confirm with Jade: her booking email, upcoming shows, and whether she still teaches lessons.</li>
     </ul>
   </details>
 </div>
 
 <header class="nav" id="nav">
   <a class="logo" href="#top">Jade <em>Castle</em></a>
-  <nav aria-label="Main">
+  <nav aria-label="Main" id="menu">
     <a href="#music">Music</a>
+    <a href="#watch">Watch</a>
     <a href="#story">Story</a>
-    <a href="#live">Live</a>
+    <a href="#shows">Shows</a>
     <a href="#lessons">Lessons</a>
-    <a class="pill" href="#contact">Book Jade</a>
+    <a class="pill" href="#book">Book Jade</a>
   </nav>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button>
 </header>
 
 <main id="top">
@@ -53,8 +58,8 @@
         <h1><span class="ln"><span>Jade</span></span><span class="ln"><span><i>Castle</i></span></span></h1>
         <p class="tag">Oklahoma City singer-songwriter with a coffee soul, an indie rock heart, and stories gathered from four corners of the world.</p>
         <div class="ctas">
-          <a class="btn" href="https://open.spotify.com/artist/26A1Nm5NnyFFr8AP00FsYH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Listen now</a>
-          <a class="btn ghost" href="#live">See her live</a>
+          <a class="btn" href="#music" data-play="spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Listen now</a>
+          <a class="btn ghost" href="#watch">Watch her live</a>
         </div>
         <p class="cue" aria-hidden="true"><span></span>Scroll to look out the window</p>
       </div>
@@ -70,27 +75,82 @@
     </div>
   </section>
 
+  <!-- ---------- music ---------- -->
   <section class="music" id="music">
     <div class="wrap grid">
-      <div class="record rv" id="record" tabindex="0" role="button" aria-label="Getting By, Jade's debut EP. Press to play the record.">
-        <div class="disc"><span></span></div>
-        <div class="sleeve slot"><div><b>EP artwork here</b>Getting By, Jade's debut EP</div></div>
+      <div class="left">
+        <div class="record rv" id="record" tabindex="0" role="button" aria-label="Spin the record">
+          <div class="disc"><span></span></div>
+          <div class="sleeve">
+            <span class="s-top">Jade Castle</span>
+            <span class="s-title">Getting<br><i>By</i></span>
+            <span class="s-foot">EP · 4 songs</span>
+          </div>
+        </div>
+        <p class="cap-small rv">Sleeve drawn for this concept. The real cover shows in the player.</p>
       </div>
       <div>
         <p class="eyebrow rv">Music</p>
         <h2 class="rv"><span class="ln"><span>Songs for the <i>slow</i></span></span> <span class="ln"><span>morning and the</span></span> <span class="ln"><span>long drive.</span></span></h2>
-        <p class="lede rv">Soulful, R&amp;B-tinged vocals over warm folk and indie rock, with storytelling at the center of every song. Start with her debut EP <em>Getting By</em>, then catch the live sets.</p>
-        <div class="listen rv">
-          <a href="https://open.spotify.com/artist/26A1Nm5NnyFFr8AP00FsYH" target="_blank" rel="noopener"><span class="ic sp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.3.9zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.3.4.2.5.7.3 1.1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a1 1 0 1 1-.6-1.8c3.5-1.1 9.4-.9 13.1 1.3a1 1 0 0 1-.9 1.7z"/></svg></span><span><strong>Spotify</strong><small>Stream her songs</small></span><span class="arr" aria-hidden="true">→</span></a>
-          <a href="https://on.soundcloud.com/LrZH92UOrtQwDdC6LS" target="_blank" rel="noopener"><span class="ic sc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 7.2A5 5 0 0 1 21 10.5a3.5 3.5 0 0 1-.5 7h-7zM2 14h1.4v3.5H2zm2.5-2h1.4v5.5H4.5zM7 10.5h1.4v7H7zm2.5-1.5h1.4v8.5H9.5zM12 7.6h1.1v9.9H12z"/></svg></span><span><strong>SoundCloud</strong><small>Demos and extras</small></span><span class="arr" aria-hidden="true">→</span></a>
-          <a href="https://www.youtube.com/playlist?list=PLzB2EH_h3aZn0rxc16HZ-5cO9S_Uh8Wlb" target="_blank" rel="noopener"><span class="ic yt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8.5v7l6-3.5z"/></svg></span><span><strong>YouTube</strong><small>27 live performances</small></span><span class="arr" aria-hidden="true">→</span></a>
+        <p class="lede rv">Soulful, R&amp;B-tinged vocals over warm folk and indie rock, with storytelling at the center of every song. Start with her EP <em>Getting By</em>.</p>
+
+        <div class="player rv" id="player">
+          <div class="tabs" role="tablist" aria-label="Choose a player">
+            <button role="tab" aria-selected="true" data-src="spotify" id="tab-spotify">Getting By on Spotify</button>
+            <button role="tab" aria-selected="false" data-src="soundcloud" id="tab-soundcloud">More on SoundCloud</button>
+          </div>
+          <div class="pane" id="pane" role="tabpanel">
+            <ol class="tracks" id="tracks">
+              <li><span class="t">Spinning</span><span class="d">4:07</span></li>
+              <li><span class="t">Rain Song</span><span class="d">4:12</span></li>
+              <li><span class="t">Anxiety</span><span class="d">2:49</span></li>
+              <li><span class="t">Your Song</span><span class="d">3:22</span></li>
+            </ol>
+            <p class="meta" id="meta">Getting By, EP. Released February 12, 2021.</p>
+            <button class="btn load" id="load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play here</span></button>
+            <p class="fine">Loads Spotify's own player on this page.</p>
+          </div>
+        </div>
+
+        <div class="single rv">
+          <span class="k">Also out</span>
+          <span><strong>Getting By</strong> (single, 2020) · 3:36</span>
+          <a href="https://open.spotify.com/album/6HT253m6ge007gYDAePu2z" target="_blank" rel="noopener">Open in Spotify ↗</a>
+        </div>
+
+        <div class="socials rv">
+          <a href="https://open.spotify.com/artist/26A1Nm5NnyFFr8AP00FsYH" target="_blank" rel="noopener">Spotify ↗</a>
+          <a href="https://on.soundcloud.com/LrZH92UOrtQwDdC6LS" target="_blank" rel="noopener">SoundCloud ↗</a>
+          <a href="https://www.youtube.com/playlist?list=PLzB2EH_h3aZn0rxc16HZ-5cO9S_Uh8Wlb" target="_blank" rel="noopener">YouTube ↗</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="story" id="story">
+  <!-- ---------- watch ---------- -->
+  <section class="watch" id="watch">
     <svg class="wave top" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C240 10 480 10 720 45s480 45 720 0V0H0z"/></svg>
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow rv">Watch</p>
+          <h2 class="rv"><span class="ln"><span>Live, in rooms</span></span> <span class="ln"><span>around <i>Oklahoma.</i></span></span></h2>
+        </div>
+        <a class="more-link rv" href="https://www.youtube.com/playlist?list=PLzB2EH_h3aZn0rxc16HZ-5cO9S_Uh8Wlb" target="_blank" rel="noopener">All 27 performances on YouTube ↗</a>
+      </div>
+      <ul class="vids">
+        <li class="rv"><button class="vid" data-yt="tsolmSArcCA" data-title="Harvest Moon, live at Paizley Park"><span class="play" aria-hidden="true"></span><span class="v-no">01</span><span class="v-t">Harvest Moon</span><span class="v-w">Live at Paizley Park · filmed by Sounds of OKC</span><span class="v-d">3:28</span></button></li>
+        <li class="rv"><button class="vid" data-yt="5QAhsnTlq5E" data-title="Change Our Ways, Norman Music Festival 9"><span class="play" aria-hidden="true"></span><span class="v-no">02</span><span class="v-t">Change Our Ways</span><span class="v-w">Her original · Norman Music Festival 9</span><span class="v-d">4:17</span></button></li>
+        <li class="rv"><button class="vid" data-yt="_CZRaPqIWss" data-title="NakedCity Sessions feat. Jade Castle"><span class="play" aria-hidden="true"></span><span class="v-no">03</span><span class="v-t">NakedCity Sessions</span><span class="v-w">Session · filmed by NakedCity OKC</span><span class="v-d">4:35</span></button></li>
+        <li class="rv"><button class="vid" data-yt="GZOdITPvoEE" data-title="Only One, Norman Music Festival 9"><span class="play" aria-hidden="true"></span><span class="v-no">04</span><span class="v-t">Only One</span><span class="v-w">Her original · Norman Music Festival 9</span><span class="v-d">4:54</span></button></li>
+        <li class="rv"><button class="vid" data-yt="HPPCRLR3-sE" data-title="Dive Bar, live at Paizley Park"><span class="play" aria-hidden="true"></span><span class="v-no">05</span><span class="v-t">Dive Bar</span><span class="v-w">Live at Paizley Park · filmed by Sounds of OKC</span><span class="v-d">3:20</span></button></li>
+        <li class="rv"><button class="vid" data-yt="9baQyoUXKFM" data-title="Live at Soundpony Lounge, August 14, 2019"><span class="play" aria-hidden="true"></span><span class="v-no">06</span><span class="v-t">Soundpony Lounge</span><span class="v-w">Live, August 14, 2019</span><span class="v-d">3:43</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ---------- story ---------- -->
+  <section class="story" id="story">
     <div class="wrap">
       <p class="eyebrow rv">Her story</p>
       <h2 class="rv"><span class="ln"><span>A voice raised</span></span> <span class="ln"><span>across <i>four homes.</i></span></span></h2>
@@ -100,38 +160,48 @@
       </div>
       <blockquote class="pull rv">"Coffee soul indie rock" is how she sums it up.</blockquote>
       <dl class="facts rv">
-        <div><dt>2020</dt><dd>Debut EP, Getting By</dd></div>
-        <div><dt>West Coast</dt><dd>Tour after the EP</dd></div>
+        <div><dt>2020</dt><dd>"Getting By," the single</dd></div>
+        <div><dt>2021</dt><dd>Getting By EP, four songs</dd></div>
+        <div><dt>West Coast</dt><dd>A tour out west</dd></div>
         <div><dt>2026</dt><dd>Norman Music Festival</dd></div>
       </dl>
     </div>
     <svg class="wave bottom" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30c240 50 480 50 720 15s480-45 720 0v45H0z"/></svg>
   </section>
 
-  <section class="live" id="live">
-    <div class="wrap">
-      <p class="eyebrow rv">Live</p>
-      <h2 class="rv"><span class="ln"><span>Catch her in a room</span></span> <span class="ln"><span><i>near you.</i></span></span></h2>
-      <p class="lede rv">From coffee shops to festival stages around Oklahoma City and beyond.</p>
-      <ul class="shows">
-        <li class="show tba rv"><div class="date"><b>TBA</b><span>2027</span></div><div><h3>Next show coming soon</h3><p>New dates will show up here as soon as they're booked.</p></div><a class="btn small" href="https://www.facebook.com/jadecastlemusic" target="_blank" rel="noopener">Follow for dates</a></li>
-        <li class="show rv"><div class="date"><b>25</b><span>Apr 2026</span></div><div><h3>Norman Music Festival</h3><p>Bluebonnet Bar · Norman, OK · Saturday, 12 PM</p></div><span class="badge">Played</span></li>
-      </ul>
-      <div class="videos">
-        <div class="slot rv"><div><b>Live video</b>A favorite performance</div></div>
-        <div class="slot rv"><div><b>Live video</b>An acoustic session</div></div>
-        <div class="slot rv"><div><b>Live video</b>A festival set</div></div>
+  <!-- ---------- shows ---------- -->
+  <section class="shows" id="shows">
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow rv">Shows</p>
+        <h2 class="rv"><span class="ln"><span>Catch her in a room</span></span> <span class="ln"><span><i>near you.</i></span></span></h2>
+        <div class="next rv">
+          <span class="k">Next show</span>
+          <p>Not announced yet. New dates go up on her Facebook page first.</p>
+          <a class="btn small" href="https://www.facebook.com/jadecastlemusic" target="_blank" rel="noopener">Follow for dates ↗</a>
+        </div>
+      </div>
+      <div>
+        <p class="k rv">Stages she's played</p>
+        <ul class="played">
+          <li class="rv"><div class="date"><b>Apr 25</b><span>2026</span></div><div><h3>Norman Music Festival</h3><p>Bluebonnet Bar · Norman, OK · 12 PM</p></div></li>
+          <li class="rv"><div class="date"><b>Aug 14</b><span>2019</span></div><div><h3>Soundpony Lounge</h3><p>Live set <button class="link" data-yt="9baQyoUXKFM" data-title="Live at Soundpony Lounge, August 14, 2019">watch</button></p></div></li>
+          <li class="rv"><div class="date"><b>NMF</b><span>9th year</span></div><div><h3>Norman Music Festival 9</h3><p>Her originals <button class="link" data-yt="5QAhsnTlq5E" data-title="Change Our Ways, Norman Music Festival 9">watch</button></p></div></li>
+          <li class="rv"><div class="date"><b>Live</b><span>session</span></div><div><h3>Paizley Park</h3><p>Filmed by Sounds of OKC <button class="link" data-yt="tsolmSArcCA" data-title="Harvest Moon, live at Paizley Park">watch</button></p></div></li>
+          <li class="rv"><div class="date"><b>Live</b><span>set</span></div><div><h3>JJ's Alley</h3><p>Filmed by Sounds of OKC <button class="link" data-yt="OaHerOSxDfA" data-title="Never Learned to Dance (Medium Build cover), live at JJ's Alley">watch</button></p></div></li>
+        </ul>
       </div>
     </div>
   </section>
 
+  <!-- ---------- lessons ---------- -->
   <section class="lessons" id="lessons">
     <div class="wrap grid">
       <div>
         <p class="eyebrow rv">Lessons</p>
         <h2 class="rv"><span class="ln"><span>Learn from a</span></span> <span class="ln"><span><i>trained vocalist.</i></span></span></h2>
         <p class="rv">Jade teaches private voice and guitar lessons in Oklahoma City. Whether you're singing your first song or getting ready for a stage, lessons are built around your voice and your goals.</p>
-        <a class="btn rv" href="#contact" data-topic="Lessons">Ask about lessons</a>
+        <a class="btn rv" href="#book" data-topic="Lessons">Ask about lessons</a>
       </div>
       <div class="cards">
         <div class="card rv"><span class="n">01</span><div><h3>Voice</h3><p>Breath, range and confidence, with a degree in contemporary vocal performance behind every lesson.</p></div></div>
@@ -140,34 +210,33 @@
     </div>
   </section>
 
-  <section class="contact" id="contact">
+  <!-- ---------- book ---------- -->
+  <section class="book" id="book">
     <div class="wrap grid">
       <div>
-        <p class="eyebrow rv">Contact</p>
+        <p class="eyebrow rv">Book</p>
         <h2 class="rv"><span class="ln"><span>Book Jade,</span></span> <span class="ln"><span>or just <i>say hi.</i></span></span></h2>
-        <p class="lede rv">Shows, private events, lessons and collaborations. Send a note and Jade will get back to you.</p>
-        <div class="socials rv">
-          <a href="https://open.spotify.com/artist/26A1Nm5NnyFFr8AP00FsYH" target="_blank" rel="noopener">Spotify</a>
-          <a href="https://on.soundcloud.com/LrZH92UOrtQwDdC6LS" target="_blank" rel="noopener">SoundCloud</a>
-          <a href="https://www.youtube.com/playlist?list=PLzB2EH_h3aZn0rxc16HZ-5cO9S_Uh8Wlb" target="_blank" rel="noopener">YouTube</a>
-          <a href="https://www.facebook.com/jadecastlemusic" target="_blank" rel="noopener">Facebook</a>
-        </div>
+        <p class="lede rv">Shows, parties, business events, fundraisers and lessons. She plays solo as a singing guitarist, or with an acoustic band, around Oklahoma City.</p>
+        <ul class="ways rv">
+          <li><span class="k">Facebook</span><a href="https://www.facebook.com/jadecastlemusic" target="_blank" rel="noopener">facebook.com/jadecastlemusic ↗</a></li>
+          <li><span class="k">GigSalad</span><a href="https://www.gigsalad.com/jade_castle_oklahoma_city" target="_blank" rel="noopener">Request a quote ↗</a></li>
+        </ul>
       </div>
       <form id="form" class="rv" novalidate>
         <div class="row2">
-          <label>Your name<input name="name" autocomplete="name" required></label>
-          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Your name<input id="f-name" autocomplete="off" required></label>
+          <label>Email<input id="f-email" type="email" autocomplete="off" required></label>
         </div>
         <div class="row2">
           <label>What's it about?
-            <select name="topic" id="topic"><option>Booking a show</option><option>Private event or wedding</option><option>Lessons</option><option>Collaboration</option><option>Just saying hi</option></select>
+            <select id="topic"><option>Booking a show</option><option>Private party or business event</option><option>Fundraiser</option><option>Lessons</option><option>Just saying hi</option></select>
           </label>
-          <label>Date (if any)<input name="date" type="date"></label>
+          <label>Date (if any)<input id="f-date" type="date"></label>
         </div>
-        <label>Message<textarea name="msg" rows="4" placeholder="Tell Jade a little about it"></textarea></label>
+        <label>Message<textarea id="f-msg" rows="4" placeholder="Tell Jade a little about it"></textarea></label>
+        <p class="err" id="err" role="alert"></p>
         <button class="btn" type="submit">Send message</button>
-        <p class="sent" id="sent" role="status"></p>
-        <p class="note">Concept preview: this form is a demo and sends nothing.</p>
+        <p class="note">Concept preview: this form is a demo. It sends nothing and saves nothing.</p>
       </form>
     </div>
   </section>
@@ -176,12 +245,30 @@
 <footer>
   <div class="wrap">
     <p class="big" aria-hidden="true">Jade <i>Castle</i></p>
+    <div class="fgrid">
+      <nav aria-label="Footer">
+        <a href="#music">Music</a><a href="#watch">Watch</a><a href="#story">Story</a><a href="#shows">Shows</a><a href="#lessons">Lessons</a><a href="#book">Book</a>
+      </nav>
+      <nav aria-label="Elsewhere">
+        <a href="https://open.spotify.com/artist/26A1Nm5NnyFFr8AP00FsYH" target="_blank" rel="noopener">Spotify</a><a href="https://on.soundcloud.com/LrZH92UOrtQwDdC6LS" target="_blank" rel="noopener">SoundCloud</a><a href="https://www.youtube.com/playlist?list=PLzB2EH_h3aZn0rxc16HZ-5cO9S_Uh8Wlb" target="_blank" rel="noopener">YouTube</a><a href="https://www.facebook.com/jadecastlemusic" target="_blank" rel="noopener">Facebook</a>
+      </nav>
+    </div>
     <div class="foot">
-      <p>Unofficial concept website designed and built by <a href="https://felipecantujr.com" target="_blank" rel="noopener">Felipe Cantu Jr</a>. Not affiliated with or endorsed by Jade Castle. Her name, music and story belong to her. The window-seat film is an original 3D scene made for this concept.</p>
+      <p>Unofficial concept website designed and built by <a href="https://felipecantujr.com" target="_blank" rel="noopener">Felipe Cantu Jr</a>. Not affiliated with or endorsed by Jade Castle. Her name, music, videos and story belong to her. The window-seat film is an original 3D scene made for this concept.</p>
       <p>Oklahoma City, OK</p>
     </div>
   </div>
 </footer>
+
+<!-- video player and notices open in this dialog -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
+  <div class="m-back" data-close></div>
+  <div class="m-box">
+    <button class="m-x" data-close aria-label="Close">×</button>
+    <h3 id="m-title"></h3>
+    <div class="m-body" id="m-body"></div>
+  </div>
+</div>
 
 <script src="site.js" defer></script>
 </body>
