@@ -157,7 +157,7 @@
     [N, 16, 8, 4, 2, 1].forEach(function (step) { for (var n = 0; n < N; n += step) if (!seen[n]) { seen[n] = 1; list.push(n); } });
     function next() {
       if (mine !== gen || pos >= list.length) return; var n = list[pos++];
-      fetch('f/' + k + '/' + name(n) + '.webp').then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      fetch('f3/' + k + '/' + name(n) + '.webp').then(function (r) { if (!r.ok) throw 0; return r.blob(); })
         .then(function (b) { if (mine === gen) { files[n] = b; pump(); } next(); }, next);
     }
     for (var i = 0; i < 6; i++) next();
